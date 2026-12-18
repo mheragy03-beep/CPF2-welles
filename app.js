@@ -11,12 +11,14 @@ const GROUP_LABELS = {
   east: "آبار East",
   west: "آبار West",
   all66: "جميع الآبار",
+  top30: "أفضل 30 بئر",
 };
 
 const ICON_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>';
 const ICON_DROP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg>';
 const ICON_LAYERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
 const ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="M14 3l4 4-4 4"/><path d="M20 17H7"/><path d="M10 13l-4 4 4 4"/></svg>';
+const ICON_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
 
 let DATA = null;
@@ -51,26 +53,36 @@ function cmpDiff(w) {
   return (w.comparison.includes("▼") && v > 0) ? -v : v;
 }
 
-function totalsBlock(t, extra = "") {
+/* ملخص القسم متقسم برتشن/كروت منظمة زي صفحة بيانات كل بئر لوحده:
+   كل قيمة (عدد الآبار، الزيت، الجروس، المياه، الواتر كات، م³/ساعة)
+   في خانة واضحة بعنوانها. الأرقام من إجماليات data.json كما هي. */
+function partitionBlock(title, t, tone = "") {
   if (!t) return "";
-  return `<div class="totals">
-    <div class="kv"><span>عدد الآبار</span><b>${fmtInt(t.count)} بئر</b></div>
-    <div class="kv"><span>إجمالي الجروس</span><b>${fmt(t.bfpd)} BFPD</b></div>
-    <div class="kv"><span>صافي الزيت</span><b>${fmt(t.bopd)} BOPD</b></div>
-    <div class="kv"><span>إجمالي المياه</span><b>${fmt(t.water)} برميل/يوم</b></div>
-    <div class="kv"><span>الواتر كات</span><b>${fmt(t.wc)}%</b></div>
-    <div class="kv"><span>الجروس بالمتر المكعب *1 ساعة</span><b>${fmt(t.bfpd_m3h, 2)} م³/ساعة</b></div>
-    <div class="kv"><span>صافي الزيت بالمتر المكعب *1 ساعة</span><b>${fmt(t.bopd_m3h, 2)} م³/ساعة</b></div>
-    ${extra}
-  </div>`;
+  const card = (label, value, unit) => `<div class="card partition-card">
+      <div class="label">${esc(label)}</div>
+      <div class="value">${esc(value)}</div>
+      <div class="unit">${esc(unit)}</div></div>`;
+  return `<section class="partition ${tone ? "partition-" + tone : ""}">
+    <h3 class="partition-title">${esc(title)}</h3>
+    <div class="partition-grid">
+      ${card("عدد الآبار", fmtInt(t.count), "بئر")}
+      ${card("صافي الزيت", fmt(t.bopd), "BOPD")}
+      ${card("الجروس", fmt(t.bfpd), "BFPD")}
+      ${card("المياه", fmt(t.water), "برميل/يوم")}
+      ${card("الواتر كات", fmt(t.wc) + "%", "")}
+      ${card("صافي الزيت م³/ساعة", fmt(t.bopd_m3h, 2), "م³ *1 ساعة")}
+      ${card("الجروس م³/ساعة", fmt(t.bfpd_m3h, 2), "م³ *1 ساعة")}
+    </div>
+  </section>`;
 }
 
 function wellsTable(wells, opts = {}) {
   if (!wells.length) return `<p class="empty">لا توجد آبار للعرض.</p>`;
-  const rows = wells.map((w, i) => `<tr class="clickable" data-well="${esc(w.name)}">
+  const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
+  const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
       <td class="well">${esc(w.name)}</td>
-      ${opts.station ? `<td><span class="badge">${esc(w.station)}</span></td>` : ""}
+      ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
       <td class="num">${fmt(w.water)}</td>
@@ -85,15 +97,8 @@ function wellsTable(wells, opts = {}) {
     </tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function summaryCard(title, t, gold) {
-  return `<div class="card${gold ? " gold" : ""}">
-    <h3>${esc(title)} — ${fmtInt(t.count)} بئر</h3>
-    <div class="big">${fmt(t.bopd)} <span class="unit">BOPD صافي زيت</span></div>
-    <div class="kv"><span>الجروس</span><b>${fmt(t.bfpd)} BFPD</b></div>
-    <div class="kv"><span>المياه</span><b>${fmt(t.water)} برميل/يوم</b></div>
-    <div class="kv"><span>الواتر كات</span><b>${fmt(t.wc)}%</b></div>
-    <div class="kv"><span>صافي الزيت م³/ساعة</span><b>${fmt(t.bopd_m3h, 2)}</b></div>
-  </div>`;
+function summaryCard(title, t, tone) {
+  return partitionBlock(title, t, tone);
 }
 
 function viewOverview() {
@@ -105,6 +110,7 @@ function viewOverview() {
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
   const menu = [
     ["#/all", ICON_GRID, "جميع الآبار", "66 بئر — 26 محطة CPF2 + 40 CPF-3"],
+    ["#/top30", ICON_TROPHY, "أفضل 30 بئر", "قائمة تطبيق Scimitar الأصلي — محطة 2 تركوازي ومحطة 3 دهبي"],
     ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 26، لوح SRP، تنكات IS-99، الأحواض"],
     ["#/cpf3", ICON_LAYERS, "آبار CPF-3", "40 بئر تعمل على CPF-2 — East و West و SRP"],
     ["#/transfer", ICON_SWAP, "تحويل East / West", "اكتب تحويل است أو تحويل وست"],
@@ -120,13 +126,11 @@ function viewOverview() {
   </div>
   <div class="menu">${menu}</div>
   <h3 class="sub">ملخص الإنتاج</h3>
-  <div class="cards">
-    ${summaryCard("آبار المحطة CPF2 الشغالة", t.station, true)}
-    ${summaryCard("آبار CPF-3 تعمل على CPF-2", t.cpf3)}
-    ${summaryCard("جميع الآبار", t.all66, true)}
-    ${summaryCard("آبار East", t.east)}
-    ${summaryCard("آبار West", t.west)}
-  </div>
+  ${summaryCard("آبار المحطة CPF2 الشغالة", t.station, "cpf2")}
+  ${summaryCard("آبار CPF-3 تعمل على CPF-2", t.cpf3, "cpf3")}
+  ${summaryCard("جميع الآبار", t.all66, "all")}
+  ${summaryCard("آبار East", t.east, "cpf3")}
+  ${summaryCard("آبار West", t.west, "cpf3")}
   <p class="note">${esc(DATA.meta.counting_note)}</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}
@@ -138,14 +142,53 @@ function viewAll() {
   const wells = groupWells("all66");
   return `<h2 class="section">جميع الآبار — ${wells.length} بئر</h2>
   <p class="note">26 بئر محطة CPF2 الشغالة + 40 بئر CPF-3. دوس على أي بئر لعرض بياناته.</p>
-  ${wellsTable(wells, { station: true })}
-  ${totalsBlock(DATA.totals.all66)}`;
+  <div class="station-legend" aria-label="مفتاح ألوان المحطات">
+    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 26 بئر</span>
+    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — 40 بئر</span>
+  </div>
+  ${wellsTable(wells, { station: true, colorStation: true })}
+  ${partitionBlock("آبار المحطة CPF2 الشغالة", DATA.totals.station, "cpf2")}
+  ${partitionBlock("آبار CPF-3 تعمل على CPF-2", DATA.totals.cpf3, "cpf3")}
+  ${partitionBlock("جميع الآبار", DATA.totals.all66, "all")}`;
 }
 
 function subtabs(current, items, attr) {
   return `<div class="subtabs">${items.map(([key, label]) =>
     `<button type="button" data-${attr}="${key}" class="${key === current ? "active" : ""}">${esc(label)}</button>`
   ).join("")}</div>`;
+}
+
+function viewTop30() {
+  const rows = DATA.top30 || [];
+  const t = DATA.totals;
+  const body = rows.map((w) => {
+    const key = w.station === "CPF-3" ? "cpf3" : w.station === "CPF2" ? "cpf2" : null;
+    const label = w.station === "CPF-3" ? "محطة CPF-3" : w.station === "CPF2" ? "محطة CPF2" : "—";
+    return `<tr class="${w.local_name ? "clickable" : ""}${key ? " station-" + key : ""}"${w.local_name ? ` data-well="${esc(w.local_name)}"` : ""}>
+      <td>${w.rank}</td>
+      <td class="well">${esc(w.name)}</td>
+      <td>${key ? `<span class="badge badge-${key}">${label}</span>` : "—"}</td>
+      <td class="num">${fmt(w.bfpd)}</td>
+      <td class="num"><b>${fmt(w.bopd)}</b></td>
+      <td class="num">${fmt(w.water)}</td>
+      <td class="num">${w.wc === null ? "—" : fmt(w.wc) + "%"}</td>
+      <td>${esc(w.status || "—")}</td>
+    </tr>`;
+  }).join("");
+  return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر</h2>
+  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت. دوس على بئر محطة 2 أو محطة 3 لعرض بياناته.</p>
+  <div class="station-legend" aria-label="مفتاح ألوان المحطات">
+    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — ${t.top30_cpf2 ? t.top30_cpf2.count : 0} بئر، زيت ${fmt(t.top30_cpf2 && t.top30_cpf2.bopd)} BOPD</span>
+    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${t.top30_cpf3 ? t.top30_cpf3.count : 0} بئر، زيت ${fmt(t.top30_cpf3 && t.top30_cpf3.bopd)} BOPD</span>
+  </div>
+  ${partitionBlock("أفضل 30 بئر", t.top30, "all")}
+  ${partitionBlock("منهم محطة CPF2", t.top30_cpf2, "cpf2")}
+  ${partitionBlock("منهم محطة CPF-3", t.top30_cpf3, "cpf3")}
+  <div class="table-wrap" style="margin-top:1rem"><table>
+    <thead><tr><th>الترتيب</th><th>البئر</th><th>المحطة</th>
+      <th class="num">الجروس BFPD</th><th class="num">صافي الزيت BOPD</th>
+      <th class="num">المياه</th><th class="num">الواتر كات</th><th>الحالة</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
 }
 
 function viewCpf2() {
@@ -163,7 +206,7 @@ function viewCpf2() {
   <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${wells.length} بئر</h3>
   <p class="note">${esc(notes[tab])}</p>
   ${wellsTable(wells)}
-  ${totalsBlock(DATA.totals[tab])}`;
+  ${partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], "cpf2")}`;
 }
 
 function viewCpf3() {
@@ -174,7 +217,7 @@ function viewCpf3() {
                   ["cpf3_srp", "SRP"]], "cpf3tab")}
   <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${wells.length} بئر</h3>
   ${wellsTable(wells)}
-  ${totalsBlock(DATA.totals[tab])}`;
+  ${partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], "cpf3")}`;
 }
 
 function transferDirection(text) {
@@ -190,7 +233,7 @@ function viewTransfer() {
   const body = dir
     ? `<h3 class="sub">تحويل ${dir === "east" ? "East" : "West"} — ${groupWells(dir).length} بئر</h3>
        ${wellsTable(groupWells(dir))}
-       ${totalsBlock(DATA.totals[dir])}`
+       ${partitionBlock("تحويل " + (dir === "east" ? "East" : "West"), DATA.totals[dir], "cpf3")}`
     : `<p class="empty">اكتب «تحويل East» أو «تحويل است» لعرض آبار East،
        و«تحويل West» أو «تحويل وست» لعرض آبار West.</p>`;
   return `<h2 class="section">تحويل East / West</h2>
@@ -311,7 +354,7 @@ function viewWell(name) {
       <tbody>${histRows}</tbody></table></div>` : ""}`;
 }
 
-const ROUTES = { overview: viewOverview, all: viewAll, cpf2: viewCpf2,
+const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  cpf3: viewCpf3, transfer: viewTransfer, search: viewSearch };
 
 function render() {
