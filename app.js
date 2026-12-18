@@ -233,9 +233,9 @@ function viewOverview() {
     .filter((x) => x.d !== null && x.d !== 0)
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
   const menu = [
-    ["#/all", ICON_GRID, "جميع الآبار", `${t.all66.count} بئر على المحطة — 26 محطة CPF2 + ${t.cpf3.count} CPF-3${moved ? ` (${moved} متحول برّه الحساب)` : ""}`],
+    ["#/all", ICON_GRID, "جميع الآبار", `${t.all66.count} بئر على المحطة — 27 محطة CPF2 + ${t.cpf3.count} CPF-3${moved ? ` (${moved} متحول برّه الحساب)` : ""}`],
     ["#/top30", ICON_TROPHY, "أفضل 30 بئر", "قائمة تطبيق Scimitar الأصلي — محطة 2 تركوازي ومحطة 3 دهبي"],
-    ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 26، لوح SRP، تنكات IS-99، الأحواض"],
+    ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 27، لوح SRP، تنكات IS-99، الأحواض"],
     ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
     ["#/transfer", ICON_SWAP, "تحويل East / West", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
     ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
@@ -318,9 +318,9 @@ function viewAll() {
   const eff = effectiveTotals();
   const moved = transferredWells();
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر</h2>
-  <p class="note">26 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} أزرار تحويل East و West تحت الجدول. دوس على أي بئر لعرض بياناته.</p>
+  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} أزرار تحويل East و West تحت الجدول. دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المحطات">
-    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 26 بئر</span>
+    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 27 بئر</span>
     <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${eff.cpf3.count} بئر على المحطة</span>
   </div>
   ${wellsTable(wells, { station: true, colorStation: true })}
@@ -374,13 +374,13 @@ function viewCpf2() {
   const tab = state.cpf2Tab;
   const wells = groupWells(tab);
   const notes = {
-    station: "الـ26 بئر الشغالة على المحطة، وهي حساب CPF2.",
+    station: "الـ27 بئر الشغالة على المحطة، وهي حساب CPF2.",
     srp_panel: "جدول حصر لوح SRP — 11 بئرًا، قسم عرض منفصل لا يدخل حساب CPF2 مرتين.",
     is99: "مجموعة تنكات IS-99 — قسم عرض منفصل برّه حساب CPF2.",
     basins: "آبار تعمل على الأحواض — قسم عرض منفصل برّه حساب CPF2.",
   };
   return `<h2 class="section">آبار CPF2</h2>
-  ${subtabs(tab, [["station", "آبار المحطة 26"], ["srp_panel", "لوح SRP 11"],
+  ${subtabs(tab, [["station", "آبار المحطة 27"], ["srp_panel", "لوح SRP 11"],
                   ["is99", "تنكات IS-99"], ["basins", "الأحواض"]], "cpf2tab")}
   <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${wells.length} بئر</h3>
   <p class="note">${esc(notes[tab])}</p>

@@ -3,10 +3,10 @@
   "title": "تطبيق آبار CPF2 و CPF-3",
   "data_date": "2026-12-16",
   "data_date_ar": "16 ديسمبر 2026",
-  "generated_at": "2026-12-18T07:36:23+02:00",
+  "generated_at": "2026-12-18T16:39:36+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر من تطبيق Scimitar الأصلي",
   "top30_date": "2026-12-16",
-  "counting_note": "حساب CPF2 على آبار المحطة الـ26 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 66 = 26 محطة CPF2 + 40 CPF-3، والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع.",
+  "counting_note": "حساب CPF2 على آبار المحطة الـ27 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 67 = 27 محطة CPF2 + 40 CPF-3، والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع.",
   "transferred_count": 0
  },
  "groups": {
@@ -36,7 +36,8 @@
    "IS-369",
    "IS-373",
    "IS-152",
-   "IS-375"
+   "IS-375",
+   "IS-151"
   ],
   "is99": [
    "IS-412",
@@ -216,6 +217,7 @@
    "IS-373",
    "IS-152",
    "IS-375",
+   "IS-151",
    "CSS-340",
    "CSS-342",
    "CSS-169",
@@ -265,13 +267,13 @@
  },
  "totals": {
   "station": {
-   "count": 26,
-   "bfpd": 3900.4,
-   "bopd": 1118.2,
-   "water": 2782.2,
-   "wc": 71.3,
-   "bfpd_m3h": 25.84,
-   "bopd_m3h": 7.41
+   "count": 27,
+   "bfpd": 4363.1,
+   "bopd": 1127.5,
+   "water": 3235.6,
+   "wc": 74.2,
+   "bfpd_m3h": 28.9,
+   "bopd_m3h": 7.47
   },
   "srp_panel": {
    "count": 11,
@@ -337,13 +339,13 @@
    "bopd_m3h": 4.72
   },
   "all66": {
-   "count": 66,
-   "bfpd": 9779.1,
-   "bopd": 1991.0,
-   "water": 7788.1,
-   "wc": 79.6,
-   "bfpd_m3h": 64.78,
-   "bopd_m3h": 13.19
+   "count": 67,
+   "bfpd": 10241.8,
+   "bopd": 2000.3,
+   "water": 8241.5,
+   "wc": 80.5,
+   "bfpd_m3h": 67.84,
+   "bopd_m3h": 13.25
   },
   "transferred": {
    "count": 0,
@@ -355,13 +357,13 @@
    "bopd_m3h": 0.0
   },
   "cpf2_all": {
-   "count": 37,
-   "bfpd": 4491.7,
-   "bopd": 1213.8,
-   "water": 3277.9,
-   "wc": 73.0,
-   "bfpd_m3h": 29.75,
-   "bopd_m3h": 8.04
+   "count": 38,
+   "bfpd": 4954.4,
+   "bopd": 1223.1,
+   "water": 3731.3,
+   "wc": 75.3,
+   "bfpd_m3h": 32.82,
+   "bopd_m3h": 8.1
   },
   "top30": {
    "count": 30,
@@ -5950,6 +5952,29 @@
      "wc": null
     }
    ],
+   "transferred": false,
+   "transfer_direction": null,
+   "transferred_at": null
+  },
+  {
+   "name": "IS-151",
+   "bfpd": 462.7,
+   "bopd": 9.3,
+   "water": 453.4,
+   "wc": 98.0,
+   "status": "Producer",
+   "dfl": 23.0,
+   "comparison": "■ تساوي 0.0",
+   "compared_bopd": null,
+   "top30": "لا",
+   "rank": null,
+   "steam": 0.0,
+   "temp": 39.0,
+   "station": "CPF2",
+   "groups": [
+    "station"
+   ],
+   "history": [],
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null
