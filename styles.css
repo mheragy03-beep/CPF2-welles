@@ -959,6 +959,10 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .load-remain b small { font-size: .78rem; color: var(--muted); font-weight: 800; }
 .load-remain.is-over { background: #fdecea; }
 .load-remain.is-over b { color: var(--down); }
+.load-remain.is-under { background: #e4f3e8; }
+.load-remain.is-under b { color: #075c2e; }
+.load-remain.is-equal { background: #fff4d6; }
+.load-remain.is-equal b { color: #6b4300; }
 .loading-alert {
   display: flex; flex-direction: column; gap: .25rem;
   border-radius: 18px; padding: .85rem 1rem; margin-bottom: .75rem;
@@ -966,17 +970,23 @@ tbody tr.clickable:active { background: var(--cream-2); }
 }
 .loading-alert strong { font-size: 1.05rem; font-weight: 900; }
 .loading-alert span { font-weight: 800; }
-.loading-alert-equal {
+/* ألوان حالة التحميل قدام قوة المحطة: أعلى = أحمر، القوة أعلى =
+   أخضر، متساويين = أصفر */
+.loading-alert-over {
+  background: #b42318; color: #fff;
+  border: 2px solid #7a271a; box-shadow: 0 6px 18px rgba(180, 35, 24, .28);
+}
+.loading-alert-under {
   background: #e4f3e8; color: #075c2e;
   border: 2px solid #2e7d4f; box-shadow: 0 4px 14px rgba(46, 125, 79, .16);
 }
-.loading-alert-current {
+.loading-alert-equal {
   background: #fff4d6; color: #6b4300;
-  border: 2px solid #d97706; box-shadow: 0 4px 14px rgba(217, 119, 6, .16);
+  border: 2px solid #d9a406; box-shadow: 0 4px 14px rgba(217, 164, 6, .20);
 }
-.loading-alert-full {
-  background: #b42318; color: #fff;
-  border: 2px solid #7a271a; box-shadow: 0 6px 18px rgba(180, 35, 24, .28);
+/* تجاوز كامل القوة أحمر أغمق شوية عشان يبان إنه الأخطر */
+.loading-alert-over.loading-alert-full {
+  background: #7a271a; border-color: #551c11;
 }
 
 /* موبايل: شريط سفلي أبيض مدور والنشط أخضر */

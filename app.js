@@ -1045,6 +1045,8 @@ function loadingScenarioHtml(title, calc, cls) {
   const tile = (label, value, unit) => `<div class="load-tile">
       <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(unit)}</small></div>`;
   const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
+  const remainCls = calc.remain_m3 === null ? ""
+    : over ? "is-over" : calc.remain_m3 === 0 ? "is-equal" : "is-under";
   return `<section class="load-scenario ${cls}" aria-label="${esc(title)}">
     <div class="load-scenario-head">
       <h3>${esc(title)}</h3>
@@ -1057,7 +1059,7 @@ function loadingScenarioHtml(title, calc, cls) {
       ${tile("متر مكعب في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة")}
       ${tile("متر مكعب في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة")}
     </div>
-    <div class="load-remain ${over ? "is-over" : ""}">
+    <div class="load-remain ${remainCls}">
       <span>المتبقي بعد التحميل</span>
       <b>${calc.remain_m3 === null ? "—" : fmt(calc.remain_m3)} <small>متر مكعب${calc.remain_bbl === null ? "" : ` · ${fmtInt(calc.remain_bbl)} برميل`}</small></b>
     </div>
@@ -1068,44 +1070,44 @@ function loadingScenarioHtml(title, calc, cls) {
    آبارها» من غير خصم أي تحويل، و«المحطة بعد التحويلات الحالية» بعد خصم
    East/West المتحولة على 3 وآبار التنكات المختارة باتحاد المجموعات
    فمفيش خصم مزدوج (generalAccounting). */
-/* تنبيه فوري لو إجمالي التحميل أعلى من إنتاجية القوة الحالية
-   (المحطة بعد التحويلات) بالمتر/24 ساعة، مع مقدار الزيادة بالمتر
-   والبرميل؛ ولو أعلى من كامل قوة المحطة كمان يظهر تنبيه أقوى منفصل.
-   ولو التحميل مساوي للقوة الحالية أو لكامل القوة (على مستوى الرقم
-   المعروض لعُشر متر) يظهر مؤشر تساوٍ واضح والمتبقي صفر، من غير ما
-   يعتبره زيادة. */
+/* مؤشر حالة التحميل قدام قوة المحطة الحالية وكامل قوتها، بالألوان
+   اللي حددها المستخدم: التحميل أعلى من القوة = تنبيه أحمر، القوة
+   أعلى من التحميل = أخضر، متساويين = أصفر. الفرق بيبان دايمًا
+   بالمتر والبرميل. التساوي على مستوى الرقم المعروض لعُشر متر
+   (فرق أقل من 0.05 م³). لو القوة الحالية هي نفسها كامل القوة
+   يظهر مؤشر واحد بدل تكرار نفس الحالة مرتين. */
+function loadingStatusHtml(label, powerM3, loaded, extraCls) {
+  const diff = loaded - powerM3; /* موجب: التحميل أعلى، سالب: القوة أعلى */
+  const absM3 = fmt(Math.abs(diff));
+  const absBbl = fmtInt(Math.abs(diff) / BARREL_M3);
+  const base = `إجمالي التحميل ${fmt(loaded)} م³، و${label} ${fmt(powerM3)} م³/24 ساعة`;
+  if (Math.abs(diff) < 0.05) {
+    return `<div class="loading-alert loading-alert-equal ${extraCls}" role="status" aria-live="polite">
+      <strong>التحميل مساوي ل${label} والمتبقي صفر</strong>
+      <span>${base} — الفرق صفر م³ (صفر برميل).</span>
+    </div>`;
+  }
+  if (diff > 0) {
+    return `<div class="loading-alert loading-alert-over ${extraCls}" role="alert" aria-live="polite">
+      <strong>تنبيه: التحميل أعلى من ${label}</strong>
+      <span>${base} — الزيادة ${absM3} م³ (${absBbl} برميل).</span>
+    </div>`;
+  }
+  return `<div class="loading-alert loading-alert-under ${extraCls}" role="status" aria-live="polite">
+    <strong>${label} أعلى من التحميل</strong>
+    <span>${base} — المتبقي ${absM3} م³ (${absBbl} برميل).</span>
+  </div>`;
+}
 function loadingAlertsHtml(fullCalc, afterCalc) {
   const loaded = afterCalc.loaded_m3;
   if (loaded === null || loaded === undefined) return "";
-  const overCurrent = loaded - afterCalc.production_m3;
-  const overFull = loaded - fullCalc.production_m3;
   const samePower = Math.abs(fullCalc.production_m3 - afterCalc.production_m3) < 0.05;
-  const equalCurrent = Math.abs(overCurrent) < 0.05;
-  const equalFull = Math.abs(overFull) < 0.05;
-  const alerts = [];
-  if (equalCurrent) {
-    alerts.push(`<div class="loading-alert loading-alert-equal" role="status" aria-live="polite">
-      <strong>التحميل مساوي لقوة المحطة الحالية والمتبقي صفر</strong>
-      <span>إجمالي التحميل ${fmt(loaded)} م³، والقوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة${samePower ? "، وهي نفسها كامل قوة المحطة" : ""}.</span>
-    </div>`);
-  } else if (overCurrent >= 0.05 && !samePower) {
-    alerts.push(`<div class="loading-alert loading-alert-current" role="alert" aria-live="polite">
-      <strong>تنبيه: التحميل أعلى من قوة المحطة الحالية</strong>
-      <span>إجمالي التحميل ${fmt(loaded)} م³، والقوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة — الزيادة ${fmt(overCurrent)} م³ (${fmtInt(overCurrent / BARREL_M3)} برميل).</span>
-    </div>`);
+  if (samePower) {
+    return loadingStatusHtml("قوة المحطة الحالية (وهي نفسها كامل قوة المحطة)",
+      afterCalc.production_m3, loaded, "");
   }
-  if (equalFull && !samePower) {
-    alerts.push(`<div class="loading-alert loading-alert-equal" role="status" aria-live="polite">
-      <strong>التحميل مساوي لكامل قوة المحطة والمتبقي صفر</strong>
-      <span>إجمالي التحميل ${fmt(loaded)} م³، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة.</span>
-    </div>`);
-  } else if (overFull >= 0.05) {
-    alerts.push(`<div class="loading-alert loading-alert-full" role="alert" aria-live="assertive">
-      <strong>تنبيه قوي: التحميل أعلى من كامل قوة المحطة</strong>
-      <span>إجمالي التحميل ${fmt(loaded)} م³، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة — الزيادة عن كامل القوة ${fmt(overFull)} م³ (${fmtInt(overFull / BARREL_M3)} برميل)${samePower ? "" : `، والزيادة عن القوة الحالية ${fmt(overCurrent)} م³ (${fmtInt(overCurrent / BARREL_M3)} برميل)`}.</span>
-    </div>`);
-  }
-  return alerts.join("");
+  return loadingStatusHtml("قوة المحطة الحالية", afterCalc.production_m3, loaded, "")
+    + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
 }
 function loadingResultsHtml(fullCalc, afterCalc) {
   const c = fullCalc;
