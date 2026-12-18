@@ -497,3 +497,59 @@ tbody tr.well-highlight.clickable:active { background: var(--well-tag-bg-even); 
 /* برتشن تحويلات التنكات على الرئيسية: دوسه يفتح صفحة التحويلات */
 .tank-overview-link { display: block; color: inherit; text-decoration: none; }
 .tank-overview-link:active { opacity: .85; }
+
+/* جميع الآبار بمجموعات ملونة: محطة 2 تركوازي، East برتقالي، West أزرق،
+   وIS-151 بنفسجي بلونه الخاص. جدول مدمج بأعمدة أساسية بس عشان اسم
+   البئر يظهر كامل على الموبايل من غير تمرير أفقي. */
+:root {
+  --east: #c96a12; --east-bg: #fdf0e0; --east-bg-even: #fbe3c6;
+  --west: #2456a6; --west-bg: #e7eefb; --west-bg-even: #d3e0f6;
+}
+.legend-east { color: #7a3f08; background: var(--east-bg); border-color: var(--east); }
+.legend-east i { background: var(--east); }
+.legend-west { color: #173a73; background: var(--west-bg); border-color: var(--west); }
+.legend-west i { background: var(--west); }
+.legend-well151 { color: #5b1f6b; background: var(--well-tag-bg); border-color: var(--well-tag); }
+.legend-well151 i { background: var(--well-tag); }
+.well-group { margin-top: 1.1rem; }
+.well-group-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem;
+  margin-bottom: .55rem; border-inline-start: 6px solid var(--accent);
+  padding-inline-start: .6rem;
+}
+.well-group-head h3 { margin: 0; font-size: 1.15rem; }
+.well-group-total { color: var(--muted); font-weight: 800; font-size: .9rem; }
+.well-group-cpf2 .well-group-head { border-inline-start-color: var(--cpf2); }
+.well-group-cpf2 .well-group-head h3 { color: #075a63; }
+.well-group-east .well-group-head { border-inline-start-color: var(--east); }
+.well-group-east .well-group-head h3 { color: #7a3f08; }
+.well-group-west .well-group-head { border-inline-start-color: var(--west); }
+.well-group-west .well-group-head h3 { color: #173a73; }
+.grouped-wrap { overflow-x: hidden; }
+table.grouped-table { min-width: 0; width: 100%; table-layout: fixed; }
+table.grouped-table th, table.grouped-table td { padding: .5rem .35rem; }
+table.grouped-table th:nth-child(1), table.grouped-table td:nth-child(1) { width: 27%; }
+table.grouped-table th:nth-child(2), table.grouped-table td:nth-child(2) { width: 17%; }
+table.grouped-table th:nth-child(3), table.grouped-table td:nth-child(3) { width: 16%; }
+table.grouped-table th:nth-child(4), table.grouped-table td:nth-child(4) { width: 14%; }
+table.grouped-table th:nth-child(5), table.grouped-table td:nth-child(5) { width: 13%; }
+table.grouped-table th:nth-child(6), table.grouped-table td:nth-child(6) { width: 13%; }
+table.grouped-table td.well { white-space: nowrap; overflow: visible; }
+tbody tr.group-cpf2 { background: var(--cpf2-bg); }
+tbody tr.group-cpf2:nth-child(even) { background: var(--cpf2-bg-even); }
+tbody tr.group-east { background: var(--east-bg); }
+tbody tr.group-east:nth-child(even) { background: var(--east-bg-even); }
+tbody tr.group-west { background: var(--west-bg); }
+tbody tr.group-west:nth-child(even) { background: var(--west-bg-even); }
+tbody tr.group-cpf2 td:first-child { box-shadow: inset -5px 0 0 var(--cpf2); }
+tbody tr.group-east td:first-child { box-shadow: inset -5px 0 0 var(--east); }
+tbody tr.group-west td:first-child { box-shadow: inset -5px 0 0 var(--west); }
+.badge-east { background: var(--east); border-color: var(--east); color: #fff; }
+.badge-west { background: var(--west); border-color: var(--west); color: #fff; }
+@media (max-width: 640px) {
+  table.grouped-table { font-size: .82rem; min-width: 0; }
+  table.grouped-table th, table.grouped-table td { padding: .45rem .22rem; }
+  table.grouped-table .badge { font-size: .68rem; padding: .02rem .35rem; }
+  .well-group-head h3 { font-size: 1.05rem; }
+  .well-group-total { font-size: .82rem; }
+}

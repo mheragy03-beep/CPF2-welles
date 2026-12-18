@@ -386,17 +386,58 @@ function transferButtonsBlock() {
   </section>`;
 }
 
+/* صفحة جميع الآبار منظمة بمجموعات: محطة 2، محطة 3 East، محطة 3 West،
+   كل مجموعة بعنوان وعدد وإجمالي ولون، وIS-151 بلونه الخاص. الترتيب داخل
+   كل مجموعة حسب صافي الزيت تنازليًا، والأعمدة الأساسية بس عشان أسماء
+   الآبار تظهر كاملة على الموبايل من غير قص أو تمرير أفقي. */
+function groupedWellsTable(wells, groupKey, badgeLabel) {
+  const sorted = [...wells].sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
+  const rows = sorted.map((w) => {
+    const d = cmpDiff(w);
+    const cmp = d === null ? "—" : d > 0 ? `▲ +${fmt(d)}` : d < 0 ? `▼ ${fmt(d)}` : "■ 0.0";
+    return `<tr class="clickable group-${groupKey}${wellHighlightClass(w)}" data-well="${esc(w.name)}">
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}</td>
+      <td><span class="badge badge-${groupKey}">${esc(badgeLabel)}</span></td>
+      <td class="num">${fmt(w.bfpd)}</td>
+      <td class="num"><b>${fmt(w.bopd)}</b></td>
+      <td class="num">${w.wc === null ? "—" : fmt(w.wc) + "%"}</td>
+      <td class="num ${cmpClass(w.comparison)}">${cmp}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="table-wrap grouped-wrap"><table class="grouped-table">
+    <thead><tr><th>البئر</th><th>المحطة</th><th class="num">الجروس</th>
+      <th class="num">الزيت</th><th class="num">الواتر كات</th><th class="num">المقارنة</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function wellGroupSection(title, wells, groupKey, badgeLabel) {
+  const t = totalsFor(wells);
+  return `<section class="well-group well-group-${groupKey}">
+    <div class="well-group-head">
+      <h3>${esc(title)}</h3>
+      <span class="well-group-total">${t.count} بئر · زيت ${fmt(t.bopd)} BOPD · جروس ${fmt(t.bfpd)} BFPD</span>
+    </div>
+    ${groupedWellsTable(wells, groupKey, badgeLabel)}
+  </section>`;
+}
+
 function viewAll() {
   const wells = activeWells("all66");
   const eff = effectiveTotals();
   const moved = transferredWells();
+  const station = groupWells("station");
+  const east = activeWells("east");
+  const west = activeWells("west");
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر</h2>
-  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} أزرار تحويل East و West تحت الجدول. دوس على أي بئر لعرض بياناته.</p>
-  <div class="station-legend" aria-label="مفتاح ألوان المحطات">
-    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 27 بئر</span>
-    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${eff.cpf3.count} بئر على المحطة</span>
+  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} دوس على أي بئر لعرض بياناته.</p>
+  <div class="station-legend" aria-label="مفتاح ألوان المجموعات">
+    <span class="legend-item legend-cpf2"><i></i>محطة 2 — 27 بئر</span>
+    <span class="legend-item legend-east"><i></i>محطة 3 East — ${east.length} بئر</span>
+    <span class="legend-item legend-west"><i></i>محطة 3 West — ${west.length} بئر</span>
+    <span class="legend-item legend-well151"><i></i>IS-151 مكتب 7</span>
   </div>
-  ${wellsTable(wells, { station: true, colorStation: true })}
+  ${wellGroupSection("آبار محطة 2", station, "cpf2", "محطة 2")}
+  ${wellGroupSection("آبار محطة 3 — East", east, "east", "3 East")}
+  ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
   ${transferButtonsBlock()}
   ${partitionBlock("آبار المحطة CPF2 الشغالة", eff.station, "cpf2")}
   ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
