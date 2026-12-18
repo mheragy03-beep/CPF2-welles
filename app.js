@@ -322,6 +322,13 @@ function viewOverview() {
   ${summaryCard("آبار East على المحطة", t.east, "cpf3")}
   ${summaryCard("آبار West على المحطة", t.west, "cpf3")}
   ${moved ? summaryCard("آبار متحولة برّه المحطة", t.transferred, "cpf3") : ""}
+  <h3 class="sub">تحويلات التنكات</h3>
+  ${(() => { const tt = tankTotals(); return `
+  <a class="tank-overview-link" href="#/tanks" aria-label="فتح صفحة تحويلات التنكات">
+    ${summaryCard("تنكات IS-140", tt.is140, "cpf2")}
+    ${summaryCard("تنكات ZS-35", tt.zs35, "cpf3")}
+    ${summaryCard("لسه ما اخترتش", tt.unchosen, "all")}
+  </a>`; })()}
   <p class="note">${esc(DATA.meta.counting_note)}</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}

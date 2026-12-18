@@ -493,3 +493,7 @@ tbody tr.well-highlight.clickable:active { background: var(--well-tag-bg-even); 
   font-size: .82rem; padding: .08rem .65rem; vertical-align: middle;
 }
 .well-head .badge-well-tag { font-size: .95rem; padding: .15rem .8rem; }
+
+/* برتشن تحويلات التنكات على الرئيسية: دوسه يفتح صفحة التحويلات */
+.tank-overview-link { display: block; color: inherit; text-decoration: none; }
+.tank-overview-link:active { opacity: .85; }
