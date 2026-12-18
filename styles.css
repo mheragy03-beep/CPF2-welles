@@ -963,13 +963,36 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .load-remain.is-under b { color: #075c2e; }
 .load-remain.is-equal { background: #fff4d6; }
 .load-remain.is-equal b { color: #6b4300; }
+.loading-alerts {
+  background: #fff; border: 3px solid var(--deep); border-radius: 22px;
+  padding: .9rem; margin-bottom: 1rem;
+  box-shadow: 0 8px 22px rgba(10, 77, 46, .16);
+}
+.loading-alerts-head {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: .35rem .8rem; margin-bottom: .75rem;
+}
+.loading-alerts-head h3 { margin: 0; font-size: 1.35rem; font-weight: 950; color: var(--deep); }
+.loading-alerts-head span { font-weight: 850; line-height: 1.8; }
+.alert-dot {
+  display: inline-block; width: .78rem; height: .78rem; border-radius: 50%;
+  margin-inline: .35rem .18rem; vertical-align: -.08rem; border: 1px solid rgba(0,0,0,.25);
+}
+.dot-over { background: #b42318; }
+.dot-under { background: #2e7d4f; }
+.dot-equal { background: #f2c94c; }
 .loading-alert {
-  display: flex; flex-direction: column; gap: .25rem;
-  border-radius: 18px; padding: .85rem 1rem; margin-bottom: .75rem;
+  display: flex; flex-direction: column; gap: .3rem;
+  border-radius: 18px; padding: 1rem; margin-bottom: .75rem;
   line-height: 1.55;
 }
-.loading-alert strong { font-size: 1.05rem; font-weight: 900; }
-.loading-alert span { font-weight: 800; }
+.loading-alert:last-child { margin-bottom: 0; }
+.loading-alert strong { font-size: 1.22rem; font-weight: 950; }
+.loading-alert span { font-size: 1.02rem; font-weight: 850; }
+.loading-alert-waiting {
+  background: #fff8e6; color: #5c4300;
+  border: 2px dashed #d9a406;
+}
 /* ألوان حالة التحميل قدام قوة المحطة: أعلى = أحمر، القوة أعلى =
    أخضر، متساويين = أصفر */
 .loading-alert-over {

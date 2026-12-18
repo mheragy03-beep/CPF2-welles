@@ -1101,14 +1101,31 @@ function loadingStatusHtml(label, powerM3, loaded, extraCls) {
 }
 function loadingAlertsHtml(fullCalc, afterCalc) {
   const loaded = afterCalc.loaded_m3;
-  if (loaded === null || loaded === undefined) return "";
   const samePower = Math.abs(fullCalc.production_m3 - afterCalc.production_m3) < 0.05;
-  if (samePower) {
-    return loadingStatusHtml("قوة المحطة الحالية (وهي نفسها كامل قوة المحطة)",
+  let body;
+  if (loaded === null || loaded === undefined) {
+    body = `<div class="loading-alert loading-alert-waiting" role="status">
+      <strong>اكتب إجمالي التحميل عشان التنبيه يظهر</strong>
+      <span>${samePower
+        ? `قوة المحطة الحالية وهي نفسها كامل قوتها ${fmt(afterCalc.production_m3)} م³/24 ساعة.`
+        : `القوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة.`}</span>
+    </div>`;
+  } else if (samePower) {
+    body = loadingStatusHtml("قوة المحطة الحالية (وهي نفسها كامل قوة المحطة)",
       afterCalc.production_m3, loaded, "");
+  } else {
+    body = loadingStatusHtml("قوة المحطة الحالية", afterCalc.production_m3, loaded, "")
+      + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
   }
-  return loadingStatusHtml("قوة المحطة الحالية", afterCalc.production_m3, loaded, "")
-    + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
+  return `<section class="loading-alerts" aria-label="تنبيهات التحميل">
+    <div class="loading-alerts-head">
+      <h3>تنبيهات التحميل</h3>
+      <span><i class="alert-dot dot-over"></i>أحمر: التحميل أعلى
+        <i class="alert-dot dot-under"></i>أخضر: القوة أعلى
+        <i class="alert-dot dot-equal"></i>أصفر: متساويين</span>
+    </div>
+    ${body}
+  </section>`;
 }
 
 /* خانة العينة قبل التحميل بس، بالنسبة المئوية وفاضية افتراضيًا؛
@@ -1128,12 +1145,14 @@ function sampleHtml(inputs) {
 
 function loadingResultsHtml(fullCalc, afterCalc, inputs) {
   const c = fullCalc;
-  return `${loadingAlertsHtml(fullCalc, afterCalc)}${sampleHtml(inputs || {})}<div class="load-average">
+  return `<div class="load-average">
       <span>متوسط تحميل السيارة الواحدة${c.loaded_bbl === null ? "" : ` · إجمالي التحميل ${fmtInt(c.loaded_bbl)} برميل`}</span>
       <b>${c.avg_m3 === null ? "—" : fmt(c.avg_m3)} <small>متر مكعب في سيارة</small></b>
     </div>
+  ${loadingAlertsHtml(fullCalc, afterCalc)}
   ${loadingScenarioHtml("المحطة بكامل قوتها", fullCalc, "loading-full")}
-  ${loadingScenarioHtml("المحطة بعد التحويلات", afterCalc, "loading-after")}`;
+  ${loadingScenarioHtml("المحطة بعد التحويلات", afterCalc, "loading-after")}
+  ${sampleHtml(inputs || {})}`;
 }
 
 function loadingCalcs(trucks, loadedM3) {
