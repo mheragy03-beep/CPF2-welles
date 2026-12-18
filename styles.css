@@ -1031,3 +1031,32 @@ tbody tr.clickable:active { background: var(--cream-2); }
 @media (max-width: 640px) {
   .tabs a { font-size: .58rem; min-width: 0; padding-inline: 0; }
 }
+
+/* تفصيلة تنك التريتينج داخل صفحة التحميل */
+.tank-fields {
+  grid-column: span 2;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
+  background: var(--cream-2); border: 1px solid var(--line);
+  border-radius: 22px; padding: .9rem;
+}
+.tank-fields h3 {
+  grid-column: span 3; margin: 0; color: var(--navy); font-size: 1.15rem;
+}
+.treating-tank {
+  position: relative;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 22px; padding: 1rem 1.05rem;
+  box-shadow: var(--shadow); margin-bottom: .9rem; overflow: hidden;
+}
+.treating-tank::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
+  width: 6px; background: var(--teal-2);
+}
+.tank-meta { color: var(--muted); font-weight: 800; margin: -.25rem 0 .7rem; line-height: 1.6; }
+.tank-alert { margin-bottom: .65rem; }
+.tank-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .tank-fields { grid-template-columns: 1fr; padding: .8rem; }
+  .tank-fields h3 { grid-column: span 1; }
+  .tank-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
