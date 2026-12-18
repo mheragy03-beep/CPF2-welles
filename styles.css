@@ -589,3 +589,44 @@ tbody tr.group-is99 td:first-child { box-shadow:inset -5px 0 0 var(--is99); }
 .badge-is99 { background:var(--is99); border-color:var(--is99); color:#fff; }
 .partition-is99 .partition-title { border-inline-start-color:var(--is99); color:#14532d; }
 .partition-is99 .partition-card { border-top-color:var(--is99); }
+
+/* صفحة التحميل: خانات إدخال كبيرة + برتشن حساب زي باقي التطبيق */
+:root { --loading:#8a5f10; --loading-bg:#fdf6e3; }
+.partition-loading .partition-title { border-inline-start-color:var(--gold); color:#6b4a08; }
+.partition-loading .partition-card { border-top-color:var(--gold); }
+.partition-loading .partition-card.loading-auto { border-top-color:var(--cpf2); background:var(--cpf2-bg); }
+.partition-loading .partition-card.loading-remain { border:2px solid var(--cpf2); border-top:5px solid var(--cpf2); background:var(--cpf2-bg); }
+.partition-loading .partition-card.loading-over { border:2px solid var(--down); border-top:5px solid var(--down); background:#fdecea; }
+.partition-loading .partition-card.loading-over .value { color:var(--down); }
+.loading-over-note { color:var(--down); font-weight:800; }
+.loading-form {
+  display:grid; gap:.8rem; margin-bottom:1rem;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  background:var(--card); border:1px solid var(--line); border-top:4px solid var(--gold);
+  border-radius:16px; padding:1rem; box-shadow:var(--shadow);
+}
+.loading-field { display:flex; flex-direction:column; gap:.35rem; }
+.loading-field span { font-weight:900; color:var(--teal); font-size:1.02rem; }
+.loading-field input {
+  font:inherit; font-size:1.5rem; font-weight:900; text-align:center;
+  direction:ltr; font-variant-numeric:tabular-nums;
+  padding:.7rem .6rem; border:2px solid var(--gold); border-radius:12px;
+  background:#fffdf4; color:var(--ink); width:100%; min-width:0;
+}
+.loading-field input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+.loading-field small { color:var(--muted); font-weight:800; text-align:center; }
+.loading-clear {
+  grid-column:span 2; font:inherit; font-weight:800; cursor:pointer;
+  background:var(--card); color:var(--down); border:2px solid var(--down);
+  border-radius:12px; padding:.55rem 1rem; box-shadow:var(--shadow);
+}
+.loading-clear:active { transform:translateY(1px); }
+@media (max-width:640px) {
+  .loading-form { grid-template-columns:1fr; padding:.85rem .75rem; }
+  .loading-clear { grid-column:span 1; }
+  .loading-field input { font-size:1.4rem; min-height:58px; }
+  .loading-grid .partition-card:last-child { grid-column:auto; }
+  /* تبويب زيادة (التحميل) في الشريط السفلي: خط أصغر شوية عشان الكل يبان */
+  .tabs a { font-size:.58rem; }
+  .tabs a svg { width:19px; height:19px; }
+}

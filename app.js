@@ -20,6 +20,7 @@ const ICON_LAYERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="M14 3l4 4-4 4"/><path d="M20 17H7"/><path d="M10 13l-4 4 4 4"/></svg>';
 const ICON_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
+const ICON_TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>';
 const ICON_TANK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>';
 
 let DATA = null;
@@ -427,6 +428,7 @@ function viewOverview() {
     ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
     ["#/transfer", ICON_SWAP, "تحويل من 2 الى 3", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
     ["#/tanks", ICON_TANK, "تحويلات التنكات", (() => { const tt = tankTotals(); return `IS-373 و IS-369 و IS-151 و IS-152 — تنكات IS-140 أو ZS-35${tt.unchosen.count ? `، لسه ما اخترتش ${tt.unchosen.count}` : ""}`; })()],
+    ["#/loading", ICON_TRUCK, "التحميل", "عدد سيارات التحميل وإجمالي التحميل بالمتر، وتوتال إنتاجية المحطة بيتحسب لوحده"],
     ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
   ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
       <span class="menu-icon">${icon}</span>
@@ -847,6 +849,106 @@ function viewTanks() {
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", acct.remain, "cpf2")}`;
 }
 
+/* صفحة التحميل: عدد سيارات التحميل + إجمالي التحميل بالمتر المكعب
+   (إدخال المستخدم)، وتوتال إنتاجية زيت المحطة بيتحسب لوحده من بيانات
+   التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
+   تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
+   جميع الآبار 67 + آبار التحويل الزيادة IS-414 وIS-413 وIS-22 = 70 بئر)،
+   فبيتحدث تلقائيًا مع كل مزامنة بيانات ومش رقم ثابت. الإدخالات بتتحفظ
+   محليًا على جهاز اللي كتب بس (localStorage) — ممنوع أي كتابة في الشيت
+   أو data.json أو التأثير على أي حد تاني. */
+const BARREL_M3 = 0.158987; /* متر مكعب في البرميل الواحد */
+const LOADING_KEY = "cpf2-loading-local-v1";
+let LOADING_MEM = null;
+
+function loadLoadingInputs() {
+  let raw = LOADING_MEM;
+  try { raw = window.localStorage.getItem(LOADING_KEY) || raw; } catch (e) { /* in-memory */ }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
+  const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
+  return saved && typeof saved === "object"
+    ? { trucks: clean(saved.trucks), loaded_m3: clean(saved.loaded_m3) }
+    : { trucks: "", loaded_m3: "" };
+}
+function saveLoadingInputs(inputs) {
+  LOADING_MEM = JSON.stringify(inputs);
+  try { window.localStorage.setItem(LOADING_KEY, LOADING_MEM); } catch (e) { /* in-memory */ }
+}
+/* حساب التحميل من توتال الإنتاجية (BOPD) وعدد السيارات وإجمالي التحميل
+   بالمتر: المتبقي بالمتر وبالبرميل، ومتوسط تحميل السيارة الواحدة. */
+function loadingCalc(productionBopd, trucks, loadedM3) {
+  const production_m3 = productionBopd * BARREL_M3;
+  const loaded = loadedM3 === null || loadedM3 === undefined || Number.isNaN(loadedM3) ? null : loadedM3;
+  const count = trucks === null || trucks === undefined || Number.isNaN(trucks) ? null : trucks;
+  const remain_m3 = loaded === null ? null : production_m3 - loaded;
+  return {
+    production_bopd: productionBopd,
+    production_m3,
+    trucks: count,
+    loaded_m3: loaded,
+    loaded_bbl: loaded === null ? null : loaded / BARREL_M3,
+    remain_m3,
+    remain_bbl: remain_m3 === null ? null : remain_m3 / BARREL_M3,
+    avg_m3: count && count > 0 && loaded !== null ? loaded / count : null,
+  };
+}
+function loadingResultsHtml(calc) {
+  const card = (label, value, unit, cls) => `<div class="card partition-card ${cls || ""}">
+      <div class="label">${esc(label)}</div>
+      <div class="value">${esc(value)}</div>
+      <div class="unit">${esc(unit)}</div></div>`;
+  const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
+  return `<div class="partition-grid loading-grid">
+      ${card("توتال إنتاجية زيت المحطة", fmt(calc.production_bopd), "BOPD — بيتحسب لوحده", "loading-auto")}
+      ${card("توتال الإنتاجية بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
+      ${card("عدد سيارات التحميل", calc.trucks === null ? "—" : fmtInt(calc.trucks), "سيارة")}
+      ${card("إجمالي التحميل", calc.loaded_m3 === null ? "—" : fmt(calc.loaded_m3), "م³")}
+      ${card("إجمالي التحميل بالبرميل", calc.loaded_bbl === null ? "—" : fmtInt(calc.loaded_bbl), "برميل")}
+      ${card("متوسط تحميل السيارة الواحدة", calc.avg_m3 === null ? "—" : fmt(calc.avg_m3), "م³ / سيارة")}
+      ${card("المتبقي بعد التحميل", calc.remain_m3 === null ? "—" : fmt(calc.remain_m3), "م³", over ? "loading-over" : "loading-remain")}
+      ${card("المتبقي بعد التحميل بالبرميل", calc.remain_bbl === null ? "—" : fmtInt(calc.remain_bbl), "برميل", over ? "loading-over" : "loading-remain")}
+    </div>
+    ${over ? `<p class="note loading-over-note">خد بالك: إجمالي التحميل أكبر من توتال إنتاجية المحطة، فالمتبقي طالع بالسالب.</p>` : ""}`;
+}
+function viewLoading() {
+  const before = generalAccounting().before;
+  const inputs = loadLoadingInputs();
+  const calc = loadingCalc(before.bopd,
+    inputs.trucks === "" ? null : parseFloat(inputs.trucks),
+    inputs.loaded_m3 === "" ? null : parseFloat(inputs.loaded_m3));
+  return `<h2 class="section">التحميل</h2>
+  <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
+    وتوتال إنتاجية زيت المحطة بيتحسب لوحده من بيانات ${esc(DATA.meta.data_date_ar)}
+    قبل خصم أي آبار (${fmtInt(before.count)} بئر: جميع الآبار 67 + آبار التحويل
+    الزيادة IS-414 وIS-413 وIS-22، من غير خصم East/West المتحولة ولا آبار
+    التنكات المختارة)، وبيتحدث تلقائيًا مع كل تحديث بيانات.
+    الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b> — مش بتتكتب في الشيت
+    ولا في البيانات ولا بتظهر عند حد تاني.</p>
+  <form class="loading-form" id="loading-form">
+    <label class="loading-field">
+      <span>عدد سيارات التحميل</span>
+      <input id="loading-trucks" type="number" inputmode="numeric" min="0" step="1"
+        placeholder="مثال: 4" value="${esc(inputs.trucks)}" autocomplete="off">
+      <small>سيارة</small>
+    </label>
+    <label class="loading-field">
+      <span>إجمالي التحميل بالمتر المكعب</span>
+      <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
+        placeholder="مثال: 230" value="${esc(inputs.loaded_m3)}" autocomplete="off">
+      <small>م³</small>
+    </label>
+    <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
+  </form>
+  <section class="partition partition-loading" aria-label="حساب التحميل">
+    <h3 class="partition-title">حساب التحميل — بيانات ${esc(DATA.meta.data_date_ar)}</h3>
+    <div id="loading-results">${loadingResultsHtml(calc)}</div>
+  </section>
+  <p class="note">المتبقي = توتال إنتاجية المحطة بالمتر ناقص إجمالي التحميل بالمتر،
+    ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
+    التحويل: البرميل = ${BARREL_M3} م³.</p>`;
+}
+
 function normalizeName(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
@@ -961,7 +1063,8 @@ function viewWell(name) {
 }
 
 const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
-                 cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks, search: viewSearch };
+                 cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks,
+                 loading: viewLoading, search: viewSearch };
 
 function render() {
   if (!DATA) return;
@@ -1025,6 +1128,31 @@ function bind() {
     state.transferDir = transferDirection(state.transferText);
     render();
   });
+  const lf = document.getElementById("loading-form");
+  if (lf) {
+    const trucksInput = document.getElementById("loading-trucks");
+    const m3Input = document.getElementById("loading-m3");
+    const results = document.getElementById("loading-results");
+    const update = () => {
+      const inputs = { trucks: trucksInput.value.trim(), loaded_m3: m3Input.value.trim() };
+      saveLoadingInputs(inputs);
+      const num = (v) => {
+        const n = parseFloat(v);
+        return v === "" || Number.isNaN(n) || n < 0 ? null : n;
+      };
+      results.innerHTML = loadingResultsHtml(
+        loadingCalc(generalAccounting().before.bopd, num(inputs.trucks), num(inputs.loaded_m3)));
+    };
+    lf.addEventListener("submit", (e) => e.preventDefault());
+    trucksInput.addEventListener("input", update);
+    m3Input.addEventListener("input", update);
+    document.getElementById("loading-clear").addEventListener("click", () => {
+      trucksInput.value = "";
+      m3Input.value = "";
+      update();
+      trucksInput.focus();
+    });
+  }
   const sf = document.getElementById("search-form");
   if (sf) {
     const input = document.getElementById("search-input");
