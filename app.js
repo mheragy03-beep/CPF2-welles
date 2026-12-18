@@ -1019,7 +1019,10 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
   const production_m3 = productionBopd * BARREL_M3;
   const loaded = loadedM3 === null || loadedM3 === undefined || Number.isNaN(loadedM3) ? null : loadedM3;
   const count = trucks === null || trucks === undefined || Number.isNaN(trucks) ? null : trucks;
-  const remain_m3 = loaded === null ? null : production_m3 - loaded;
+  const rawRemainM3 = loaded === null ? null : production_m3 - loaded;
+  /* التساوي على مستوى الرقم المعروض لعُشر متر: فرق أقل من 0.05 م³
+     يعتبر صفرًا، فلا يظهر متبقي سالب صغير ولا تنبيه زيادة. */
+  const remain_m3 = rawRemainM3 !== null && Math.abs(rawRemainM3) < 0.05 ? 0 : rawRemainM3;
   return {
     production_count: stationTotals.count,
     production_bopd: productionBopd,
@@ -1065,9 +1068,48 @@ function loadingScenarioHtml(title, calc, cls) {
    آبارها» من غير خصم أي تحويل، و«المحطة بعد التحويلات الحالية» بعد خصم
    East/West المتحولة على 3 وآبار التنكات المختارة باتحاد المجموعات
    فمفيش خصم مزدوج (generalAccounting). */
+/* تنبيه فوري لو إجمالي التحميل أعلى من إنتاجية القوة الحالية
+   (المحطة بعد التحويلات) بالمتر/24 ساعة، مع مقدار الزيادة بالمتر
+   والبرميل؛ ولو أعلى من كامل قوة المحطة كمان يظهر تنبيه أقوى منفصل.
+   ولو التحميل مساوي للقوة الحالية أو لكامل القوة (على مستوى الرقم
+   المعروض لعُشر متر) يظهر مؤشر تساوٍ واضح والمتبقي صفر، من غير ما
+   يعتبره زيادة. */
+function loadingAlertsHtml(fullCalc, afterCalc) {
+  const loaded = afterCalc.loaded_m3;
+  if (loaded === null || loaded === undefined) return "";
+  const overCurrent = loaded - afterCalc.production_m3;
+  const overFull = loaded - fullCalc.production_m3;
+  const samePower = Math.abs(fullCalc.production_m3 - afterCalc.production_m3) < 0.05;
+  const equalCurrent = Math.abs(overCurrent) < 0.05;
+  const equalFull = Math.abs(overFull) < 0.05;
+  const alerts = [];
+  if (equalCurrent) {
+    alerts.push(`<div class="loading-alert loading-alert-equal" role="status" aria-live="polite">
+      <strong>التحميل مساوي لقوة المحطة الحالية والمتبقي صفر</strong>
+      <span>إجمالي التحميل ${fmt(loaded)} م³، والقوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة${samePower ? "، وهي نفسها كامل قوة المحطة" : ""}.</span>
+    </div>`);
+  } else if (overCurrent >= 0.05 && !samePower) {
+    alerts.push(`<div class="loading-alert loading-alert-current" role="alert" aria-live="polite">
+      <strong>تنبيه: التحميل أعلى من قوة المحطة الحالية</strong>
+      <span>إجمالي التحميل ${fmt(loaded)} م³، والقوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة — الزيادة ${fmt(overCurrent)} م³ (${fmtInt(overCurrent / BARREL_M3)} برميل).</span>
+    </div>`);
+  }
+  if (equalFull && !samePower) {
+    alerts.push(`<div class="loading-alert loading-alert-equal" role="status" aria-live="polite">
+      <strong>التحميل مساوي لكامل قوة المحطة والمتبقي صفر</strong>
+      <span>إجمالي التحميل ${fmt(loaded)} م³، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة.</span>
+    </div>`);
+  } else if (overFull >= 0.05) {
+    alerts.push(`<div class="loading-alert loading-alert-full" role="alert" aria-live="assertive">
+      <strong>تنبيه قوي: التحميل أعلى من كامل قوة المحطة</strong>
+      <span>إجمالي التحميل ${fmt(loaded)} م³، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة — الزيادة عن كامل القوة ${fmt(overFull)} م³ (${fmtInt(overFull / BARREL_M3)} برميل)${samePower ? "" : `، والزيادة عن القوة الحالية ${fmt(overCurrent)} م³ (${fmtInt(overCurrent / BARREL_M3)} برميل)`}.</span>
+    </div>`);
+  }
+  return alerts.join("");
+}
 function loadingResultsHtml(fullCalc, afterCalc) {
   const c = fullCalc;
-  return `<div class="load-average">
+  return `${loadingAlertsHtml(fullCalc, afterCalc)}<div class="load-average">
       <span>متوسط تحميل السيارة الواحدة${c.loaded_bbl === null ? "" : ` · إجمالي التحميل ${fmtInt(c.loaded_bbl)} برميل`}</span>
       <b>${c.avg_m3 === null ? "—" : fmt(c.avg_m3)} <small>متر مكعب في سيارة</small></b>
     </div>

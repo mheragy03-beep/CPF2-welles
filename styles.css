@@ -959,6 +959,25 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .load-remain b small { font-size: .78rem; color: var(--muted); font-weight: 800; }
 .load-remain.is-over { background: #fdecea; }
 .load-remain.is-over b { color: var(--down); }
+.loading-alert {
+  display: flex; flex-direction: column; gap: .25rem;
+  border-radius: 18px; padding: .85rem 1rem; margin-bottom: .75rem;
+  line-height: 1.55;
+}
+.loading-alert strong { font-size: 1.05rem; font-weight: 900; }
+.loading-alert span { font-weight: 800; }
+.loading-alert-equal {
+  background: #e4f3e8; color: #075c2e;
+  border: 2px solid #2e7d4f; box-shadow: 0 4px 14px rgba(46, 125, 79, .16);
+}
+.loading-alert-current {
+  background: #fff4d6; color: #6b4300;
+  border: 2px solid #d97706; box-shadow: 0 4px 14px rgba(217, 119, 6, .16);
+}
+.loading-alert-full {
+  background: #b42318; color: #fff;
+  border: 2px solid #7a271a; box-shadow: 0 6px 18px rgba(180, 35, 24, .28);
+}
 
 /* موبايل: شريط سفلي أبيض مدور والنشط أخضر */
 @media (max-width: 640px) {
