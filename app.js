@@ -302,7 +302,7 @@ function viewOverview() {
     ["#/top30", ICON_TROPHY, "أفضل 30 بئر", "قائمة تطبيق Scimitar الأصلي — محطة 2 تركوازي ومحطة 3 دهبي"],
     ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 27، لوح SRP، تنكات IS-99، الأحواض"],
     ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
-    ["#/transfer", ICON_SWAP, "تحويل East / West", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
+    ["#/transfer", ICON_SWAP, "تحويل من 2 الى 3", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
     ["#/tanks", ICON_TANK, "تحويلات التنكات", (() => { const tt = tankTotals(); return `IS-373 و IS-369 و IS-151 و IS-152 — تنكات IS-140 أو ZS-35${tt.unchosen.count ? `، لسه ما اخترتش ${tt.unchosen.count}` : ""}`; })()],
     ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
   ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
@@ -373,9 +373,9 @@ function transferButtonsBlock() {
       </div>
     </div>`;
   };
-  return `<section class="all-transfer" id="all-transfer" aria-label="أزرار تحويل East و West">
+  return `<section class="all-transfer" id="all-transfer" aria-label="أزرار تحويل من 2 الى 3">
     <div class="all-transfer-head">
-      <h3>تحويل East / West</h3>
+      <h3>تحويل من 2 الى 3</h3>
       <span>دوس «تحويل» الاتجاه يختفي من الجدول والحساب، و«رجوع» يرجّعه.</span>
     </div>
     <div class="all-transfer-grid">${card("east")}${card("west")}</div>
@@ -528,7 +528,7 @@ function viewTransfer() {
       <td>${e.source === "local" ? "الجهاز ده" : "الشيت"}</td>
     </tr>`).join("");
   const dirs = dir ? [dir] : ["east", "west"];
-  return `<h2 class="section">تحويل East / West</h2>
+  return `<h2 class="section">تحويل من 2 الى 3</h2>
   <div class="transfer-notice">
     <b>خد بالك — حد المزامنة:</b> الأزرار اللي هنا بتغيّر <b>محليًا على الجهاز ده بس</b>
     (بتتحفظ في المتصفح) ومش بتكتب في الشيت ولا بتظهر عند حد تاني.
@@ -610,7 +610,7 @@ function viewTanks() {
     إنتاج البئر رايح لأي تنكات، والآبار <b>ما بتتشالش</b> من إجمالي آبار المحطة
     ولا من جميع الآبار. إجمالي المحطة بيفضل ${fmtInt(station.count)} بئر —
     جروس ${fmt(station.bfpd)} BFPD وزيت ${fmt(station.bopd)} BOPD — مهما اخترت هنا.
-    دي <b>تحويلات التنكات</b>، منفصلة تمامًا عن تحويل East / West.
+    دي <b>تحويلات التنكات</b>، منفصلة تمامًا عن تحويل من 2 الى 3.
   </div>
   <p class="note">أربع آبار بس، والاختيار بيبدأ فاضي وانت اللي بتختار لكل بئر،
     وتقدر تغيّر الاختيار أو تلغيه وترجع لفاضي في أي وقت. الاختيار بيتحفظ
