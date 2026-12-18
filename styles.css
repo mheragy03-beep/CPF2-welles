@@ -557,3 +557,13 @@ tbody tr.group-west td:first-child { box-shadow: inset -5px 0 0 var(--west); }
 .partition-west .partition-title { border-inline-start-color: var(--west); color: #173a73; }
 .partition-east .partition-card { border-top-color: var(--east); }
 .partition-west .partition-card { border-top-color: var(--west); }
+.transfer-accounting { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: .9rem 1rem; margin-top: 1.1rem; border-top: 4px solid var(--navy); }
+.transfer-accounting h3 { margin: 0 0 .6rem; color: var(--navy); }
+.acct-row { display: grid; grid-template-columns: 1.6fr .7fr 1.1fr 1.1fr; gap: .5rem; padding: .5rem .6rem; border-radius: 10px; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+.acct-row span { font-weight: 800; }
+.acct-before { background: #eef3f5; }
+.acct-east { background: var(--east-bg); }
+.acct-west { background: var(--west-bg); }
+.acct-moved { background: #fdecea; }
+.acct-remain { background: var(--cpf2-bg); border: 2px solid var(--cpf2); }
+@media (max-width: 640px) { .acct-row { grid-template-columns: 1fr 1fr; font-size: .88rem; } .acct-row span { grid-column: span 2; } }

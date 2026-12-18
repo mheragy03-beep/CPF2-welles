@@ -449,6 +449,45 @@ function wellGroupSection(title, wells, groupKey, badgeLabel) {
   </section>`;
 }
 
+/* برتشن حسابات التحويل: توتال محطة 2 الحسابي شامل آبار التحويل الزيادة
+   الأربعة برّه جميع الآبار 67 (IS-414 وIS-413 وIS-377 وIS-22)، وعند
+   تحويل East أو West على 3 يتطرح إنتاج المتحول من التوتال ويظهر
+   المتبقي على محطة 2، والرجوع على 2 يرجع الإنتاج. منفصل تمامًا عن
+   تحويلات التنكات. */
+function transferAccountingBlock() {
+  const east = transferGroupWells("east");
+  const west = transferGroupWells("west");
+  const outside = ["IS-414", "IS-413", "IS-377", "IS-22"]
+    .map((n) => WEST_TRANSFER_EXTRA_DATA[n] || BY_NAME.get(n)).filter(Boolean);
+  const base = DATA.totals.all66;
+  const out = totalsFor(outside);
+  const before = { count: base.count + out.count,
+    bfpd: Math.round((base.bfpd + out.bfpd) * 10) / 10,
+    bopd: Math.round((base.bopd + out.bopd) * 10) / 10 };
+  const eastT = totalsFor(east), westT = totalsFor(west);
+  const eastMoved = totalsFor(east.filter((w) => isTransferred(w.name)));
+  const westMoved = totalsFor(west.filter((w) => isTransferred(w.name)));
+  const movedBfpd = Math.round((eastMoved.bfpd + westMoved.bfpd) * 10) / 10;
+  const movedBopd = Math.round((eastMoved.bopd + westMoved.bopd) * 10) / 10;
+  const remain = { count: before.count - eastMoved.count - westMoved.count,
+    bfpd: Math.round((before.bfpd - movedBfpd) * 10) / 10,
+    bopd: Math.round((before.bopd - movedBopd) * 10) / 10 };
+  const row = (label, t, cls) => `<div class="acct-row ${cls || ""}">
+      <span>${esc(label)}</span>
+      <b>${t.count} بئر</b>
+      <b>جروس ${fmt(t.bfpd)} BFPD</b>
+      <b>زيت ${fmt(t.bopd)} BOPD</b></div>`;
+  return `<section class="transfer-accounting" aria-label="حسابات التحويل">
+    <h3>حسابات محطة 2 والتحويل</h3>
+    ${row("توتال محطة 2 قبل التحويل (شامل آبار التحويل الزيادة)", before, "acct-before")}
+    ${row("إنتاج East", eastT, "acct-east")}
+    ${row("إنتاج West (مجموعة التحويل الموسعة)", westT, "acct-west")}
+    ${row("المتحول على 3 (بيتطرح من التوتال)", { count: eastMoved.count + westMoved.count, bfpd: movedBfpd, bopd: movedBopd }, "acct-moved")}
+    ${row("المتبقي على محطة 2 بعد التحويل", remain, "acct-remain")}
+    <p class="note">الرجوع على 2 بيرجع إنتاج المجموعة لتوتال محطة 2. الحسابات دي منفصلة عن تحويلات التنكات IS-140 وZS-35.</p>
+  </section>`;
+}
+
 function viewAll() {
   const wells = activeWells("all66");
   const eff = effectiveTotals();
@@ -468,6 +507,7 @@ function viewAll() {
   ${wellGroupSection("آبار محطة 3 — East", east, "east", "3 East")}
   ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
   ${transferButtonsBlock()}
+  ${transferAccountingBlock()}
   ${partitionBlock("آبار المحطة CPF2 الشغالة", eff.station, "cpf2")}
   ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
   ${partitionBlock("جميع الآبار على المحطة", eff.all66, "all")}
@@ -632,6 +672,7 @@ function viewTransfer() {
     <button type="button" data-transfer="east" class="${dir === "east" ? "active" : ""}">East بس</button>
     <button type="button" data-transfer="west" class="${dir === "west" ? "active" : ""}">West بس</button>
   </div>
+  ${transferAccountingBlock()}
   ${dirs.map(transferTable).join("")}
   ${partitionBlock("جميع الآبار على المحطة بعد التحويل", eff.all66, "all")}
   ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}
