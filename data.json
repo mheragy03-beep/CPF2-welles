@@ -1,11 +1,11 @@
 {
  "meta": {
   "title": "تطبيق آبار CPF2 و CPF-3",
-  "data_date": "2026-12-16",
-  "data_date_ar": "16 ديسمبر 2026",
-  "generated_at": "2026-12-18T16:39:36+02:00",
+  "data_date": "2026-12-17",
+  "data_date_ar": "17 ديسمبر 2026",
+  "generated_at": "2026-12-18T18:51:03+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر من تطبيق Scimitar الأصلي",
-  "top30_date": "2026-12-16",
+  "top30_date": "2026-12-17",
   "counting_note": "حساب CPF2 على آبار المحطة الـ27 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 67 = 27 محطة CPF2 + 40 CPF-3، والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع.",
   "transferred_count": 0
  },
@@ -60,12 +60,12 @@
    "CS-25",
    "IS-415",
    "IS-406",
-   "IS-407",
    "IS-404",
+   "IS-407",
    "IS-243",
    "IS-241",
-   "IS-244",
-   "IS-412"
+   "IS-412",
+   "IS-244"
   ],
   "cpf3": [
    "CSS-340",
@@ -268,29 +268,29 @@
  "totals": {
   "station": {
    "count": 27,
-   "bfpd": 4363.1,
-   "bopd": 1127.5,
-   "water": 3235.6,
-   "wc": 74.2,
-   "bfpd_m3h": 28.9,
-   "bopd_m3h": 7.47
+   "bfpd": 3885.5,
+   "bopd": 1117.0,
+   "water": 2768.5,
+   "wc": 71.3,
+   "bfpd_m3h": 25.74,
+   "bopd_m3h": 7.4
   },
   "srp_panel": {
    "count": 11,
-   "bfpd": 1514.3,
-   "bopd": 966.2,
-   "water": 548.1,
-   "wc": 36.2,
-   "bfpd_m3h": 10.03,
-   "bopd_m3h": 6.4
+   "bfpd": 1557.4,
+   "bopd": 992.2,
+   "water": 565.2,
+   "wc": 36.3,
+   "bfpd_m3h": 10.32,
+   "bopd_m3h": 6.57
   },
   "is99": {
    "count": 7,
-   "bfpd": 516.8,
-   "bopd": 78.0,
-   "water": 438.8,
-   "wc": 84.9,
-   "bfpd_m3h": 3.42,
+   "bfpd": 517.2,
+   "bopd": 78.5,
+   "water": 438.7,
+   "wc": 84.8,
+   "bfpd_m3h": 3.43,
    "bopd_m3h": 0.52
   },
   "basins": {
@@ -304,48 +304,48 @@
   },
   "cpf3": {
    "count": 40,
-   "bfpd": 5878.7,
-   "bopd": 872.8,
-   "water": 5005.9,
-   "wc": 85.2,
-   "bfpd_m3h": 38.94,
-   "bopd_m3h": 5.78
+   "bfpd": 6084.1,
+   "bopd": 1044.7,
+   "water": 5039.4,
+   "wc": 82.8,
+   "bfpd_m3h": 40.3,
+   "bopd_m3h": 6.92
   },
   "cpf3_srp": {
    "count": 35,
-   "bfpd": 5214.7,
-   "bopd": 701.0,
-   "water": 4513.7,
-   "wc": 86.6,
-   "bfpd_m3h": 34.54,
-   "bopd_m3h": 4.64
+   "bfpd": 5247.6,
+   "bopd": 782.4,
+   "water": 4465.2,
+   "wc": 85.1,
+   "bfpd_m3h": 34.76,
+   "bopd_m3h": 5.18
   },
   "east": {
    "count": 12,
-   "bfpd": 1379.2,
-   "bopd": 160.9,
-   "water": 1218.3,
-   "wc": 88.3,
-   "bfpd_m3h": 9.14,
-   "bopd_m3h": 1.07
+   "bfpd": 1330.7,
+   "bopd": 156.4,
+   "water": 1174.3,
+   "wc": 88.2,
+   "bfpd_m3h": 8.81,
+   "bopd_m3h": 1.04
   },
   "west": {
    "count": 28,
-   "bfpd": 4499.5,
-   "bopd": 711.9,
-   "water": 3787.6,
-   "wc": 84.2,
-   "bfpd_m3h": 29.8,
-   "bopd_m3h": 4.72
+   "bfpd": 4753.4,
+   "bopd": 888.3,
+   "water": 3865.1,
+   "wc": 81.3,
+   "bfpd_m3h": 31.49,
+   "bopd_m3h": 5.88
   },
   "all66": {
    "count": 67,
-   "bfpd": 10241.8,
-   "bopd": 2000.3,
-   "water": 8241.5,
-   "wc": 80.5,
-   "bfpd_m3h": 67.84,
-   "bopd_m3h": 13.25
+   "bfpd": 9969.6,
+   "bopd": 2161.7,
+   "water": 7807.9,
+   "wc": 78.3,
+   "bfpd_m3h": 66.04,
+   "bopd_m3h": 14.32
   },
   "transferred": {
    "count": 0,
@@ -358,39 +358,39 @@
   },
   "cpf2_all": {
    "count": 38,
-   "bfpd": 4954.4,
-   "bopd": 1223.1,
-   "water": 3731.3,
-   "wc": 75.3,
-   "bfpd_m3h": 32.82,
-   "bopd_m3h": 8.1
+   "bfpd": 4477.2,
+   "bopd": 1213.1,
+   "water": 3264.1,
+   "wc": 72.9,
+   "bfpd_m3h": 29.66,
+   "bopd_m3h": 8.04
   },
   "top30": {
    "count": 30,
-   "bfpd": 9288.9,
-   "bopd": 2605.3,
-   "water": 6683.6,
-   "wc": 72.0,
-   "bfpd_m3h": 61.53,
-   "bopd_m3h": 17.26
+   "bfpd": 10653.4,
+   "bopd": 2755.6,
+   "water": 7897.8,
+   "wc": 74.1,
+   "bfpd_m3h": 70.57,
+   "bopd_m3h": 18.25
   },
   "top30_cpf2": {
    "count": 8,
-   "bfpd": 1439.8,
-   "bopd": 937.5,
-   "water": 502.3,
-   "wc": 34.9,
-   "bfpd_m3h": 9.54,
-   "bopd_m3h": 6.21
+   "bfpd": 2376.7,
+   "bopd": 939.9,
+   "water": 1436.8,
+   "wc": 60.5,
+   "bfpd_m3h": 15.74,
+   "bopd_m3h": 6.23
   },
   "top30_cpf3": {
-   "count": 5,
-   "bfpd": 2133.6,
-   "bopd": 569.1,
-   "water": 1564.5,
-   "wc": 73.3,
-   "bfpd_m3h": 14.13,
-   "bopd_m3h": 3.77
+   "count": 6,
+   "bfpd": 2617.3,
+   "bopd": 773.3,
+   "water": 1844.0,
+   "wc": 70.5,
+   "bfpd_m3h": 17.34,
+   "bopd_m3h": 5.12
   }
  },
  "top30": [
@@ -399,10 +399,10 @@
    "name": "ISS-373",
    "local_name": "IS-373",
    "station": "CPF2",
-   "bfpd": 540.8,
-   "bopd": 456.0,
-   "water": 84.8,
-   "wc": 15.7,
+   "bfpd": 541.2,
+   "bopd": 454.6,
+   "water": 86.6,
+   "wc": 16.0,
    "status": "Producer"
   },
   {
@@ -410,10 +410,10 @@
    "name": "ISS-411",
    "local_name": "ISS-411",
    "station": "CPF-3",
-   "bfpd": 319.2,
-   "bopd": 181.6,
-   "water": 137.6,
-   "wc": 43.1,
+   "bfpd": 450.9,
+   "bopd": 265.3,
+   "water": 185.6,
+   "wc": 41.2,
    "status": "Producer"
   },
   {
@@ -421,10 +421,10 @@
    "name": "ISS-419",
    "local_name": "ISS-419",
    "station": "CPF-3",
-   "bfpd": 281.7,
-   "bopd": 143.7,
-   "water": 138.0,
-   "wc": 49.0,
+   "bfpd": 450.9,
+   "bopd": 234.4,
+   "water": 216.5,
+   "wc": 48.0,
    "status": "Producer"
   },
   {
@@ -432,9 +432,9 @@
    "name": "ISS-369",
    "local_name": "IS-369",
    "station": "CPF2",
-   "bfpd": 135.3,
-   "bopd": 132.6,
-   "water": 2.7,
+   "bfpd": 146.3,
+   "bopd": 143.4,
+   "water": 2.9,
    "wc": 2.0,
    "status": "Producer"
   },
@@ -443,10 +443,10 @@
    "name": "CSS-25",
    "local_name": "CS-25",
    "station": "CPF2",
-   "bfpd": 169.0,
-   "bopd": 125.1,
-   "water": 43.9,
-   "wc": 26.0,
+   "bfpd": 169.1,
+   "bopd": 129.3,
+   "water": 39.8,
+   "wc": 23.5,
    "status": "Producer"
   },
   {
@@ -454,9 +454,9 @@
    "name": "ISS-153",
    "local_name": "ISS-153",
    "station": "CPF-3",
-   "bfpd": 657.3,
-   "bopd": 116.2,
-   "water": 541.1,
+   "bfpd": 657.6,
+   "bopd": 116.3,
+   "water": 541.3,
    "wc": 82.3,
    "status": "Producer"
   },
@@ -465,9 +465,9 @@
    "name": "ISS-272",
    "local_name": null,
    "station": null,
-   "bfpd": 360.4,
-   "bopd": 115.3,
-   "water": 245.1,
+   "bfpd": 360.8,
+   "bopd": 115.5,
+   "water": 245.3,
    "wc": 68.0,
    "status": "Producer"
   },
@@ -476,10 +476,10 @@
    "name": "ISS-271",
    "local_name": null,
    "station": null,
-   "bfpd": 240.3,
-   "bopd": 105.7,
-   "water": 134.6,
-   "wc": 56.0,
+   "bfpd": 246.5,
+   "bopd": 106.0,
+   "water": 140.5,
+   "wc": 57.0,
    "status": "Producer"
   },
   {
@@ -487,10 +487,10 @@
    "name": "ISS-217",
    "local_name": null,
    "station": null,
-   "bfpd": 384.5,
-   "bopd": 96.1,
-   "water": 288.4,
-   "wc": 75.0,
+   "bfpd": 384.9,
+   "bopd": 103.9,
+   "water": 281.0,
+   "wc": 73.0,
    "status": "Producer"
   },
   {
@@ -498,10 +498,10 @@
    "name": "ISS-319",
    "local_name": null,
    "station": null,
-   "bfpd": 510.7,
-   "bopd": 91.1,
-   "water": 419.6,
-   "wc": 82.2,
+   "bfpd": 508.7,
+   "bopd": 95.7,
+   "water": 413.0,
+   "wc": 81.2,
    "status": "Producer"
   },
   {
@@ -509,9 +509,9 @@
    "name": "ISS-142",
    "local_name": null,
    "station": null,
-   "bfpd": 408.7,
-   "bopd": 81.7,
-   "water": 327.0,
+   "bfpd": 414.2,
+   "bopd": 82.8,
+   "water": 331.4,
    "wc": 80.0,
    "status": "Producer"
   },
@@ -520,10 +520,10 @@
    "name": "ISS-449",
    "local_name": "ISS-449",
    "station": "CPF-3",
-   "bfpd": 510.8,
-   "bopd": 70.3,
-   "water": 440.5,
-   "wc": 86.2,
+   "bfpd": 511.1,
+   "bopd": 80.3,
+   "water": 430.8,
+   "wc": 84.3,
    "status": "Producer"
   },
   {
@@ -531,9 +531,9 @@
    "name": "ISS-104",
    "local_name": null,
    "station": null,
-   "bfpd": 348.6,
-   "bopd": 69.7,
-   "water": 278.9,
+   "bfpd": 353.3,
+   "bopd": 70.7,
+   "water": 282.6,
    "wc": 80.0,
    "status": "Producer"
   },
@@ -542,9 +542,9 @@
    "name": "ISS-415",
    "local_name": "IS-415",
    "station": "CPF2",
-   "bfpd": 372.6,
+   "bfpd": 372.8,
    "bopd": 65.9,
-   "water": 306.7,
+   "water": 306.9,
    "wc": 82.3,
    "status": "Producer"
   },
@@ -553,9 +553,9 @@
    "name": "ISS-360E",
    "local_name": null,
    "station": null,
-   "bfpd": 260.3,
+   "bfpd": 260.6,
    "bopd": 65.1,
-   "water": 195.2,
+   "water": 195.5,
    "wc": 75.0,
    "status": "Producer"
   },
@@ -564,124 +564,91 @@
    "name": "ISS-180",
    "local_name": null,
    "station": null,
-   "bfpd": 384.5,
-   "bopd": 61.5,
-   "water": 323.0,
+   "bfpd": 384.9,
+   "bopd": 61.6,
+   "water": 323.3,
    "wc": 84.0,
    "status": "Producer"
   },
   {
    "rank": 17,
-   "name": "ISS-214",
-   "local_name": null,
-   "station": null,
-   "bfpd": 510.6,
-   "bopd": 61.3,
-   "water": 449.3,
-   "wc": 88.0,
-   "status": "Producer"
-  },
-  {
-   "rank": 18,
-   "name": "ISS-270",
-   "local_name": null,
-   "station": null,
-   "bfpd": 244.1,
-   "bopd": 61.0,
-   "water": 183.1,
-   "wc": 75.0,
-   "status": "Producer"
-  },
-  {
-   "rank": 19,
-   "name": "ISS-447",
-   "local_name": "ISS-447",
-   "station": "CPF-3",
-   "bfpd": 364.6,
-   "bopd": 57.3,
-   "water": 307.3,
-   "wc": 84.3,
-   "status": "Producer"
-  },
-  {
-   "rank": 20,
    "name": "ISS-294",
    "local_name": null,
    "station": null,
-   "bfpd": 1134.3,
-   "bopd": 56.3,
-   "water": 1078.0,
+   "bfpd": 1130.0,
+   "bopd": 56.0,
+   "water": 1074.0,
    "wc": 95.0,
    "status": "Producer"
   },
   {
-   "rank": 21,
-   "name": "ISS-257",
+   "rank": 18,
+   "name": "ISS-214",
    "local_name": null,
    "station": null,
-   "bfpd": 210.1,
-   "bopd": 46.2,
-   "water": 163.9,
-   "wc": 78.0,
+   "bfpd": 511.1,
+   "bopd": 51.1,
+   "water": 460.0,
+   "wc": 90.0,
    "status": "Producer"
   },
   {
-   "rank": 22,
-   "name": "ISS-140",
-   "local_name": null,
-   "station": null,
-   "bfpd": 189.2,
-   "bopd": 41.6,
-   "water": 147.6,
-   "wc": 78.0,
-   "status": "Producer"
-  },
-  {
-   "rank": 23,
-   "name": "CSS-18",
-   "local_name": "CS-18",
-   "station": "CPF2",
-   "bfpd": 84.1,
-   "bopd": 40.8,
-   "water": 43.3,
-   "wc": 51.4,
-   "status": "Producer"
-  },
-  {
-   "rank": 24,
-   "name": "ISS-406",
-   "local_name": "IS-406",
-   "station": "CPF2",
-   "bfpd": 48.1,
-   "bopd": 40.5,
-   "water": 7.6,
-   "wc": 15.7,
-   "status": "Producer"
-  },
-  {
-   "rank": 25,
+   "rank": 19,
    "name": "ISS-357",
    "local_name": null,
    "station": null,
-   "bfpd": 75.0,
-   "bopd": 38.6,
-   "water": 36.4,
+   "bfpd": 93.7,
+   "bopd": 48.2,
+   "water": 45.5,
    "wc": 48.5,
    "status": "Producer"
   },
   {
-   "rank": 26,
-   "name": "ISS-407",
-   "local_name": "IS-407",
-   "station": "CPF2",
-   "bfpd": 44.8,
-   "bopd": 38.6,
-   "water": 6.2,
-   "wc": 13.7,
+   "rank": 20,
+   "name": "ISS-447",
+   "local_name": "ISS-447",
+   "station": "CPF-3",
+   "bfpd": 364.8,
+   "bopd": 46.6,
+   "water": 318.2,
+   "wc": 87.2,
    "status": "Producer"
   },
   {
-   "rank": 27,
+   "rank": 21,
+   "name": "ISS-270",
+   "local_name": null,
+   "station": null,
+   "bfpd": 234.5,
+   "bopd": 42.2,
+   "water": 192.3,
+   "wc": 82.0,
+   "status": "Producer"
+  },
+  {
+   "rank": 22,
+   "name": "ISS-406",
+   "local_name": "IS-406",
+   "station": "CPF2",
+   "bfpd": 48.1,
+   "bopd": 40.6,
+   "water": 7.5,
+   "wc": 15.7,
+   "status": "Producer"
+  },
+  {
+   "rank": 23,
+   "name": "ISS-257",
+   "local_name": null,
+   "station": null,
+   "bfpd": 219.5,
+   "bopd": 39.5,
+   "water": 180.0,
+   "wc": 82.0,
+   "status": "Producer"
+  },
+  {
+   "rank": 24,
    "name": "ISS-404",
    "local_name": "IS-404",
    "station": "CPF2",
@@ -692,25 +659,58 @@
    "status": "Producer"
   },
   {
-   "rank": 28,
-   "name": "ISS-358",
+   "rank": 25,
+   "name": "ISS-140",
    "local_name": null,
    "station": null,
-   "bfpd": 86.9,
+   "bfpd": 189.4,
+   "bopd": 37.9,
+   "water": 151.5,
+   "wc": 80.0,
+   "status": "Producer"
+  },
+  {
+   "rank": 26,
+   "name": "ISS-407",
+   "local_name": "IS-407",
+   "station": "CPF2",
+   "bfpd": 44.8,
+   "bopd": 37.8,
+   "water": 7.0,
+   "wc": 15.7,
+   "status": "Producer"
+  },
+  {
+   "rank": 27,
+   "name": "CSS-42",
+   "local_name": null,
+   "station": null,
+   "bfpd": 307.4,
    "bopd": 36.3,
-   "water": 50.6,
-   "wc": 58.2,
+   "water": 271.1,
+   "wc": 88.2,
+   "status": "Producer"
+  },
+  {
+   "rank": 28,
+   "name": "ISS-44",
+   "local_name": "ISS-44",
+   "station": "CPF-3",
+   "bfpd": 182.0,
+   "bopd": 30.4,
+   "water": 151.6,
+   "wc": 83.3,
    "status": "Producer"
   },
   {
    "rank": 29,
-   "name": "CSS-42",
-   "local_name": null,
-   "station": null,
-   "bfpd": 307.0,
-   "bopd": 36.2,
-   "water": 270.8,
-   "wc": 88.2,
+   "name": "ISS-56",
+   "local_name": "IS-56",
+   "station": "CPF2",
+   "bfpd": 1009.3,
+   "bopd": 30.3,
+   "water": 979.0,
+   "wc": 97.0,
    "status": "Producer"
   },
   {
@@ -718,23 +718,23 @@
    "name": "ISS-186",
    "local_name": null,
    "station": null,
-   "bfpd": 60.3,
-   "bopd": 35.0,
-   "water": 25.3,
-   "wc": 42.0,
+   "bfpd": 59.9,
+   "bopd": 29.9,
+   "water": 30.0,
+   "wc": 50.0,
    "status": "Producer"
   }
  ],
  "wells": [
   {
    "name": "CS-25",
-   "bfpd": 169.0,
-   "bopd": 125.1,
-   "water": 43.9,
-   "wc": 26.0,
+   "bfpd": 169.1,
+   "bopd": 129.3,
+   "water": 39.8,
+   "wc": 23.5,
    "status": "Producer",
    "dfl": 45.0,
-   "comparison": "▲ صعود +1.0",
+   "comparison": "▲ صعود +4.2",
    "compared_bopd": null,
    "top30": "نعم",
    "rank": 5,
@@ -934,9 +934,9 @@
   },
   {
    "name": "CS-24",
-   "bfpd": 378.6,
+   "bfpd": 378.8,
    "bopd": 7.6,
-   "water": 371.0,
+   "water": 371.2,
    "wc": 98.0,
    "status": "Producer",
    "dfl": 140.0,
@@ -1549,13 +1549,13 @@
   },
   {
    "name": "CS-35",
-   "bfpd": 38.5,
-   "bopd": 0.8,
-   "water": 37.7,
+   "bfpd": 33.1,
+   "bopd": 0.7,
+   "water": 32.4,
    "wc": 98.0,
    "status": "Producer",
    "dfl": 14.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▼ نزول -0.1",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -2374,7 +2374,7 @@
    "water": 1.7,
    "wc": 23.5,
    "status": "Producer",
-   "dfl": 15.0,
+   "dfl": 9.0,
    "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "لا",
@@ -2574,16 +2574,16 @@
   },
   {
    "name": "CS-18",
-   "bfpd": 84.1,
-   "bopd": 40.9,
-   "water": 43.2,
-   "wc": 51.5,
+   "bfpd": 61.9,
+   "bopd": 28.6,
+   "water": 33.3,
+   "wc": 53.9,
    "status": "Producer",
    "dfl": 33.0,
-   "comparison": "▲ صعود +2.4",
+   "comparison": "▼ نزول -12.3",
    "compared_bopd": null,
-   "top30": "نعم",
-   "rank": 23,
+   "top30": "لا",
+   "rank": null,
    "steam": 0.0,
    "temp": 48.0,
    "station": "CPF2",
@@ -2695,9 +2695,9 @@
   },
   {
    "name": "IS-164",
-   "bfpd": 540.9,
+   "bfpd": 541.1,
    "bopd": 10.8,
-   "water": 530.1,
+   "water": 530.3,
    "wc": 98.0,
    "status": "Producer",
    "dfl": 23.0,
@@ -2900,16 +2900,16 @@
   },
   {
    "name": "IS-56",
-   "bfpd": 1008.8,
+   "bfpd": 1009.3,
    "bopd": 30.3,
-   "water": 978.5,
+   "water": 979.0,
    "wc": 97.0,
    "status": "Producer",
    "dfl": 355.0,
-   "comparison": "▲ صعود +0.1",
+   "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
-   "top30": "لا",
-   "rank": null,
+   "top30": "نعم",
+   "rank": 29,
    "steam": 0.0,
    "temp": 44.0,
    "station": "CPF2",
@@ -3111,12 +3111,12 @@
    "wc": 74.5,
    "status": "Producer",
    "dfl": 168.0,
-   "comparison": "▼ نزول -0.2",
+   "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
    "steam": 30033.0,
-   "temp": 37.0,
+   "temp": 36.0,
    "station": "CPF2",
    "groups": [
     "station"
@@ -3319,7 +3319,7 @@
    "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "نعم",
-   "rank": 27,
+   "rank": 24,
    "steam": 20418.0,
    "temp": 44.0,
    "station": "CPF2",
@@ -3517,15 +3517,15 @@
   {
    "name": "IS-406",
    "bfpd": 48.1,
-   "bopd": 40.5,
-   "water": 7.6,
+   "bopd": 40.6,
+   "water": 7.5,
    "wc": 15.7,
    "status": "Producer",
    "dfl": 22.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▲ صعود +0.1",
    "compared_bopd": null,
    "top30": "نعم",
-   "rank": 24,
+   "rank": 22,
    "steam": 20004.0,
    "temp": 40.0,
    "station": "CPF2",
@@ -3723,12 +3723,12 @@
   {
    "name": "IS-407",
    "bfpd": 44.8,
-   "bopd": 38.6,
-   "water": 6.2,
-   "wc": 13.7,
+   "bopd": 37.8,
+   "water": 7.0,
+   "wc": 15.7,
    "status": "Producer",
    "dfl": 8.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▼ نزول -0.8",
    "compared_bopd": null,
    "top30": "نعم",
    "rank": 26,
@@ -3929,12 +3929,12 @@
   {
    "name": "IS-240",
    "bfpd": 36.1,
-   "bopd": 20.9,
-   "water": 15.2,
-   "wc": 42.1,
+   "bopd": 20.5,
+   "water": 15.6,
+   "wc": 43.1,
    "status": "Producer",
    "dfl": 15.0,
-   "comparison": "▲ صعود +0.4",
+   "comparison": "▼ نزول -0.4",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -4139,7 +4139,7 @@
    "wc": 45.1,
    "status": "Producer",
    "dfl": 15.0,
-   "comparison": "▼ نزول -11.6",
+   "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -4340,12 +4340,12 @@
   {
    "name": "IS-242",
    "bfpd": 62.5,
-   "bopd": 23.3,
-   "water": 39.2,
-   "wc": 62.7,
+   "bopd": 22.1,
+   "water": 40.4,
+   "wc": 64.7,
    "status": "Producer",
    "dfl": 27.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▼ نزول -1.2",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -4544,13 +4544,13 @@
   },
   {
    "name": "IS-243",
-   "bfpd": 69.3,
+   "bfpd": 69.4,
    "bopd": 25.9,
-   "water": 43.4,
+   "water": 43.5,
    "wc": 62.7,
    "status": "Producer",
    "dfl": 41.0,
-   "comparison": "▲ صعود +0.1",
+   "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -4750,13 +4750,13 @@
   },
   {
    "name": "IS-244",
-   "bfpd": 24.0,
-   "bopd": 10.8,
+   "bfpd": 24.1,
+   "bopd": 10.9,
    "water": 13.2,
    "wc": 54.9,
    "status": "Producer",
    "dfl": 34.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▲ صعود +0.1",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -4956,18 +4956,18 @@
   },
   {
    "name": "IS-415",
-   "bfpd": 372.6,
+   "bfpd": 372.8,
    "bopd": 65.9,
-   "water": 306.7,
+   "water": 306.9,
    "wc": 82.3,
    "status": "Producer",
    "dfl": 13.0,
-   "comparison": "▼ نزول -14.5",
+   "comparison": "■ تساوي 0.0",
    "compared_bopd": null,
    "top30": "نعم",
    "rank": 14,
    "steam": 35308.0,
-   "temp": 47.0,
+   "temp": 46.0,
    "station": "CPF2",
    "groups": [
     "station",
@@ -5162,18 +5162,18 @@
   },
   {
    "name": "IS-369",
-   "bfpd": 135.3,
-   "bopd": 132.6,
-   "water": 2.7,
+   "bfpd": 146.3,
+   "bopd": 143.4,
+   "water": 2.9,
    "wc": 2.0,
    "status": "Producer",
    "dfl": 31.0,
-   "comparison": "▲ صعود +0.2",
+   "comparison": "▲ صعود +10.8",
    "compared_bopd": null,
    "top30": "نعم",
    "rank": 4,
    "steam": 734.0,
-   "temp": 36.0,
+   "temp": 35.0,
    "station": "CPF2",
    "groups": [
     "station",
@@ -5368,18 +5368,18 @@
   },
   {
    "name": "IS-373",
-   "bfpd": 540.9,
-   "bopd": 456.0,
-   "water": 84.9,
-   "wc": 15.7,
+   "bfpd": 541.2,
+   "bopd": 454.6,
+   "water": 86.6,
+   "wc": 16.0,
    "status": "Producer",
-   "dfl": 364.0,
-   "comparison": "▲ صعود +0.6",
+   "dfl": 351.0,
+   "comparison": "▼ نزول -1.4",
    "compared_bopd": null,
    "top30": "نعم",
    "rank": 1,
    "steam": 0.0,
-   "temp": 37.0,
+   "temp": 36.0,
    "station": "CPF2",
    "groups": [
     "station",
@@ -5575,17 +5575,17 @@
   {
    "name": "IS-152",
    "bfpd": 13.7,
-   "bopd": 6.2,
-   "water": 7.5,
-   "wc": 54.9,
+   "bopd": 6.0,
+   "water": 7.7,
+   "wc": 56.0,
    "status": "Producer",
    "dfl": 27.0,
-   "comparison": "▼ نزول -0.3",
+   "comparison": "▼ نزول -0.2",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
    "steam": 12011.0,
-   "temp": 38.0,
+   "temp": 36.0,
    "station": "CPF2",
    "groups": [
     "station"
@@ -5984,13 +5984,13 @@
   },
   {
    "name": "IS-151",
-   "bfpd": 462.7,
-   "bopd": 9.3,
-   "water": 453.4,
+   "bfpd": 0.0,
+   "bopd": 0.0,
+   "water": 0.0,
    "wc": 98.0,
    "status": "Producer",
    "dfl": 23.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▼ نزول -9.3",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -6008,13 +6008,13 @@
   },
   {
    "name": "CSS-340",
-   "bfpd": 346.2,
-   "bopd": 6.9,
-   "water": 339.3,
+   "bfpd": 349.5,
+   "bopd": 7.0,
+   "water": 342.5,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +0.1",
    "compared_bopd": 6.9,
    "top30": null,
    "rank": null,
@@ -6031,6 +6031,12 @@
      "bfpd": 346.2,
      "bopd": 6.9,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 349.5,
+     "bopd": 7.0,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6040,13 +6046,13 @@
   },
   {
    "name": "CSS-342",
-   "bfpd": 18.0,
-   "bopd": 7.4,
-   "water": 10.6,
+   "bfpd": 18.2,
+   "bopd": 7.5,
+   "water": 10.7,
    "wc": 58.8,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +0.1",
    "compared_bopd": 7.4,
    "top30": null,
    "rank": null,
@@ -6064,6 +6070,12 @@
      "bfpd": 18.0,
      "bopd": 7.4,
      "wc": 58.8
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 18.2,
+     "bopd": 7.5,
+     "wc": 58.8
     }
    ],
    "transferred": false,
@@ -6073,18 +6085,18 @@
   },
   {
    "name": "CSS-169",
-   "bfpd": 72.1,
-   "bopd": 22.6,
-   "water": 49.5,
+   "bfpd": 72.8,
+   "bopd": 22.9,
+   "water": 49.9,
    "wc": 68.6,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +0.3",
    "compared_bopd": 22.6,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 73.0,
+   "temp": 74.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6097,6 +6109,12 @@
      "bfpd": 72.1,
      "bopd": 22.6,
      "wc": 68.6
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 72.8,
+     "bopd": 22.9,
+     "wc": 68.6
     }
    ],
    "transferred": false,
@@ -6106,9 +6124,9 @@
   },
   {
    "name": "CSS-329",
-   "bfpd": 11.9,
+   "bfpd": 12.0,
    "bopd": 5.4,
-   "water": 6.5,
+   "water": 6.6,
    "wc": 54.9,
    "status": "Producer",
    "dfl": null,
@@ -6130,6 +6148,12 @@
      "bfpd": 11.9,
      "bopd": 5.4,
      "wc": 54.9
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 12.0,
+     "bopd": 5.4,
+     "wc": 54.9
     }
    ],
    "transferred": false,
@@ -6139,18 +6163,18 @@
   },
   {
    "name": "CSS-328",
-   "bfpd": 42.1,
-   "bopd": 12.4,
-   "water": 29.7,
+   "bfpd": 42.5,
+   "bopd": 12.5,
+   "water": 30.0,
    "wc": 70.6,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -0.8",
-   "compared_bopd": 13.2,
+   "comparison": "▲ صعود +0.1",
+   "compared_bopd": 12.4,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 46.0,
+   "temp": 47.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6163,6 +6187,12 @@
      "bfpd": 42.1,
      "bopd": 12.4,
      "wc": 70.6
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 42.5,
+     "bopd": 12.5,
+     "wc": 70.6
     }
    ],
    "transferred": false,
@@ -6172,18 +6202,18 @@
   },
   {
    "name": "CSS-136",
-   "bfpd": 201.3,
-   "bopd": 19.8,
-   "water": 181.5,
+   "bfpd": 141.6,
+   "bopd": 13.9,
+   "water": 127.7,
    "wc": 90.2,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▼ هبوط -5.9",
    "compared_bopd": 19.8,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 91.0,
+   "temp": 90.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6196,6 +6226,12 @@
      "bfpd": 201.3,
      "bopd": 19.8,
      "wc": 90.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 141.6,
+     "bopd": 13.9,
+     "wc": 90.2
     }
    ],
    "transferred": false,
@@ -6205,13 +6241,13 @@
   },
   {
    "name": "CSS-327",
-   "bfpd": 1001.6,
-   "bopd": 20.0,
-   "water": 981.6,
+   "bfpd": 1011.2,
+   "bopd": 20.2,
+   "water": 991.0,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +0.2",
    "compared_bopd": 20.0,
    "top30": null,
    "rank": null,
@@ -6229,6 +6265,12 @@
      "bfpd": 1001.6,
      "bopd": 20.0,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 1011.2,
+     "bopd": 20.2,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6238,18 +6280,18 @@
   },
   {
    "name": "CSS-116",
-   "bfpd": 240.4,
-   "bopd": 28.4,
-   "water": 212.0,
+   "bfpd": 242.7,
+   "bopd": 28.6,
+   "water": 214.1,
    "wc": 88.2,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -4.6",
-   "compared_bopd": 33.0,
+   "comparison": "▲ صعود +0.2",
+   "compared_bopd": 28.4,
    "top30": null,
    "rank": null,
    "steam": 7013.0,
-   "temp": 92.0,
+   "temp": 91.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6261,6 +6303,12 @@
      "date": "2026-12-16",
      "bfpd": 240.4,
      "bopd": 28.4,
+     "wc": 88.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 242.7,
+     "bopd": 28.6,
      "wc": 88.2
     }
    ],
@@ -6295,6 +6343,12 @@
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": null
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": null
     }
    ],
    "transferred": false,
@@ -6314,7 +6368,7 @@
    "compared_bopd": 0.0,
    "top30": null,
    "rank": null,
-   "steam": 312640.0,
+   "steam": 313340.0,
    "temp": null,
    "station": "CPF-3",
    "groups": [
@@ -6327,6 +6381,12 @@
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": null
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": null
     }
    ],
    "transferred": false,
@@ -6336,18 +6396,18 @@
   },
   {
    "name": "CSS-115",
-   "bfpd": 230.8,
-   "bopd": 27.2,
-   "water": 203.6,
+   "bfpd": 233.0,
+   "bopd": 27.5,
+   "water": 205.5,
    "wc": 88.2,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▲ صعود +7.3",
-   "compared_bopd": 19.9,
+   "comparison": "▲ صعود +0.3",
+   "compared_bopd": 27.2,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 93.0,
+   "temp": 92.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6360,6 +6420,12 @@
      "bfpd": 230.8,
      "bopd": 27.2,
      "wc": 88.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 233.0,
+     "bopd": 27.5,
+     "wc": 88.2
     }
    ],
    "transferred": false,
@@ -6369,14 +6435,14 @@
   },
   {
    "name": "CSS-49",
-   "bfpd": 36.1,
+   "bfpd": 36.4,
    "bopd": 0.7,
-   "water": 35.4,
+   "water": 35.7,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -0.1",
-   "compared_bopd": 0.8,
+   "comparison": "■ تساوي",
+   "compared_bopd": 0.7,
    "top30": null,
    "rank": null,
    "steam": 0.0,
@@ -6393,6 +6459,12 @@
      "bfpd": 36.1,
      "bopd": 0.7,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 36.4,
+     "bopd": 0.7,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6402,18 +6474,18 @@
   },
   {
    "name": "ISS-44",
-   "bfpd": 180.3,
-   "bopd": 30.1,
-   "water": 150.2,
+   "bfpd": 182.0,
+   "bopd": 30.4,
+   "water": 151.6,
    "wc": 83.3,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +0.3",
    "compared_bopd": 30.1,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 64.0,
+   "temp": 63.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6425,6 +6497,12 @@
      "date": "2026-12-16",
      "bfpd": 180.3,
      "bopd": 30.1,
+     "wc": 83.3
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 182.0,
+     "bopd": 30.4,
      "wc": 83.3
     }
    ],
@@ -6456,6 +6534,12 @@
    "history": [
     {
      "date": "2026-12-16",
+     "bfpd": 18.0,
+     "bopd": 0.4,
+     "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
      "bfpd": 18.0,
      "bopd": 0.4,
      "wc": 98.0
@@ -6492,6 +6576,12 @@
      "bfpd": 54.1,
      "bopd": 1.1,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 54.1,
+     "bopd": 1.1,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6507,8 +6597,8 @@
    "wc": 83.3,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -0.3",
-   "compared_bopd": 2.3,
+   "comparison": "■ تساوي",
+   "compared_bopd": 2.0,
    "top30": null,
    "rank": null,
    "steam": 0.0,
@@ -6522,6 +6612,12 @@
    "history": [
     {
      "date": "2026-12-16",
+     "bfpd": 12.0,
+     "bopd": 2.0,
+     "wc": 83.3
+    },
+    {
+     "date": "2026-12-17",
      "bfpd": 12.0,
      "bopd": 2.0,
      "wc": 83.3
@@ -6540,8 +6636,8 @@
    "wc": 88.2,
    "status": "Troubleshooting",
    "dfl": null,
-   "comparison": "▼ هبوط -1.6",
-   "compared_bopd": 1.6,
+   "comparison": "■ تساوي",
+   "compared_bopd": 0.0,
    "top30": null,
    "rank": null,
    "steam": 0.0,
@@ -6555,6 +6651,12 @@
    "history": [
     {
      "date": "2026-12-16",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": 88.2
+    },
+    {
+     "date": "2026-12-17",
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": 88.2
@@ -6578,7 +6680,7 @@
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 36.0,
+   "temp": 35.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6588,6 +6690,12 @@
    "history": [
     {
      "date": "2026-12-16",
+     "bfpd": 8.0,
+     "bopd": 2.7,
+     "wc": 66.6
+    },
+    {
+     "date": "2026-12-17",
      "bfpd": 8.0,
      "bopd": 2.7,
      "wc": 66.6
@@ -6624,6 +6732,12 @@
      "bfpd": 12.1,
      "bopd": 0.2,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 12.1,
+     "bopd": 0.2,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6634,17 +6748,17 @@
   {
    "name": "CSS-15",
    "bfpd": 12.0,
-   "bopd": 6.9,
-   "water": 5.1,
-   "wc": 42.6,
+   "bopd": 7.0,
+   "water": 5.0,
+   "wc": 42.1,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▲ صعود +0.3",
-   "compared_bopd": 6.6,
+   "comparison": "▲ صعود +0.1",
+   "compared_bopd": 6.9,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 29.0,
+   "temp": 28.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6657,6 +6771,12 @@
      "bfpd": 12.0,
      "bopd": 6.9,
      "wc": 42.6
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 12.0,
+     "bopd": 7.0,
+     "wc": 42.1
     }
    ],
    "transferred": false,
@@ -6666,14 +6786,14 @@
   },
   {
    "name": "ISS-153",
-   "bfpd": 657.3,
-   "bopd": 116.2,
-   "water": 541.1,
+   "bfpd": 657.6,
+   "bopd": 116.3,
+   "water": 541.3,
    "wc": 82.3,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▲ صعود +96.1",
-   "compared_bopd": 20.1,
+   "comparison": "▲ صعود +0.1",
+   "compared_bopd": 116.2,
    "top30": null,
    "rank": null,
    "steam": 15001.0,
@@ -6690,6 +6810,12 @@
      "bfpd": 657.3,
      "bopd": 116.2,
      "wc": 82.3
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 657.6,
+     "bopd": 116.3,
+     "wc": 82.3
     }
    ],
    "transferred": false,
@@ -6699,9 +6825,9 @@
   },
   {
    "name": "ISS-157",
-   "bfpd": 65.7,
+   "bfpd": 65.8,
    "bopd": 14.2,
-   "water": 51.5,
+   "water": 51.6,
    "wc": 78.4,
    "status": "Producer",
    "dfl": null,
@@ -6710,7 +6836,7 @@
    "top30": null,
    "rank": null,
    "steam": 30376.0,
-   "temp": 51.0,
+   "temp": 50.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6723,6 +6849,12 @@
      "bfpd": 65.7,
      "bopd": 14.2,
      "wc": 78.4
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 65.8,
+     "bopd": 14.2,
+     "wc": 78.4
     }
    ],
    "transferred": false,
@@ -6732,18 +6864,18 @@
   },
   {
    "name": "ISS-447",
-   "bfpd": 364.6,
-   "bopd": 57.3,
-   "water": 307.3,
-   "wc": 84.3,
+   "bfpd": 364.8,
+   "bopd": 46.6,
+   "water": 318.2,
+   "wc": 87.2,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -28.5",
-   "compared_bopd": 85.8,
+   "comparison": "▼ هبوط -10.7",
+   "compared_bopd": 57.3,
    "top30": null,
    "rank": null,
    "steam": 19989.0,
-   "temp": 83.0,
+   "temp": 82.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6756,6 +6888,12 @@
      "bfpd": 364.6,
      "bopd": 57.3,
      "wc": 84.3
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 364.8,
+     "bopd": 46.6,
+     "wc": 87.2
     }
    ],
    "transferred": false,
@@ -6765,18 +6903,18 @@
   },
   {
    "name": "ISS-449",
-   "bfpd": 510.8,
-   "bopd": 70.3,
-   "water": 440.5,
-   "wc": 86.2,
+   "bfpd": 511.1,
+   "bopd": 80.3,
+   "water": 430.8,
+   "wc": 84.3,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -14.9",
-   "compared_bopd": 85.2,
+   "comparison": "▲ صعود +10.0",
+   "compared_bopd": 70.3,
    "top30": null,
    "rank": null,
    "steam": 20008.0,
-   "temp": 65.0,
+   "temp": 64.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6789,6 +6927,12 @@
      "bfpd": 510.8,
      "bopd": 70.3,
      "wc": 86.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 511.1,
+     "bopd": 80.3,
+     "wc": 84.3
     }
    ],
    "transferred": false,
@@ -6798,14 +6942,14 @@
   },
   {
    "name": "ISS-129",
-   "bfpd": 90.1,
+   "bfpd": 90.2,
    "bopd": 1.8,
-   "water": 88.3,
+   "water": 88.4,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -0.1",
-   "compared_bopd": 1.9,
+   "comparison": "■ تساوي",
+   "compared_bopd": 1.8,
    "top30": null,
    "rank": null,
    "steam": 25010.0,
@@ -6822,6 +6966,12 @@
      "bfpd": 90.1,
      "bopd": 1.8,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 90.2,
+     "bopd": 1.8,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -6831,18 +6981,18 @@
   },
   {
    "name": "ISS-252",
-   "bfpd": 24.0,
-   "bopd": 14.6,
-   "water": 9.4,
-   "wc": 39.2,
+   "bfpd": 24.1,
+   "bopd": 15.6,
+   "water": 8.5,
+   "wc": 35.3,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▲ صعود +1.0",
    "compared_bopd": 14.6,
    "top30": null,
    "rank": null,
    "steam": 44029.0,
-   "temp": 42.0,
+   "temp": 41.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6855,6 +7005,12 @@
      "bfpd": 24.0,
      "bopd": 14.6,
      "wc": 39.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 24.1,
+     "bopd": 15.6,
+     "wc": 35.3
     }
    ],
    "transferred": false,
@@ -6864,14 +7020,14 @@
   },
   {
    "name": "ISS-154",
-   "bfpd": 10.7,
-   "bopd": 9.0,
-   "water": 1.7,
+   "bfpd": 14.6,
+   "bopd": 12.3,
+   "water": 2.3,
    "wc": 16.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -2.4",
-   "compared_bopd": 11.4,
+   "comparison": "▲ صعود +3.3",
+   "compared_bopd": 9.0,
    "top30": null,
    "rank": null,
    "steam": 12014.0,
@@ -6888,6 +7044,12 @@
      "bfpd": 10.7,
      "bopd": 9.0,
      "wc": 16.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 14.6,
+     "bopd": 12.3,
+     "wc": 16.0
     }
    ],
    "transferred": false,
@@ -6897,18 +7059,18 @@
   },
   {
    "name": "ISS-411",
-   "bfpd": 319.2,
-   "bopd": 181.6,
-   "water": 137.6,
-   "wc": 43.1,
+   "bfpd": 450.9,
+   "bopd": 265.3,
+   "water": 185.6,
+   "wc": 41.2,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▲ صعود +181.6",
-   "compared_bopd": 0.0,
+   "comparison": "▲ صعود +83.7",
+   "compared_bopd": 181.6,
    "top30": null,
    "rank": null,
    "steam": 15006.0,
-   "temp": 96.0,
+   "temp": 95.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -6921,6 +7083,12 @@
      "bfpd": 319.2,
      "bopd": 181.6,
      "wc": 43.1
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 450.9,
+     "bopd": 265.3,
+     "wc": 41.2
     }
    ],
    "transferred": false,
@@ -6930,14 +7098,14 @@
   },
   {
    "name": "CSS-162",
-   "bfpd": 3.5,
-   "bopd": 1.6,
-   "water": 1.9,
+   "bfpd": 3.0,
+   "bopd": 1.4,
+   "water": 1.6,
    "wc": 54.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▲ صعود +0.2",
-   "compared_bopd": 1.4,
+   "comparison": "▼ هبوط -0.2",
+   "compared_bopd": 1.6,
    "top30": null,
    "rank": null,
    "steam": 20379.0,
@@ -6954,6 +7122,12 @@
      "bfpd": 3.5,
      "bopd": 1.6,
      "wc": 54.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 3.0,
+     "bopd": 1.4,
+     "wc": 54.0
     }
    ],
    "transferred": false,
@@ -6963,14 +7137,14 @@
   },
   {
    "name": "ISS-162",
-   "bfpd": 70.5,
-   "bopd": 28.2,
-   "water": 42.3,
+   "bfpd": 70.0,
+   "bopd": 28.0,
+   "water": 42.0,
    "wc": 60.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "▼ هبوط -1.8",
-   "compared_bopd": 30.0,
+   "comparison": "▼ هبوط -0.2",
+   "compared_bopd": 28.2,
    "top30": null,
    "rank": null,
    "steam": 65800.0,
@@ -6986,6 +7160,12 @@
      "date": "2026-12-16",
      "bfpd": 70.5,
      "bopd": 28.2,
+     "wc": 60.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 70.0,
+     "bopd": 28.0,
      "wc": 60.0
     }
    ],
@@ -7020,6 +7200,12 @@
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": null
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": null
     }
    ],
    "transferred": false,
@@ -7029,9 +7215,9 @@
   },
   {
    "name": "CSS-175",
-   "bfpd": 152.2,
+   "bfpd": 152.3,
    "bopd": 3.0,
-   "water": 149.2,
+   "water": 149.3,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
@@ -7053,6 +7239,12 @@
      "bfpd": 152.2,
      "bopd": 3.0,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 152.3,
+     "bopd": 3.0,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -7062,9 +7254,9 @@
   },
   {
    "name": "CSS-121",
-   "bfpd": 72.1,
+   "bfpd": 72.2,
    "bopd": 1.4,
-   "water": 70.7,
+   "water": 70.8,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
@@ -7086,6 +7278,12 @@
      "bfpd": 72.1,
      "bopd": 1.4,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 72.2,
+     "bopd": 1.4,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -7095,18 +7293,18 @@
   },
   {
    "name": "ISS-72",
-   "bfpd": 283.5,
-   "bopd": 5.7,
-   "water": 277.8,
+   "bfpd": 222.5,
+   "bopd": 4.4,
+   "water": 218.1,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": "■ تساوي",
+   "comparison": "▼ هبوط -1.3",
    "compared_bopd": 5.7,
    "top30": null,
    "rank": null,
    "steam": 0.0,
-   "temp": 57.0,
+   "temp": 59.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -7118,6 +7316,12 @@
      "date": "2026-12-16",
      "bfpd": 283.5,
      "bopd": 5.7,
+     "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 222.5,
+     "bopd": 4.4,
      "wc": 98.0
     }
    ],
@@ -7148,6 +7352,12 @@
    "history": [
     {
      "date": "2026-12-16",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": null
+    },
+    {
+     "date": "2026-12-17",
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": null
@@ -7184,6 +7394,12 @@
      "bfpd": 0.0,
      "bopd": 0.0,
      "wc": null
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 0.0,
+     "bopd": 0.0,
+     "wc": null
     }
    ],
    "transferred": false,
@@ -7217,6 +7433,12 @@
      "bfpd": 48.1,
      "bopd": 1.0,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 48.1,
+     "bopd": 1.0,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -7226,9 +7448,9 @@
   },
   {
    "name": "ISS-377",
-   "bfpd": 391.6,
+   "bfpd": 391.8,
    "bopd": 7.8,
-   "water": 383.8,
+   "water": 384.0,
    "wc": 98.0,
    "status": "Producer",
    "dfl": null,
@@ -7250,6 +7472,12 @@
      "bfpd": 391.6,
      "bopd": 7.8,
      "wc": 98.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 391.8,
+     "bopd": 7.8,
+     "wc": 98.0
     }
    ],
    "transferred": false,
@@ -7259,18 +7487,18 @@
   },
   {
    "name": "ISS-419",
-   "bfpd": 281.7,
-   "bopd": 143.7,
-   "water": 138.0,
-   "wc": 49.0,
+   "bfpd": 450.9,
+   "bopd": 234.4,
+   "water": 216.5,
+   "wc": 48.0,
    "status": "Producer",
    "dfl": null,
-   "comparison": null,
-   "compared_bopd": null,
+   "comparison": "▲ صعود +90.7",
+   "compared_bopd": 143.7,
    "top30": null,
    "rank": null,
    "steam": 15002.0,
-   "temp": 95.0,
+   "temp": 94.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -7282,6 +7510,12 @@
      "bfpd": 281.7,
      "bopd": 143.7,
      "wc": 49.0
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 450.9,
+     "bopd": 234.4,
+     "wc": 48.0
     }
    ],
    "transferred": false,
@@ -7292,17 +7526,17 @@
   {
    "name": "ISS-418",
    "bfpd": 36.1,
-   "bopd": 21.2,
-   "water": 14.9,
-   "wc": 41.2,
+   "bopd": 20.9,
+   "water": 15.2,
+   "wc": 42.1,
    "status": "Producer",
    "dfl": null,
-   "comparison": null,
-   "compared_bopd": null,
+   "comparison": "▼ هبوط -0.3",
+   "compared_bopd": 21.2,
    "top30": null,
    "rank": null,
    "steam": 23846.0,
-   "temp": 58.0,
+   "temp": 56.0,
    "station": "CPF-3",
    "groups": [
     "cpf3",
@@ -7314,6 +7548,12 @@
      "bfpd": 36.1,
      "bopd": 21.2,
      "wc": 41.2
+    },
+    {
+     "date": "2026-12-17",
+     "bfpd": 36.1,
+     "bopd": 20.9,
+     "wc": 42.1
     }
    ],
    "transferred": false,
@@ -7323,13 +7563,13 @@
   },
   {
    "name": "IS-412",
-   "bfpd": 23.1,
-   "bopd": 9.7,
-   "water": 13.4,
+   "bfpd": 54.4,
+   "bopd": 22.7,
+   "water": 31.7,
    "wc": 58.2,
    "status": "Producer",
    "dfl": 28.0,
-   "comparison": "▲ صعود +9.7",
+   "comparison": "▲ صعود +13.0",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -7529,13 +7769,13 @@
   },
   {
    "name": "IS-295",
-   "bfpd": 54.9,
-   "bopd": 29.4,
-   "water": 25.5,
+   "bfpd": 51.0,
+   "bopd": 27.3,
+   "water": 23.7,
    "wc": 46.6,
    "status": "Producer",
    "dfl": 32.0,
-   "comparison": "■ تساوي 0.0",
+   "comparison": "▼ نزول -2.1",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -7734,18 +7974,18 @@
   },
   {
    "name": "IS-401",
-   "bfpd": 33.7,
-   "bopd": 19.3,
-   "water": 14.4,
+   "bfpd": 14.8,
+   "bopd": 8.5,
+   "water": 6.3,
    "wc": 42.7,
    "status": "Producer",
    "dfl": 19.0,
-   "comparison": "▼ نزول -2.5",
+   "comparison": "▼ نزول -10.8",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
    "steam": 35024.0,
-   "temp": 38.0,
+   "temp": 35.0,
    "station": "CPF2",
    "groups": [
     "is99"
@@ -7939,13 +8179,13 @@
   },
   {
    "name": "IS-292",
-   "bfpd": 6.9,
-   "bopd": 4.0,
+   "bfpd": 6.8,
+   "bopd": 3.9,
    "water": 2.9,
    "wc": 42.7,
    "status": "Producer",
-   "dfl": 24.0,
-   "comparison": "▼ نزول -0.3",
+   "dfl": 23.0,
+   "comparison": "▼ نزول -0.1",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -8144,18 +8384,18 @@
   },
   {
    "name": "IS-102",
-   "bfpd": 346.9,
-   "bopd": 6.9,
-   "water": 340.0,
+   "bfpd": 340.0,
+   "bopd": 6.8,
+   "water": 333.2,
    "wc": 98.0,
    "status": "Producer",
    "dfl": 153.0,
-   "comparison": "▼ نزول -0.4",
+   "comparison": "▼ نزول -0.1",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
    "steam": 0.0,
-   "temp": 44.0,
+   "temp": 45.0,
    "station": "CPF2",
    "groups": [
     "is99"
@@ -8349,18 +8589,18 @@
   },
   {
    "name": "IS-120",
-   "bfpd": 13.1,
-   "bopd": 5.0,
-   "water": 8.1,
+   "bfpd": 11.7,
+   "bopd": 4.4,
+   "water": 7.3,
    "wc": 62.1,
    "status": "Producer",
    "dfl": 27.0,
-   "comparison": "▼ نزول -0.7",
+   "comparison": "▼ نزول -0.6",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
    "steam": 10023.0,
-   "temp": 36.0,
+   "temp": 37.0,
    "station": "CPF2",
    "groups": [
     "is99"
@@ -8554,13 +8794,13 @@
   },
   {
    "name": "IS-99",
-   "bfpd": 38.2,
-   "bopd": 3.7,
-   "water": 34.5,
-   "wc": 90.2,
+   "bfpd": 38.5,
+   "bopd": 4.9,
+   "water": 33.6,
+   "wc": 87.3,
    "status": "Producer",
    "dfl": 31.0,
-   "comparison": "▼ نزول -7.6",
+   "comparison": "▲ صعود +1.2",
    "compared_bopd": null,
    "top30": "لا",
    "rank": null,
@@ -8975,7 +9215,7 @@
    "top30": "لا",
    "rank": null,
    "steam": 22728.0,
-   "temp": 27.0,
+   "temp": 35.0,
    "station": "CPF2",
    "groups": [
     "basins"
@@ -9385,7 +9625,7 @@
    "top30": "لا",
    "rank": null,
    "steam": 15077.0,
-   "temp": 40.0,
+   "temp": 38.0,
    "station": "CPF2",
    "groups": [
     "basins"

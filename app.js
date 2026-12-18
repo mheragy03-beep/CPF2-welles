@@ -79,18 +79,18 @@ function clearLocalTransfer() {
 /* مجموعة تحويل West موسعة بطلب المستخدم 2026-12-18: آبار West الحالية
    (28) + 18 بئر زيادة. الزيادة للتحويل بس ومش بتغيّر إجماليات المحطة
    أو East/West أو جميع الآبار في الحالة الافتراضية. بيانات IS-414
-   وIS-413 وIS-377 من تطبيق Scimitar قراءة فقط ببيانات 16 ديسمبر 2026
+   وIS-413 وIS-377 من تطبيق Scimitar قراءة فقط ببيانات 17 ديسمبر 2026
    لأنها مش في أقسام التطبيق الحالية. */
 const WEST_TRANSFER_EXTRA = ["IS-151", "IS-373", "IS-369", "IS-152", "IS-240",
   "IS-241", "IS-242", "IS-243", "IS-244", "IS-414", "IS-415", "IS-413",
   "IS-404", "IS-406", "IS-407", "IS-377", "IS-375", "IS-22"];
 const WEST_TRANSFER_EXTRA_DATA = {
-  "IS-414": { name: "IS-414", bfpd: 13.8, bopd: 9.4, water: 4.4, wc: 32.0,
-              status: "Producer", dfl: 21, steam: 38169, temp: 43,
-              station: "CPF2", groups: [], comparison: "■ تساوي 0.0", tag: null },
-  "IS-413": { name: "IS-413", bfpd: 25.8, bopd: 12.9, water: 12.9, wc: 50.0,
-              status: "Producer", dfl: 52, steam: 35859, temp: 42,
-              station: "CPF2", groups: [], comparison: "■ تساوي 0.0", tag: null },
+  "IS-414": { name: "IS-414", bfpd: 13.8, bopd: 9.7, water: 4.1, wc: 30.0,
+              status: "Producer", dfl: 21, steam: 38169, temp: 41,
+              station: "CPF2", groups: [], comparison: "▲ صعود +0.3", tag: null },
+  "IS-413": { name: "IS-413", bfpd: 25.8, bopd: 12.4, water: 13.4, wc: 52.0,
+              status: "Producer", dfl: 52, steam: 35859, temp: 40,
+              station: "CPF2", groups: [], comparison: "▼ نزول -0.5", tag: null },
 };
 function transferGroupWells(dir) {
   if (dir === "east") return groupWells("east");
