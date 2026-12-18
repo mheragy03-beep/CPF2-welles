@@ -20,6 +20,7 @@ const ICON_LAYERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="M14 3l4 4-4 4"/><path d="M20 17H7"/><path d="M10 13l-4 4 4 4"/></svg>';
 const ICON_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
+const ICON_TANK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>';
 
 let DATA = null;
 let BY_NAME = new Map();
@@ -160,6 +161,60 @@ function transferLogAll() {
     String(b.at || "").localeCompare(String(a.at || "")));
 }
 
+/* تحويلات التنكات: وجهة إنتاج بس لأربع آبار محطة، منفصلة تمامًا عن
+   تحويل East/West. الاختيار بيبدأ فاضي والمستخدم بيختار بنفسه، وبيتحفظ
+   محليًا على جهاز اللي داس بس (localStorage) — مفيش أي كتابة شبكية ولا
+   في الشيت ولا في data.json ولا عند حد تاني. الآبار بتفضل داخلة في
+   إجمالي آبار المحطة وجميع الآبار مهما كان الاختيار. */
+const TANK_WELLS = ["IS-373", "IS-369", "IS-151", "IS-152"];
+const TANKS = {
+  is140: "تنكات IS-140",
+  zs35: "تنكات ZS-35",
+};
+const TANK_KEY = "cpf2-tank-transfer-local-v1";
+let TANK_MEM = null;
+
+function loadTankChoices() {
+  let raw = TANK_MEM;
+  try { raw = window.localStorage.getItem(TANK_KEY) || raw; } catch (e) { /* in-memory */ }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
+  const choices = {};
+  if (saved && saved.choices && typeof saved.choices === "object") {
+    for (const name of TANK_WELLS) {
+      if (saved.choices[name] === "is140" || saved.choices[name] === "zs35") {
+        choices[name] = saved.choices[name];
+      }
+    }
+  }
+  return choices;
+}
+function saveTankChoices(choices) {
+  TANK_MEM = JSON.stringify({ choices });
+  try { window.localStorage.setItem(TANK_KEY, TANK_MEM); } catch (e) { /* in-memory */ }
+}
+/* choice: "is140" | "zs35" | null (إلغاء ورجوع لفاضي) */
+function setTankChoice(name, choice) {
+  if (!TANK_WELLS.includes(name)) return;
+  const choices = loadTankChoices();
+  if (choice === "is140" || choice === "zs35") choices[name] = choice;
+  else delete choices[name];
+  saveTankChoices(choices);
+}
+function tankWells() {
+  return TANK_WELLS.map((n) => BY_NAME.get(n)).filter(Boolean);
+}
+function tankTotals() {
+  const choices = loadTankChoices();
+  const wells = tankWells();
+  return {
+    choices,
+    is140: totalsFor(wells.filter((w) => choices[w.name] === "is140")),
+    zs35: totalsFor(wells.filter((w) => choices[w.name] === "zs35")),
+    unchosen: totalsFor(wells.filter((w) => !choices[w.name])),
+  };
+}
+
 function cmpClass(cmp) {
   if (!cmp) return "";
   if (cmp.includes("▲") || cmp.includes("صعود")) return "cmp-up";
@@ -198,12 +253,22 @@ function partitionBlock(title, t, tone = "") {
   </section>`;
 }
 
+/* علامة عرض جنب الاسم (data.json -> tag، من مصدر التصدير عشان تفضل مع
+   المزامنة): IS-151 مميز بلون ومكتوب جنبه «مكتب 7». الاسم الأساسي
+   والبيانات والإجماليات زي ما هي. */
+function wellTagBadge(w) {
+  return w && w.tag ? ` <span class="badge badge-well-tag">${esc(w.tag)}</span>` : "";
+}
+function wellHighlightClass(w) {
+  return w && w.tag ? " well-highlight" : "";
+}
+
 function wellsTable(wells, opts = {}) {
   if (!wells.length) return `<p class="empty">لا توجد آبار للعرض.</p>`;
   const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
-  const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}" data-well="${esc(w.name)}">
+  const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}${wellHighlightClass(w)}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
       ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
@@ -238,6 +303,7 @@ function viewOverview() {
     ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 27، لوح SRP، تنكات IS-99، الأحواض"],
     ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
     ["#/transfer", ICON_SWAP, "تحويل East / West", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
+    ["#/tanks", ICON_TANK, "تحويلات التنكات", (() => { const tt = tankTotals(); return `IS-373 و IS-369 و IS-151 و IS-152 — تنكات IS-140 أو ZS-35${tt.unchosen.count ? `، لسه ما اخترتش ${tt.unchosen.count}` : ""}`; })()],
     ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
   ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
       <span class="menu-icon">${icon}</span>
@@ -493,14 +559,83 @@ function viewTransfer() {
     : `<p class="empty">لسه مفيش تحويل ولا رجوع متسجل.</p>`}`;
 }
 
+function viewTanks() {
+  const wells = tankWells();
+  const tt = tankTotals();
+  const station = DATA.totals.station;
+  const summaryCard = (title, t, cls) => `<div class="tank-summary-card ${cls}">
+      <div class="tank-summary-title">${esc(title)}</div>
+      <div class="tank-summary-count">${fmtInt(t.count)} بئر</div>
+      <div class="kv"><span>الجروس</span><b>${fmt(t.bfpd)} BFPD</b></div>
+      <div class="kv"><span>صافي الزيت</span><b>${fmt(t.bopd)} BOPD</b></div>
+      <div class="kv"><span>المياه</span><b>${fmt(t.water)} برميل/يوم</b></div>
+      <div class="kv"><span>الواتر كات</span><b>${t.wc === null ? "—" : fmt(t.wc) + "%"}</b></div>
+    </div>`;
+  const rows = wells.map((w, i) => {
+    const choice = tt.choices[w.name] || null;
+    const btn = (key) => `<button type="button" class="tank-choice-btn tank-${key}${choice === key ? " active" : ""}"
+        data-tank-well="${esc(w.name)}" data-tank-choice="${key}"
+        aria-pressed="${choice === key ? "true" : "false"}">${esc(TANKS[key])}</button>`;
+    return `<tr class="clickable${wellHighlightClass(w)}" data-well="${esc(w.name)}">
+      <td>${i + 1}</td>
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}</td>
+      <td class="num">${fmt(w.bfpd)}</td>
+      <td class="num"><b>${fmt(w.bopd)}</b></td>
+      <td class="num">${fmt(w.water)}</td>
+      <td class="num">${w.wc === null ? "—" : fmt(w.wc) + "%"}</td>
+      <td class="num">${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</td>
+      <td class="num">${fmtInt(w.steam)}</td>
+      <td class="tank-choice-cell">
+        <div class="tank-choice" role="group" aria-label="وجهة تنك ${esc(w.name)}">
+          ${btn("is140")}${btn("zs35")}
+          <button type="button" class="tank-clear-btn" data-tank-well="${esc(w.name)}"
+            data-tank-choice="" ${choice ? "" : "disabled"}>إلغاء</button>
+        </div>
+        <div class="tank-choice-status">${choice
+          ? `الوجهة: <b>${esc(TANKS[choice])}</b>`
+          : "لسه ما اخترتش — مش داخل في أي تنك"}</div>
+      </td>
+    </tr>`;
+  }).join("");
+  return `<h2 class="section">تحويلات التنكات</h2>
+  <div class="transfer-notice">
+    <b>تحويل التنك وجهة إنتاج بس:</b> اختيار تنكات IS-140 أو تنكات ZS-35 بيحدد
+    إنتاج البئر رايح لأي تنكات، والآبار <b>ما بتتشالش</b> من إجمالي آبار المحطة
+    ولا من جميع الآبار. إجمالي المحطة بيفضل ${fmtInt(station.count)} بئر —
+    جروس ${fmt(station.bfpd)} BFPD وزيت ${fmt(station.bopd)} BOPD — مهما اخترت هنا.
+    دي <b>تحويلات التنكات</b>، منفصلة تمامًا عن تحويل East / West.
+  </div>
+  <p class="note">أربع آبار بس، والاختيار بيبدأ فاضي وانت اللي بتختار لكل بئر،
+    وتقدر تغيّر الاختيار أو تلغيه وترجع لفاضي في أي وقت. الاختيار بيتحفظ
+    <b>محليًا على جهاز اللي داس بس</b> (في متصفحه) — مش بيكتب في الشيت ولا في
+    البيانات ولا بيظهر عند حد تاني، زي أزرار East / West. بيانات ${esc(DATA.meta.data_date_ar)}.
+    دوس على اسم البئر لعرض بياناته كاملة.</p>
+  <div class="tank-summary">
+    ${summaryCard("تنكات IS-140", tt.is140, "tank-is140")}
+    ${summaryCard("تنكات ZS-35", tt.zs35, "tank-zs35")}
+    ${summaryCard("لسه ما اخترتش", tt.unchosen, "tank-unchosen")}
+  </div>
+  <div class="table-wrap tank-table-wrap"><table class="tank-table">
+    <thead><tr><th>م</th><th>البئر</th>
+      <th class="num">الجروس BFPD</th><th class="num">صافي الزيت BOPD</th>
+      <th class="num">المياه</th><th class="num">الواتر كات</th>
+      <th class="num">الحرارة °C</th><th class="num">سيكل البخار</th>
+      <th>وجهة التنك</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+  ${partitionBlock("إجمالي آبار المحطة CPF2 الشغالة — ثابت مهما اخترت في التنكات", station, "cpf2")}`;
+}
+
 function normalizeName(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
 function searchWells(q) {
   const needle = normalizeName(q);
-  if (!needle) return [];
+  const raw = String(q || "").trim();
+  if (!needle && !raw) return [];
   return DATA.wells.filter((w) => {
+    if (w.tag && raw && w.tag.includes(raw)) return true;
+    if (!needle) return false;
     const name = normalizeName(w.name);
     const digits = name.replace(/^[A-Z]+/, "");
     return name.includes(needle) || digits === needle || digits.startsWith(needle);
@@ -566,6 +701,7 @@ function viewWell(name) {
   <div class="well-hero">
     <div class="well-head">
       <h2>${esc(w.name)}</h2>
+      ${w.tag ? `<span class="badge badge-well-tag">${esc(w.tag)}</span>` : ""}
       <span class="badge light">${esc(w.station)}</span>
       <span class="badge light">${esc(w.status || "—")}</span>
       ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
@@ -603,7 +739,7 @@ function viewWell(name) {
 }
 
 const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
-                 cpf3: viewCpf3, transfer: viewTransfer, search: viewSearch };
+                 cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks, search: viewSearch };
 
 function render() {
   if (!DATA) return;
@@ -654,6 +790,12 @@ function bind() {
     }));
   $app.querySelectorAll("[data-transfer-reset]").forEach((b) =>
     b.addEventListener("click", () => { clearLocalTransfer(); render(); }));
+  $app.querySelectorAll("[data-tank-well]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setTankChoice(b.dataset.tankWell, b.dataset.tankChoice || null);
+      render();
+    }));
   const tf = document.getElementById("transfer-form");
   if (tf) tf.addEventListener("submit", (e) => {
     e.preventDefault();

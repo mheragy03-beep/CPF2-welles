@@ -423,3 +423,73 @@ tbody tr.row-transferred:nth-child(even) { background: #f9dcd8; }
   .all-transfer-grid { grid-template-columns: 1fr; }
   .transfer-dir-actions button { min-height: 54px; font-size: 1.08rem; }
 }
+
+/* تحويلات التنكات: مفتاح وجهة قدام كل بئر + إجماليات كل تنك */
+.tank-summary {
+  display: grid; gap: .8rem; margin: .2rem 0 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tank-summary-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-top: 5px solid var(--accent); border-radius: 16px;
+  padding: .85rem 1rem; box-shadow: var(--shadow);
+}
+.tank-summary-card.tank-is140 { border-top-color: var(--cpf2); }
+.tank-summary-card.tank-zs35 { border-top-color: var(--gold); }
+.tank-summary-card.tank-unchosen { border-top-color: var(--flat); background: #f4f7f8; }
+.tank-summary-title { font-size: 1.08rem; font-weight: 900; color: var(--teal); }
+.tank-summary-card.tank-zs35 .tank-summary-title { color: #6b4a08; }
+.tank-summary-card.tank-unchosen .tank-summary-title { color: var(--muted); }
+.tank-summary-count { color: var(--muted); font-weight: 800; font-size: .9rem; margin-bottom: .35rem; }
+.tank-summary-card .kv b { direction: ltr; }
+.tank-table { min-width: 860px; }
+.tank-choice-cell { white-space: normal; min-width: 300px; }
+.tank-choice { display: flex; gap: .45rem; flex-wrap: wrap; }
+.tank-choice-btn, .tank-clear-btn {
+  font: inherit; font-weight: 900; cursor: pointer; border-radius: 12px;
+  min-height: 46px; padding: .5rem .8rem; box-shadow: var(--shadow);
+}
+.tank-choice-btn {
+  flex: 1 1 auto; background: var(--card); color: var(--teal);
+  border: 2px solid var(--line);
+}
+.tank-choice-btn.tank-is140.active {
+  background: linear-gradient(135deg, var(--teal), var(--teal-2));
+  border-color: var(--teal); color: #fff;
+}
+.tank-choice-btn.tank-zs35.active {
+  background: linear-gradient(135deg, #8a5f10, var(--gold));
+  border-color: var(--cpf3); color: #fff;
+}
+.tank-clear-btn {
+  background: var(--card); color: var(--down); border: 2px solid var(--down);
+}
+.tank-clear-btn:disabled { opacity: .35; cursor: default; }
+.tank-choice-btn:active, .tank-clear-btn:active { transform: translateY(1px); }
+.tank-choice-status { margin-top: .4rem; font-size: .88rem; color: var(--muted); font-weight: 700; }
+.tank-choice-status b { color: var(--teal); }
+
+@media (max-width: 640px) {
+  .tank-summary { grid-template-columns: 1fr; }
+  .tank-table { min-width: 820px; }
+  .tank-choice-cell { min-width: 290px; }
+  .tabs a { font-size: .66rem; padding: .3rem 0; }
+  .tabs a svg { width: 21px; height: 21px; }
+}
+
+/* بئر مميز بعلامة (IS-151 — مكتب 7): لون واضح يغلب تلوين المحطة */
+:root { --well-tag: #7b2d8b; --well-tag-bg: #f3e4f7; --well-tag-bg-even: #ead2f2; }
+tbody tr.well-highlight,
+tbody tr.well-highlight:nth-child(even),
+tbody tr.station-cpf2.well-highlight,
+tbody tr.station-cpf2.well-highlight:nth-child(even),
+tbody tr.station-cpf3.well-highlight,
+tbody tr.station-cpf3.well-highlight:nth-child(even) { background: var(--well-tag-bg); }
+tbody tr.well-highlight td:first-child { box-shadow: inset -6px 0 0 var(--well-tag); }
+tbody tr.well-highlight td.well { color: var(--well-tag); }
+tbody tr.well-highlight.clickable:active { background: var(--well-tag-bg-even); }
+.badge-well-tag {
+  background: var(--well-tag); border-color: var(--well-tag); color: #fff;
+  font-size: .82rem; padding: .08rem .65rem; vertical-align: middle;
+}
+.well-head .badge-well-tag { font-size: .95rem; padding: .15rem .8rem; }
