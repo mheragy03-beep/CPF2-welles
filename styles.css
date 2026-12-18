@@ -634,3 +634,16 @@ tbody tr.group-is99 td:first-child { box-shadow:inset -5px 0 0 var(--is99); }
 .partition-loading.loading-after .partition-title { border-inline-start-color:var(--east); color:#7a3f08; }
 .partition-loading.loading-after .partition-card { border-top-color:var(--east); }
 .partition-loading.loading-after .partition-card.loading-auto { background:var(--east-bg); }
+
+/* مؤشر القوة الحالية للمحطة في النظرة العامة والتحميل */
+.current-power { background:var(--card); border:1px solid var(--line); border-top:5px solid var(--east); border-radius:16px; box-shadow:var(--shadow); padding:1rem; margin:1rem 0; }
+.current-power.is-full { border-top-color:var(--cpf2); }
+.current-power-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem .8rem; margin-bottom:.8rem; }
+.current-power-kicker { color:var(--muted); font-weight:900; }
+.current-power-head strong { color:#7a3f08; background:var(--east-bg); border:2px solid var(--east); border-radius:999px; padding:.35rem .8rem; font-size:1.05rem; }
+.current-power.is-full .current-power-head strong { color:#075a63; background:var(--cpf2-bg); border-color:var(--cpf2); }
+.current-power-grid { margin-bottom:.7rem; }
+.current-power-card { border-top-color:var(--east); background:var(--east-bg); }
+.current-power.is-full .current-power-card { border-top-color:var(--cpf2); background:var(--cpf2-bg); }
+.current-power p { margin:.45rem 0 0; line-height:1.75; }
+.current-power-source { color:var(--muted); font-weight:700; }

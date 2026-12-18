@@ -407,6 +407,86 @@ function wellsTable(wells, opts = {}) {
     </tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+
+/* مؤشر «القوة الحالية للمحطة»: بيجاوب صراحة المحطة شغالة بكامل قوتها
+   ولا بعد التحويلات، من نفس generalAccounting وحالة East/West والتنكات
+   الفعالة على الجهاز ده. في الخارجي الحالة الافتراضية من الشيت، وأي
+   تعديل East/West أو اختيار تنك محلي على الجهاز بس؛ المؤشر بيقول مصدر
+   الحالة ومش بيغيّر الافتراضي. */
+function currentPowerState() {
+  const g = generalAccounting();
+  const east = directionTransferState("east");
+  const west = directionTransferState("west");
+  const tt = tankTotals();
+  const local = loadLocalTransfer();
+  const localOverrides = Object.keys(local.overrides || {})
+    .filter((name) => BY_NAME.has(name)).length;
+  const tankChosen = tt.is140.count + tt.zs35.count;
+  const deductedCount = g.before.count - g.final.count;
+  const isFull = deductedCount === 0;
+  const source = (localOverrides || tankChosen)
+    ? "مصدر الحالة: تعديلات محلية على الجهاز ده فوق الحالة الافتراضية من الشيت"
+    : sheetTransferred().length
+      ? "مصدر الحالة: الحالة الافتراضية المشتركة من الشيت"
+      : "مصدر الحالة: الحالة الافتراضية من الشيت (صفر متحول)، ولسه مفيش تعديل محلي على الجهاز ده";
+  const reasons = [
+    east.moved === east.total
+      ? `East الـ${east.total} كلها متحولة على 3`
+      : east.moved
+        ? `East: ${east.moved} من ${east.total} متحولة على 3 و${east.active} على 2`
+        : `East الـ${east.total} على 2`,
+    west.moved === west.total
+      ? `West الموسعة الـ${west.total} كلها متحولة على 3`
+      : west.moved
+        ? `West الموسعة: ${west.moved} من ${west.total} متحولة على 3 و${west.active} على 2`
+        : `West الموسعة الـ${west.total} على 2`,
+    tt.is140.count ? `مجموعة تنكات IS-140: ${tt.is140.count} بئر مخصومة من محطة 2` : "مجموعة تنكات IS-140: صفر",
+    tt.zs35.count ? `مجموعة تنكات ZS-35: ${tt.zs35.count} بئر مخصومة من محطة 2` : "مجموعة تنكات ZS-35: صفر",
+  ];
+  if (tt.unchosen.count) reasons.push(`آبار التنكات اللي لسه ما اخترتش: ${tt.unchosen.count} وداخلة في محطة 2`);
+  return { g, east, west, tt, isFull, deductedCount, source, reasons };
+}
+function currentPowerBlock() {
+  const s = currentPowerState();
+  const full = s.g.before;
+  const current = s.g.final;
+  const barrelM3 = 0.158987;
+  const currentM3 = current.bopd * barrelM3;
+  const fullM3 = full.bopd * barrelM3;
+  const deducted = {
+    count: full.count - current.count,
+    bfpd: Math.round((full.bfpd - current.bfpd) * 10) / 10,
+    bopd: Math.round((full.bopd - current.bopd) * 10) / 10,
+    m3: fullM3 - currentM3,
+  };
+  const retained = full.bopd ? (current.bopd / full.bopd) * 100 : 100;
+  const card = (label, value, unit) => `<div class="card partition-card current-power-card">
+      <div class="label">${esc(label)}</div>
+      <div class="value">${esc(value)}</div>
+      <div class="unit">${esc(unit)}</div></div>`;
+  const headline = s.isFull
+    ? "المحطة شغالة بكامل قوتها"
+    : "المحطة شغالة بعد التحويلات";
+  const comparison = s.isFull
+    ? `القوة الحالية هي نفس كامل القوة: ${fmtInt(full.count)} بئر وزيت ${fmt(full.bopd)} BOPD و${fmt(fullM3)} م³/24 ساعة.`
+    : `مقارنة بكامل القوة (${fmtInt(full.count)} بئر، جروس ${fmt(full.bfpd)} BFPD، زيت ${fmt(full.bopd)} BOPD، ${fmt(fullM3)} م³/24 ساعة): مخصوم ${fmtInt(deducted.count)} بئر، جروس ${fmt(deducted.bfpd)} BFPD، زيت ${fmt(deducted.bopd)} BOPD (${fmt(deducted.m3)} م³/24 ساعة)، والقوة الحالية ${fmt(retained)}% من زيت كامل القوة.`;
+  return `<section class="current-power ${s.isFull ? "is-full" : "is-after"}" aria-label="القوة الحالية للمحطة">
+    <div class="current-power-head">
+      <span class="current-power-kicker">القوة الحالية للمحطة</span>
+      <strong>${headline}</strong>
+    </div>
+    <div class="partition-grid current-power-grid">
+      ${card("عدد الآبار الحالية", fmtInt(current.count), "بئر")}
+      ${card("الجروس الحالي", fmt(current.bfpd), "BFPD")}
+      ${card("صافي الزيت الحالي", fmt(current.bopd), "BOPD")}
+      ${card("صافي الزيت الحالي بالمتر", fmt(currentM3), "م³ / 24 ساعة")}
+    </div>
+    <p class="current-power-reasons"><b>سبب الحالة:</b> ${esc(s.reasons.join(" · "))}.</p>
+    <p class="current-power-compare">${esc(comparison)}</p>
+    <p class="current-power-source">${esc(s.source)}. المؤشر بيتحسب لوحده من حالة التحويلات والتنكات الحالية.</p>
+  </section>`;
+}
+
 function summaryCard(title, t, tone) {
   return partitionBlock(title, t, tone);
 }
@@ -439,6 +519,7 @@ function viewOverview() {
     <div class="hero-big">${fmt(t.all66.bopd)} <span>BOPD</span></div>
     <div class="hero-sub">الجروس ${fmt(t.all66.bfpd)} BFPD · الواتر كات ${fmt(t.all66.wc)}%${moved ? ` · ${moved} بئر متحول برّه الحساب (زيت ${fmt(t.transferred.bopd)} BOPD)` : ""}${tankChosen.count ? ` · ${tankChosen.count} بئر تنكات مختار مخصوم من محطة 2 (زيت ${fmt(tankChosen.bopd)} BOPD)` : ""}</div>
   </div>
+  ${currentPowerBlock()}
   <div class="menu">${menu}</div>
   <h3 class="sub">ملخص الإنتاج بعد خصم المتحول والتنكات</h3>
   ${summaryCard("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", t.station, "cpf2")}
@@ -972,6 +1053,7 @@ function viewLoading() {
     بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
+  ${currentPowerBlock()}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
       <span>عدد سيارات التحميل</span>
