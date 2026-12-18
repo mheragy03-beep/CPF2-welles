@@ -1,7 +1,7 @@
 /* Service worker: network-first for data and pages so new well data is
    never trapped behind an old cache; cache is only an offline fallback. */
-const CACHE = "cpf2-wells-v26";
-const SHELL = ["./", "index.html", "styles.css", "app.js",
+const CACHE = "cpf2-wells-v27";
+const SHELL = ["./", "index.html", "styles.css?v=27", "app.js?v=27",
                "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -21,16 +21,18 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
   const isData = url.pathname.endsWith("data.json");
   const isPage = e.request.mode === "navigate";
-  if (isData || isPage) {
+  const isShellCode = /\/(app\.js|styles\.css|index\.html)$/.test(url.pathname);
+  if (isData || isPage || isShellCode) {
     // Network first: always try fresh data/page, fall back to cache offline.
+    const cacheKey = isPage ? "index.html" : isData ? "data.json" : e.request;
     e.respondWith(
       fetch(e.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(isPage ? "index.html" : "data.json", copy));
+          caches.open(CACHE).then((c) => c.put(cacheKey, copy));
           return res;
         })
-        .catch(() => caches.match(isPage ? "index.html" : "data.json"))
+        .catch(() => caches.match(cacheKey))
     );
     return;
   }
