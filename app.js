@@ -1007,13 +1007,11 @@ function loadLoadingInputs() {
   const cleanValve = (v) => (typeof v === "string" && /^[0-9]{0,3}$/.test(v) ? v : "");
   return saved && typeof saved === "object"
     ? { trucks: clean(saved.trucks), loaded_m3: clean(saved.loaded_m3),
-        tank_before_m: clean(saved.tank_before_m),
-        tank_after_m: clean(saved.tank_after_m),
         oil_valve: cleanValve(saved.oil_valve),
         storage_before_m: clean(saved.storage_before_m),
         storage_after_m: clean(saved.storage_after_m),
         storage_valve: cleanValve(saved.storage_valve) }
-    : { trucks: "", loaded_m3: "", tank_before_m: "", tank_after_m: "", oil_valve: "",
+    : { trucks: "", loaded_m3: "", oil_valve: "",
         storage_before_m: "", storage_after_m: "", storage_valve: "" };
 }
 function saveLoadingInputs(inputs) {
@@ -1118,19 +1116,34 @@ function loadingAlertsHtml(fullCalc, afterCalc) {
     + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
 }
 
-/* تفصيلة التنكات في صفحة التحميل: التريتينج والاستورج قطرهم 8.07م
-   وارتفاعهم 9.75م، وكل 100 سم مقاس = 51.2 م³ كما صحّح المستخدم،
-   فالسعة 51.2 × 9.75 = 499.2 م³. بلوف التريتينج 100..450 وبلوف
-   الاستورج 100..350، وبلف 100 على ارتفاع 1.10م من القاع وبين كل
-   بلف واللي بعده متر واحد. الإدخالات محلية على الجهاز بس. */
+/* تفصيلة التنكات في صفحة التحميل: الاعتماد على البلوف بس في
+   التريتينج، فملهوش مقاس ولا حسابات مخزون؛ خانة بلف يكتبها المستخدم
+   من 100 لحد 450 مع ارتفاع كل بلف. المقاس قبل/بعد وحساباته على
+   الاستورج بس: قطره 8.07م وارتفاعه 9.75م، وكل 100 سم مقاس =
+   51.2 م³ كما صحّح المستخدم، فالسعة 51.2 × 9.75 = 499.2 م³.
+   بلوف الاستورج 100..350، وبلف 100 على ارتفاع 1.10م من القاع وبين
+   كل بلف واللي بعده متر واحد. الإدخالات محلية على الجهاز بس. */
 const TANK_M3_PER_M = 51.2;
-const TREATING_TANK = {
-  name: "تنك التريتينج", diameter_m: 8.07, height_m: 9.75, area_m2: TANK_M3_PER_M,
-  capacity_m3: 499.2,
-  valves: { "100": 1.10, "150": 2.10, "200": 3.10, "250": 4.10,
-            "300": 5.10, "350": 6.10, "400": 7.10, "450": 8.10 },
-  keys: { before: "tank_before_m", after: "tank_after_m", valve: "oil_valve" },
-};
+const TREATING_VALVES = { "100": 1.10, "150": 2.10, "200": 3.10, "250": 4.10,
+                          "300": 5.10, "350": 6.10, "400": 7.10, "450": 8.10 };
+function treatingValveHtml(inputs) {
+  const valveName = String((inputs || {}).oil_valve || "").trim();
+  const valveHeight = Object.prototype.hasOwnProperty.call(TREATING_VALVES, valveName)
+    ? TREATING_VALVES[valveName] : null;
+  const alert = valveName && valveHeight === null
+    ? `<div class="loading-alert loading-alert-over tank-alert" role="alert" aria-live="polite"><strong>تنبيه تنك التريتينج</strong><span>بلف الزيت «${esc(valveName)}» مش من مسميات تنك التريتينج: اكتب ${Object.keys(TREATING_VALVES).join(" أو ")}.</span></div>`
+    : "";
+  return `<section class="treating-tank" aria-label="تنك التريتينج">
+    <div class="load-scenario-head">
+      <h3>تنك التريتينج</h3>
+      <span>الاعتماد على البلوف بس</span>
+    </div>
+    <p class="tank-meta">${valveHeight === null
+      ? "اكتب بلف الزيت من 100 لحد 450 وهيظهر ارتفاعه من القاع."
+      : `بلف ${esc(valveName)} على ارتفاع ${fmt(valveHeight, 2)}م من القاع.`}</p>
+    ${alert}
+  </section>`;
+}
 const STORAGE_TANK = {
   name: "تنك الاستورج", diameter_m: 8.07, height_m: 9.75, area_m2: TANK_M3_PER_M,
   capacity_m3: 499.2,
@@ -1217,7 +1230,7 @@ function tankHtml(tank, inputs, enteredLoadedM3) {
 
 function loadingResultsHtml(fullCalc, afterCalc, inputs) {
   const c = fullCalc;
-  return `${loadingAlertsHtml(fullCalc, afterCalc)}${tankHtml(TREATING_TANK, inputs || {}, c.loaded_m3)}${tankHtml(STORAGE_TANK, inputs || {}, c.loaded_m3)}<div class="load-average">
+  return `${loadingAlertsHtml(fullCalc, afterCalc)}${treatingValveHtml(inputs || {})}${tankHtml(STORAGE_TANK, inputs || {}, c.loaded_m3)}<div class="load-average">
       <span>متوسط تحميل السيارة الواحدة${c.loaded_bbl === null ? "" : ` · إجمالي التحميل ${fmtInt(c.loaded_bbl)} برميل`}</span>
       <b>${c.avg_m3 === null ? "—" : fmt(c.avg_m3)} <small>متر مكعب في سيارة</small></b>
     </div>
@@ -1256,20 +1269,8 @@ function viewLoading() {
         placeholder="مثال: 4" value="${esc(inputs.trucks)}" autocomplete="off">
       <small>سيارة</small>
     </label>
-    <div class="tank-fields" aria-label="إدخالات تنك التريتينج">
+    <div class="tank-fields" aria-label="بلف تنك التريتينج">
       <h3>تنك التريتينج</h3>
-      <label class="loading-field">
-        <span>مقاس التنك قبل التحميل</span>
-        <input id="tank-before-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
-          placeholder="مثال: 6.50" value="${esc(inputs.tank_before_m)}" autocomplete="off">
-        <small>متر</small>
-      </label>
-      <label class="loading-field">
-        <span>مقاس التنك بعد التحميل</span>
-        <input id="tank-after-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
-          placeholder="مثال: 3.42" value="${esc(inputs.tank_after_m)}" autocomplete="off">
-        <small>متر</small>
-      </label>
       <label class="loading-field">
         <span>بلف الزيت</span>
         <input id="oil-valve" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]*"
@@ -1280,13 +1281,13 @@ function viewLoading() {
     <div class="tank-fields" aria-label="إدخالات تنك الاستورج">
       <h3>تنك الاستورج</h3>
       <label class="loading-field">
-        <span>مقاس التنك قبل التحميل</span>
+        <span>مقاس الاستورج قبل التحميل</span>
         <input id="storage-before-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 6.50" value="${esc(inputs.storage_before_m)}" autocomplete="off">
         <small>متر</small>
       </label>
       <label class="loading-field">
-        <span>مقاس التنك بعد التحميل</span>
+        <span>مقاس الاستورج بعد التحميل</span>
         <input id="storage-after-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 3.42" value="${esc(inputs.storage_after_m)}" autocomplete="off">
         <small>متر</small>
@@ -1313,14 +1314,14 @@ function viewLoading() {
     بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
-  <p class="note">تنك التريتينج وتنك الاستورج قطر كل واحد 8.07م وارتفاعه 9.75م،
-    وكل 100 سم مقاس = 51.2 م³ (كل سنتيمتر = 0.512 م³)، والسعة 499.2 م³.
-    اكتب مقاس كل تنك بالمتر
-    قبل التحميل وبعده واسم بلف الزيت بنفسك (100 على 1.10م من القاع، وبين كل
-    بلف واللي بعده متر؛ بلوف التريتينج لحد 450 وبلوف الاستورج لحد 350)،
-    وهيتحسب المخزون قبل وبعد وكمية التحميل من فرق المقاس والفرق عن إجمالي
-    التحميل المكتوب والمتاح فوق البلف قبل وبعد، مع تنبيه لو مخزون أي تنك
-    محسوب عدى سعته.</p>
+  <p class="note">الاعتماد على البلوف بس في تنك التريتينج، فملهوش مقاس:
+    اكتب اسم بلف الزيت بنفسك من 100 لحد 450 وهيظهر ارتفاعه من القاع
+    (100 على 1.10م، وبين كل بلف واللي بعده متر). المقاس على تنك الاستورج
+    بس: قطره 8.07م وارتفاعه 9.75م، وكل 100 سم مقاس = 51.2 م³
+    (كل سنتيمتر = 0.512 م³)، والسعة 499.2 م³. اكتب مقاس الاستورج بالمتر
+    قبل التحميل وبعده واسم بلفه بنفسك لحد 350، وهيتحسب المخزون قبل وبعد
+    وكمية التحميل من فرق المقاس والفرق عن إجمالي التحميل المكتوب والمتاح
+    فوق البلف قبل وبعد، مع تنبيه لو مخزونه المحسوب عدى سعته.</p>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
     ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
@@ -1515,8 +1516,6 @@ function bind() {
   if (lf) {
     const trucksInput = document.getElementById("loading-trucks");
     const m3Input = document.getElementById("loading-m3");
-    const tankBeforeInput = document.getElementById("tank-before-m");
-    const tankAfterInput = document.getElementById("tank-after-m");
     const oilValveInput = document.getElementById("oil-valve");
     const storageBeforeInput = document.getElementById("storage-before-m");
     const storageAfterInput = document.getElementById("storage-after-m");
@@ -1524,8 +1523,6 @@ function bind() {
     const results = document.getElementById("loading-results");
     const update = () => {
       const inputs = { trucks: trucksInput.value.trim(), loaded_m3: m3Input.value.trim(),
-        tank_before_m: tankBeforeInput.value.trim(),
-        tank_after_m: tankAfterInput.value.trim(),
         oil_valve: oilValveInput.value.trim(),
         storage_before_m: storageBeforeInput.value.trim(),
         storage_after_m: storageAfterInput.value.trim(),
@@ -1541,8 +1538,6 @@ function bind() {
     lf.addEventListener("submit", (e) => e.preventDefault());
     trucksInput.addEventListener("input", update);
     m3Input.addEventListener("input", update);
-    tankBeforeInput.addEventListener("input", update);
-    tankAfterInput.addEventListener("input", update);
     oilValveInput.addEventListener("input", update);
     storageBeforeInput.addEventListener("input", update);
     storageAfterInput.addEventListener("input", update);
@@ -1550,8 +1545,6 @@ function bind() {
     document.getElementById("loading-clear").addEventListener("click", () => {
       trucksInput.value = "";
       m3Input.value = "";
-      tankBeforeInput.value = "";
-      tankAfterInput.value = "";
       oilValveInput.value = "";
       storageBeforeInput.value = "";
       storageAfterInput.value = "";
