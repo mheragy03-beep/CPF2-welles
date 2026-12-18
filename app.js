@@ -380,13 +380,17 @@ function wellTagBadge(w) {
 function wellHighlightClass(w) {
   return w && w.tag ? " well-highlight" : "";
 }
+function is99Badge(w) {
+  return w && (w.groups || []).includes("is99")
+    ? ' <span class="badge badge-is99">تنكات IS-99</span>' : "";
+}
 
 function wellsTable(wells, opts = {}) {
   if (!wells.length) return `<p class="empty">لا توجد آبار للعرض.</p>`;
   const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
   const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}${wellHighlightClass(w)}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}${wellTagBadge(w)}${tankBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}${is99Badge(w)}${tankBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
       ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
@@ -440,6 +444,7 @@ function viewOverview() {
   ${summaryCard("جميع الآبار على المحطة بعد خصم المتحول والتنكات", t.all66, "all")}
   ${summaryCard("آبار East على المحطة", t.east, "cpf3")}
   ${summaryCard("آبار West على المحطة", t.west, "cpf3")}
+  ${summaryCard("مجموعة تنكات IS-99 — قسم منفصل برّه إجمالي جميع الآبار 67", t.is99, "is99")}
   ${moved ? summaryCard("آبار متحولة برّه المحطة", t.transferred, "cpf3") : ""}
   <h3 class="sub">تحويلات التنكات — الخصم من محطة 2</h3>
   ${tankAccountingBlock()}
@@ -577,6 +582,7 @@ function viewAll() {
   const east = activeWells("east");
   const west = activeWells("west");
   const tankChosen = stationTankAccounting().chosen;
+  const is99 = groupWells("is99");
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر في الجدول</h2>
   <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي في الحساب ${eff.all66.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المجموعات">
@@ -584,10 +590,13 @@ function viewAll() {
     <span class="legend-item legend-east"><i></i>محطة 3 East — ${east.length} بئر</span>
     <span class="legend-item legend-west"><i></i>محطة 3 West — ${west.length} بئر</span>
     <span class="legend-item legend-well151"><i></i>IS-151 مكتب 7</span>
+    <span class="legend-item legend-is99"><i></i>مجموعة تنكات IS-99 — ${is99.length} بئر (منفصلة عن إجمالي 67)</span>
   </div>
   ${wellGroupSection("آبار محطة 2 — قبل خصم التنكات", station, "cpf2", "محطة 2")}
   ${wellGroupSection("آبار محطة 3 — East", east, "east", "3 East")}
   ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
+  <p class="note">المجموعة اللي جاية قسم عرض منفصل: آبارها شغالة على مجموعة تنكات IS-99، ومش داخلة في عدد أو إجمالي «جميع الآبار 67» ولا حساب آبار المحطة 27، عشان ما يحصلش تكرار أو لخبطة مع East وWest ومجموعة IS-140.</p>
+  ${wellGroupSection("مجموعة تنكات IS-99 — قسم منفصل", is99, "is99", "تنكات IS-99")}
   ${transferButtonsBlock()}
   ${transferAccountingBlock()}
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", eff.station, "cpf2")}
@@ -653,7 +662,7 @@ function viewCpf2() {
   ${tab === "station" ? tankAccountingBlock() +
       partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات",
                      stationTankAccounting().remain, "cpf2")
-    : partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], "cpf2")}`;
+    : partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], tab === "is99" ? "is99" : "cpf2")}`;
 }
 
 function viewCpf3() {
@@ -915,7 +924,7 @@ function viewWell(name) {
     <div class="well-head">
       <h2>${esc(w.name)}</h2>
       ${w.tag ? `<span class="badge badge-well-tag">${esc(w.tag)}</span>` : ""}
-      <span class="badge light">${esc(w.station)}</span>
+      <span class="badge light">${esc(w.station)}</span>${is99Badge(w)}
       <span class="badge light">${esc(w.status || "—")}</span>
       ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
     </div>

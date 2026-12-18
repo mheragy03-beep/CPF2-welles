@@ -576,3 +576,16 @@ tbody tr.group-west td:first-child { box-shadow: inset -5px 0 0 var(--west); }
 .acct-after { background: #eef3f5; }
 .acct-tankextra { background: #fdecea; }
 .badge-tank { background: var(--teal-2); border-color: var(--teal-2); color: #fff; }
+
+/* مجموعة تنكات IS-99: لون أخضر مستقل في الرئيسية وجميع الآبار والبحث */
+:root { --is99:#2e7d32; --is99-bg:#e7f4e8; --is99-bg-even:#d3ead5; }
+.legend-is99 { color:#14532d; background:var(--is99-bg); border-color:var(--is99); }
+.legend-is99 i { background:var(--is99); }
+.well-group-is99 .well-group-head { border-inline-start-color:var(--is99); }
+.well-group-is99 .well-group-head h3 { color:#14532d; }
+tbody tr.group-is99 { background:var(--is99-bg); }
+tbody tr.group-is99:nth-child(even) { background:var(--is99-bg-even); }
+tbody tr.group-is99 td:first-child { box-shadow:inset -5px 0 0 var(--is99); }
+.badge-is99 { background:var(--is99); border-color:var(--is99); color:#fff; }
+.partition-is99 .partition-title { border-inline-start-color:var(--is99); color:#14532d; }
+.partition-is99 .partition-card { border-top-color:var(--is99); }
