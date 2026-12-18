@@ -13,6 +13,12 @@ const GROUP_LABELS = {
   all66: "جميع الآبار",
 };
 
+const ICON_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>';
+const ICON_DROP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg>';
+const ICON_LAYERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
+const ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="M14 3l4 4-4 4"/><path d="M20 17H7"/><path d="M10 13l-4 4 4 4"/></svg>';
+const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
+
 let DATA = null;
 let BY_NAME = new Map();
 const state = { cpf2Tab: "station", cpf3Tab: "cpf3", transferDir: null, searchQ: "" };
@@ -97,7 +103,23 @@ function viewOverview() {
     .map((w) => ({ w, d: cmpDiff(w) }))
     .filter((x) => x.d !== null && x.d !== 0)
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
-  return `<h2 class="section">نظرة عامة — بيانات ${esc(DATA.meta.data_date_ar)}</h2>
+  const menu = [
+    ["#/all", ICON_GRID, "جميع الآبار", "66 بئر — 26 محطة CPF2 + 40 CPF-3"],
+    ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 26، لوح SRP، تنكات IS-99، الأحواض"],
+    ["#/cpf3", ICON_LAYERS, "آبار CPF-3", "40 بئر تعمل على CPF-2 — East و West و SRP"],
+    ["#/transfer", ICON_SWAP, "تحويل East / West", "اكتب تحويل است أو تحويل وست"],
+    ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
+  ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
+      <span class="menu-icon">${icon}</span>
+      <span class="menu-text"><b>${title}</b><small>${sub}</small></span>
+      <span class="menu-chev">‹</span></a>`).join("");
+  return `<div class="hero">
+    <div class="hero-label">صافي زيت جميع الآبار — بيانات ${esc(DATA.meta.data_date_ar)}</div>
+    <div class="hero-big">${fmt(t.all66.bopd)} <span>BOPD</span></div>
+    <div class="hero-sub">الجروس ${fmt(t.all66.bfpd)} BFPD · الواتر كات ${fmt(t.all66.wc)}%</div>
+  </div>
+  <div class="menu">${menu}</div>
+  <h3 class="sub">ملخص الإنتاج</h3>
   <div class="cards">
     ${summaryCard("آبار المحطة CPF2 الشغالة", t.station, true)}
     ${summaryCard("آبار CPF-3 تعمل على CPF-2", t.cpf3)}
@@ -254,12 +276,15 @@ function viewWell(name) {
       <td class="num"><b>${fmt(h.bopd)}</b></td>
       <td class="num">${h.wc === null || h.wc === undefined ? "—" : fmt(h.wc) + "%"}</td></tr>`).join("");
   return `<p><a class="back" href="#/search">← بحث</a></p>
-  <div class="well-head">
-    <h2>${esc(w.name)}</h2>
-    <span class="badge">${esc(w.station)}</span>
-    <span class="badge">${esc(w.status || "—")}</span>
+  <div class="well-hero">
+    <div class="well-head">
+      <h2>${esc(w.name)}</h2>
+      <span class="badge light">${esc(w.station)}</span>
+      <span class="badge light">${esc(w.status || "—")}</span>
+    </div>
+    <p>بيانات ${esc(DATA.meta.data_date_ar)} — ${esc(groups)}</p>
+    <div class="hero-big">${fmt(w.bopd)} <span>BOPD صافي زيت</span></div>
   </div>
-  <p class="note">بيانات ${esc(DATA.meta.data_date_ar)} — ${esc(groups)}</p>
   <div class="detail-grid">
     ${card("الجروس", fmt(w.bfpd), "BFPD")}
     ${card("صافي الزيت", fmt(w.bopd), "BOPD")}
