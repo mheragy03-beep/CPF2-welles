@@ -38,6 +38,128 @@ function groupWells(key) {
   return (DATA.groups[key] || []).map((n) => BY_NAME.get(n)).filter(Boolean);
 }
 
+/* حالة التحويل: الافتراضية المشتركة جاية من شيت CPF-3 صفحة «تحويل»
+   (data.json -> transfer.transferred + transfer.log). أزرار التطبيق
+   بتعدّل فوقها محليًا على الجهاز بس (localStorage) ومش بتكتب في الشيت؛
+   الحالة المشتركة بتتظبط من الشيت وبتوصل مع التصدير/المزامنة.
+   لو حالة الشيت اتغيرت، التعديلات المحلية القديمة بتتلغي والشيت يكسب. */
+const TRANSFER_KEY = "cpf2-transfer-local-v1";
+let LOCAL_MEM = null;
+
+function sheetTransferred() {
+  return (DATA && DATA.transfer && DATA.transfer.transferred) || [];
+}
+function sheetLog() {
+  return (DATA && DATA.transfer && DATA.transfer.log) || [];
+}
+function transferBaseKey() {
+  return JSON.stringify(sheetTransferred().map((t) => [t.name, t.transferred_at || ""]).sort());
+}
+function loadLocalTransfer() {
+  let raw = LOCAL_MEM;
+  try { raw = window.localStorage.getItem(TRANSFER_KEY) || raw; } catch (e) { /* in-memory */ }
+  let local = null;
+  try { local = raw ? JSON.parse(raw) : null; } catch (e) { local = null; }
+  if (!local || local.baseKey !== transferBaseKey()) {
+    local = { baseKey: transferBaseKey(), overrides: {}, log: [] };
+  }
+  if (!local.overrides || typeof local.overrides !== "object") local.overrides = {};
+  if (!Array.isArray(local.log)) local.log = [];
+  return local;
+}
+function saveLocalTransfer(local) {
+  LOCAL_MEM = JSON.stringify(local);
+  try { window.localStorage.setItem(TRANSFER_KEY, LOCAL_MEM); } catch (e) { /* in-memory */ }
+}
+function clearLocalTransfer() {
+  LOCAL_MEM = null;
+  try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
+}
+function wellDirection(w) {
+  if (!w) return null;
+  if ((w.groups || []).includes("east")) return "east";
+  if ((w.groups || []).includes("west")) return "west";
+  return w.transfer_direction || null;
+}
+/* Map: name -> {transferred, at, source: "sheet"|"local", direction} */
+function effectiveTransfer() {
+  const map = new Map();
+  for (const t of sheetTransferred()) {
+    map.set(t.name, { transferred: true, at: t.transferred_at || null,
+                      source: "sheet", direction: t.direction || wellDirection(BY_NAME.get(t.name)) });
+  }
+  const local = loadLocalTransfer();
+  for (const [name, o] of Object.entries(local.overrides)) {
+    if (!BY_NAME.has(name)) continue;
+    map.set(name, { transferred: !!o.transferred, at: o.at || null,
+                    source: "local", direction: wellDirection(BY_NAME.get(name)) });
+  }
+  return map;
+}
+function isTransferred(name) {
+  const e = effectiveTransfer().get(name);
+  return !!(e && e.transferred);
+}
+function transferredWells() {
+  const map = effectiveTransfer();
+  return groupWells("cpf3").filter((w) => map.get(w.name) && map.get(w.name).transferred);
+}
+function activeWells(key) {
+  const map = effectiveTransfer();
+  return groupWells(key).filter((w) => !(map.get(w.name) && map.get(w.name).transferred));
+}
+function totalsFor(wells) {
+  const sum = (k) => Math.round(wells.reduce((a, w) => a + (w[k] || 0), 0) * 10) / 10;
+  const bfpd = sum("bfpd"), bopd = sum("bopd"), water = sum("water");
+  return { count: wells.length, bfpd, bopd, water,
+           wc: bfpd ? Math.round(1000 * water / bfpd) / 10 : null,
+           bfpd_m3h: Math.round(bfpd * 0.006624 * 100) / 100,
+           bopd_m3h: Math.round(bopd * 0.006624 * 100) / 100 };
+}
+/* إجماليات بعد التحويل: المتحول برّه جميع الآبار وCPF-3 وEast/West */
+function effectiveTotals() {
+  return {
+    station: totalsFor(groupWells("station")),
+    cpf3: totalsFor(activeWells("cpf3")),
+    cpf3_srp: totalsFor(activeWells("cpf3_srp")),
+    east: totalsFor(activeWells("east")),
+    west: totalsFor(activeWells("west")),
+    all66: totalsFor(activeWells("all66")),
+    transferred: totalsFor(transferredWells()),
+  };
+}
+function fmtTime(v) {
+  if (!v) return "—";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return d.toLocaleString("ar-EG", { timeZone: "Africa/Cairo",
+    year: "numeric", month: "numeric", day: "numeric",
+    hour: "numeric", minute: "2-digit" });
+}
+function applyTransfer(names, toTransferred) {
+  const local = loadLocalTransfer();
+  const sheet = new Map(sheetTransferred().map((t) => [t.name, true]));
+  const now = new Date().toISOString();
+  let changed = 0;
+  for (const name of names) {
+    const w = BY_NAME.get(name);
+    if (!w || !wellDirection(w)) continue;
+    if (isTransferred(name) === toTransferred) continue;
+    if (!!sheet.get(name) === toTransferred) delete local.overrides[name];
+    else local.overrides[name] = { transferred: toTransferred, at: now };
+    local.log.push({ at: now, name, direction: wellDirection(w),
+                     event: toTransferred ? "transfer" : "return", source: "local" });
+    changed++;
+  }
+  if (changed) saveLocalTransfer(local);
+  return changed;
+}
+function transferLogAll() {
+  const local = loadLocalTransfer();
+  return [...sheetLog(), ...local.log].sort((a, b) =>
+    String(b.at || "").localeCompare(String(a.at || "")));
+}
+
 function cmpClass(cmp) {
   if (!cmp) return "";
   if (cmp.includes("▲") || cmp.includes("صعود")) return "cmp-up";
@@ -69,7 +191,7 @@ function partitionBlock(title, t, tone = "") {
       ${card("صافي الزيت", fmt(t.bopd), "BOPD")}
       ${card("الجروس", fmt(t.bfpd), "BFPD")}
       ${card("المياه", fmt(t.water), "برميل/يوم")}
-      ${card("الواتر كات", fmt(t.wc) + "%", "")}
+      ${card("الواتر كات", t.wc === null || t.wc === undefined ? "—" : fmt(t.wc) + "%", "")}
       ${card("صافي الزيت م³/ساعة", fmt(t.bopd_m3h, 2), "م³ *1 ساعة")}
       ${card("الجروس م³/ساعة", fmt(t.bfpd_m3h, 2), "م³ *1 ساعة")}
     </div>
@@ -81,7 +203,7 @@ function wellsTable(wells, opts = {}) {
   const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
   const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}</td>
+      <td class="well">${esc(w.name)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
       ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
@@ -102,35 +224,38 @@ function summaryCard(title, t, tone) {
 }
 
 function viewOverview() {
-  const t = DATA.totals;
-  const top = [...groupWells("all66")].sort((a, b) => (b.bopd || 0) - (a.bopd || 0)).slice(0, 8);
-  const changes = groupWells("all66")
+  const eff = effectiveTotals();
+  const t = { ...DATA.totals, ...eff };
+  const moved = transferredWells().length;
+  const top = [...activeWells("all66")].sort((a, b) => (b.bopd || 0) - (a.bopd || 0)).slice(0, 8);
+  const changes = activeWells("all66")
     .map((w) => ({ w, d: cmpDiff(w) }))
     .filter((x) => x.d !== null && x.d !== 0)
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
   const menu = [
-    ["#/all", ICON_GRID, "جميع الآبار", "66 بئر — 26 محطة CPF2 + 40 CPF-3"],
+    ["#/all", ICON_GRID, "جميع الآبار", `${t.all66.count} بئر على المحطة — 26 محطة CPF2 + ${t.cpf3.count} CPF-3${moved ? ` (${moved} متحول برّه الحساب)` : ""}`],
     ["#/top30", ICON_TROPHY, "أفضل 30 بئر", "قائمة تطبيق Scimitar الأصلي — محطة 2 تركوازي ومحطة 3 دهبي"],
     ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 26، لوح SRP، تنكات IS-99، الأحواض"],
-    ["#/cpf3", ICON_LAYERS, "آبار CPF-3", "40 بئر تعمل على CPF-2 — East و West و SRP"],
-    ["#/transfer", ICON_SWAP, "تحويل East / West", "اكتب تحويل است أو تحويل وست"],
+    ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
+    ["#/transfer", ICON_SWAP, "تحويل East / West", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
     ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
   ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
       <span class="menu-icon">${icon}</span>
       <span class="menu-text"><b>${title}</b><small>${sub}</small></span>
       <span class="menu-chev">‹</span></a>`).join("");
   return `<div class="hero">
-    <div class="hero-label">صافي زيت جميع الآبار — بيانات ${esc(DATA.meta.data_date_ar)}</div>
+    <div class="hero-label">صافي زيت جميع الآبار على المحطة (${t.all66.count} بئر) — بيانات ${esc(DATA.meta.data_date_ar)}</div>
     <div class="hero-big">${fmt(t.all66.bopd)} <span>BOPD</span></div>
-    <div class="hero-sub">الجروس ${fmt(t.all66.bfpd)} BFPD · الواتر كات ${fmt(t.all66.wc)}%</div>
+    <div class="hero-sub">الجروس ${fmt(t.all66.bfpd)} BFPD · الواتر كات ${fmt(t.all66.wc)}%${moved ? ` · ${moved} بئر متحول برّه الحساب (زيت ${fmt(t.transferred.bopd)} BOPD)` : ""}</div>
   </div>
   <div class="menu">${menu}</div>
-  <h3 class="sub">ملخص الإنتاج</h3>
+  <h3 class="sub">ملخص الإنتاج${moved ? " بعد التحويل" : ""}</h3>
   ${summaryCard("آبار المحطة CPF2 الشغالة", t.station, "cpf2")}
-  ${summaryCard("آبار CPF-3 تعمل على CPF-2", t.cpf3, "cpf3")}
-  ${summaryCard("جميع الآبار", t.all66, "all")}
-  ${summaryCard("آبار East", t.east, "cpf3")}
-  ${summaryCard("آبار West", t.west, "cpf3")}
+  ${summaryCard("آبار CPF-3 على CPF-2", t.cpf3, "cpf3")}
+  ${summaryCard("جميع الآبار على المحطة", t.all66, "all")}
+  ${summaryCard("آبار East على المحطة", t.east, "cpf3")}
+  ${summaryCard("آبار West على المحطة", t.west, "cpf3")}
+  ${moved ? summaryCard("آبار متحولة برّه المحطة", t.transferred, "cpf3") : ""}
   <p class="note">${esc(DATA.meta.counting_note)}</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}
@@ -139,17 +264,20 @@ function viewOverview() {
 }
 
 function viewAll() {
-  const wells = groupWells("all66");
-  return `<h2 class="section">جميع الآبار — ${wells.length} بئر</h2>
-  <p class="note">26 بئر محطة CPF2 الشغالة + 40 بئر CPF-3. دوس على أي بئر لعرض بياناته.</p>
+  const wells = activeWells("all66");
+  const eff = effectiveTotals();
+  const moved = transferredWells();
+  return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر</h2>
+  <p class="note">26 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المحطات">
     <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 26 بئر</span>
-    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — 40 بئر</span>
+    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${eff.cpf3.count} بئر على المحطة</span>
   </div>
   ${wellsTable(wells, { station: true, colorStation: true })}
-  ${partitionBlock("آبار المحطة CPF2 الشغالة", DATA.totals.station, "cpf2")}
-  ${partitionBlock("آبار CPF-3 تعمل على CPF-2", DATA.totals.cpf3, "cpf3")}
-  ${partitionBlock("جميع الآبار", DATA.totals.all66, "all")}`;
+  ${partitionBlock("آبار المحطة CPF2 الشغالة", eff.station, "cpf2")}
+  ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
+  ${partitionBlock("جميع الآبار على المحطة", eff.all66, "all")}
+  ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}`;
 }
 
 function subtabs(current, items, attr) {
@@ -211,13 +339,16 @@ function viewCpf2() {
 
 function viewCpf3() {
   const tab = state.cpf3Tab;
-  const wells = groupWells(tab);
+  const wells = activeWells(tab);
+  const eff = effectiveTotals();
+  const moved = transferredWells().length;
   return `<h2 class="section">آبار CPF-3 تعمل على CPF-2</h2>
-  ${subtabs(tab, [["cpf3", "الكل 40"], ["east", "East 12"], ["west", "West 28"],
-                  ["cpf3_srp", "SRP"]], "cpf3tab")}
-  <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${wells.length} بئر</h3>
+  ${subtabs(tab, [["cpf3", `الكل ${eff.cpf3.count}`], ["east", `East ${eff.east.count}`],
+                  ["west", `West ${eff.west.count}`], ["cpf3_srp", "SRP"]], "cpf3tab")}
+  <h3 class="sub">${esc(GROUP_LABELS[tab])} على المحطة — ${wells.length} بئر</h3>
+  ${moved ? `<p class="note">${moved} بئر متحول برّه القائمة والحساب — في <a href="#/transfer">صفحة التحويل</a>.</p>` : ""}
   ${wellsTable(wells)}
-  ${partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], "cpf3")}`;
+  ${partitionBlock(GROUP_LABELS[tab] + " على المحطة", eff[tab], "cpf3")}`;
 }
 
 function transferDirection(text) {
@@ -228,25 +359,87 @@ function transferDirection(text) {
   return null;
 }
 
+function transferTable(dir) {
+  const map = effectiveTransfer();
+  const wells = groupWells(dir);
+  const rows = wells.map((w, i) => {
+    const e = map.get(w.name);
+    const moved = !!(e && e.transferred);
+    return `<tr class="clickable${moved ? " row-transferred" : ""}" data-well="${esc(w.name)}">
+      <td>${i + 1}</td>
+      <td class="well">${esc(w.name)}</td>
+      <td class="num">${fmt(w.bfpd)}</td>
+      <td class="num"><b>${fmt(w.bopd)}</b></td>
+      <td>${moved ? `<span class="badge badge-transferred">متحول</span>` : `<span class="badge badge-onstation">على المحطة</span>`}</td>
+      <td>${moved ? esc(fmtTime(e.at)) + (e.source === "local" ? " (من الجهاز ده)" : " (من الشيت)") : "—"}</td>
+      <td><button type="button" class="transfer-btn ${moved ? "is-return" : "is-transfer"}"
+        data-transfer-well="${esc(w.name)}" data-to="${moved ? "0" : "1"}">${moved ? "رجوع" : "تحويل"}</button></td>
+    </tr>`;
+  }).join("");
+  const active = totalsFor(activeWells(dir));
+  const movedT = totalsFor(wells.filter((w) => isTransferred(w.name)));
+  return `<h3 class="sub">آبار ${dir === "east" ? "East" : "West"} — ${active.count} على المحطة من ${wells.length}${movedT.count ? `، و${movedT.count} متحول` : ""}</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>م</th><th>البئر</th><th class="num">الجروس BFPD</th>
+      <th class="num">صافي الزيت BOPD</th><th>الحالة</th><th>وقت التحويل</th><th>إجراء</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+  ${partitionBlock("تحويل " + (dir === "east" ? "East" : "West") + " — اللي على المحطة", active, "cpf3")}
+  ${movedT.count ? partitionBlock("المتحول من " + (dir === "east" ? "East" : "West"), movedT, "cpf3") : ""}`;
+}
+
 function viewTransfer() {
   const dir = state.transferDir;
-  const body = dir
-    ? `<h3 class="sub">تحويل ${dir === "east" ? "East" : "West"} — ${groupWells(dir).length} بئر</h3>
-       ${wellsTable(groupWells(dir))}
-       ${partitionBlock("تحويل " + (dir === "east" ? "East" : "West"), DATA.totals[dir], "cpf3")}`
-    : `<p class="empty">اكتب «تحويل East» أو «تحويل است» لعرض آبار East،
-       و«تحويل West» أو «تحويل وست» لعرض آبار West.</p>`;
+  const eff = effectiveTotals();
+  const moved = transferredWells();
+  const local = loadLocalTransfer();
+  const localCount = Object.keys(local.overrides).length;
+  const eastMoved = groupWells("east").filter((w) => isTransferred(w.name)).length;
+  const westMoved = groupWells("west").filter((w) => isTransferred(w.name)).length;
+  const log = transferLogAll();
+  const logRows = log.map((e) => `<tr>
+      <td>${esc(fmtTime(e.at))}</td>
+      <td class="well">${esc(e.name || "—")}</td>
+      <td>${e.direction === "east" ? "East" : e.direction === "west" ? "West" : "—"}</td>
+      <td>${e.event === "transfer" ? "تحويل" : e.event === "return" ? "رجوع" : esc(e.event || "—")}</td>
+      <td>${e.source === "local" ? "الجهاز ده" : "الشيت"}</td>
+    </tr>`).join("");
+  const dirs = dir ? [dir] : ["east", "west"];
   return `<h2 class="section">تحويل East / West</h2>
+  <div class="transfer-notice">
+    <b>خد بالك — حد المزامنة:</b> الأزرار اللي هنا بتغيّر <b>محليًا على الجهاز ده بس</b>
+    (بتتحفظ في المتصفح) ومش بتكتب في الشيت ولا بتظهر عند حد تاني.
+    الحالة المشتركة اللي تظهر للكل بتتظبط من شيت CPF-3 صفحة «تحويل»
+    (جدول حالة التحويل المشتركة) وبتوصل للتطبيق مع التصدير والمزامنة.
+    المتحول بيخرج من «جميع الآبار» وإجماليات المحطة لحد ما يرجع.
+  </div>
+  <p class="note">الحالة الحالية: ${moved.length} بئر متحول (${eastMoved} East + ${westMoved} West)
+    منهم ${sheetTransferred().length} من الشيت${localCount ? `، وتعديلات محلية على ${localCount} بئر على الجهاز ده` : ""}.
+    جميع الآبار على المحطة دلوقتي ${eff.all66.count} بئر — زيت ${fmt(eff.all66.bopd)} BOPD، جروس ${fmt(eff.all66.bfpd)} BFPD.</p>
+  <div class="transfer-actions">
+    <button type="button" data-transfer-all="east" data-to="1" ${eastMoved === groupWells("east").length ? "disabled" : ""}>تحويل East كلها</button>
+    <button type="button" data-transfer-all="east" data-to="0" ${eastMoved === 0 ? "disabled" : ""}>رجوع East كلها</button>
+    <button type="button" data-transfer-all="west" data-to="1" ${westMoved === groupWells("west").length ? "disabled" : ""}>تحويل West كلها</button>
+    <button type="button" data-transfer-all="west" data-to="0" ${westMoved === 0 ? "disabled" : ""}>رجوع West كلها</button>
+    <button type="button" class="is-reset" data-transfer-reset="1" ${localCount || local.log.length ? "" : "disabled"}>إرجاع الحالة لحالة الشيت</button>
+  </div>
   <form class="search-box" id="transfer-form">
     <input id="transfer-input" type="text" autocomplete="off"
-      placeholder="اكتب: تحويل East أو تحويل وست…" value="${esc(state.transferText || "")}">
+      placeholder="اكتب: تحويل East أو تحويل وست لعرض اتجاه واحد…" value="${esc(state.transferText || "")}">
     <button type="submit">عرض</button>
   </form>
   <div class="subtabs">
-    <button type="button" data-transfer="east" class="${dir === "east" ? "active" : ""}">تحويل East</button>
-    <button type="button" data-transfer="west" class="${dir === "west" ? "active" : ""}">تحويل West</button>
+    <button type="button" data-transfer="" class="${!dir ? "active" : ""}">East و West</button>
+    <button type="button" data-transfer="east" class="${dir === "east" ? "active" : ""}">East بس</button>
+    <button type="button" data-transfer="west" class="${dir === "west" ? "active" : ""}">West بس</button>
   </div>
-  ${body}`;
+  ${dirs.map(transferTable).join("")}
+  ${partitionBlock("جميع الآبار على المحطة بعد التحويل", eff.all66, "all")}
+  ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}
+  <h3 class="sub">سجل التحويل والرجوع</h3>
+  ${log.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>الوقت</th><th>البئر</th><th>الاتجاه</th><th>الحدث</th><th>المصدر</th></tr></thead>
+      <tbody>${logRows}</tbody></table></div>`
+    : `<p class="empty">لسه مفيش تحويل ولا رجوع متسجل.</p>`}`;
 }
 
 function normalizeName(s) {
@@ -324,6 +517,7 @@ function viewWell(name) {
       <h2>${esc(w.name)}</h2>
       <span class="badge light">${esc(w.station)}</span>
       <span class="badge light">${esc(w.status || "—")}</span>
+      ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
     </div>
     <p>بيانات ${esc(DATA.meta.data_date_ar)} — ${esc(groups)}</p>
     <div class="hero-big">${fmt(w.bopd)} <span>BOPD صافي زيت</span></div>
@@ -342,6 +536,9 @@ function viewWell(name) {
     <div class="kv"><span>المعدل المقارن بيه</span><b>${fmt(w.compared_bopd)} BOPD</b></div>
     <div class="kv"><span>DFL</span><b>${fmt(w.dfl, 0)}</b></div>
     <div class="kv"><span>في أفضل 30؟</span><b>${esc(w.top30 || "—")}${w.rank ? ` — ترتيب ${w.rank}` : ""}</b></div>
+    <div class="kv"><span>حالة التحويل</span><b>${isTransferred(w.name)
+      ? "متحول — من " + esc(fmtTime((effectiveTransfer().get(w.name) || {}).at))
+      : "على المحطة"}</b></div>
     <div class="kv"><span>صافي الزيت بالمتر المكعب *1 ساعة</span>
       <b>${w.bopd === null ? "—" : fmt(w.bopd * 0.006624, 2)} م³/ساعة</b></div>
   </div>
@@ -381,10 +578,24 @@ function bind() {
     b.addEventListener("click", () => { state.cpf3Tab = b.dataset.cpf3tab; render(); }));
   $app.querySelectorAll("[data-transfer]").forEach((b) =>
     b.addEventListener("click", () => {
-      state.transferDir = b.dataset.transfer;
-      state.transferText = "تحويل " + (b.dataset.transfer === "east" ? "East" : "West");
+      state.transferDir = b.dataset.transfer || null;
+      state.transferText = b.dataset.transfer
+        ? "تحويل " + (b.dataset.transfer === "east" ? "East" : "West") : "";
       render();
     }));
+  $app.querySelectorAll("[data-transfer-all]").forEach((b) =>
+    b.addEventListener("click", () => {
+      applyTransfer((DATA.groups[b.dataset.transferAll] || []), b.dataset.to === "1");
+      render();
+    }));
+  $app.querySelectorAll("[data-transfer-well]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyTransfer([b.dataset.transferWell], b.dataset.to === "1");
+      render();
+    }));
+  $app.querySelectorAll("[data-transfer-reset]").forEach((b) =>
+    b.addEventListener("click", () => { clearLocalTransfer(); render(); }));
   const tf = document.getElementById("transfer-form");
   if (tf) tf.addEventListener("submit", (e) => {
     e.preventDefault();

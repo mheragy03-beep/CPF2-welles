@@ -342,3 +342,26 @@ tbody tr.station-cpf3.clickable:active { background: #f3dfae; }
   .partition-card:last-child { grid-column: span 2; }
   .legend-item { font-size: .85rem; padding: .22rem .65rem; }
 }
+
+/* التحويل: تنبيه حد المزامنة، أزرار تحويل/رجوع، حالة المتحول */
+.transfer-notice {
+  background: #fff8e6; border: 1px solid var(--gold); border-inline-start: 6px solid var(--gold);
+  border-radius: 14px; padding: .8rem 1rem; margin-bottom: .9rem; font-size: .95rem;
+}
+.transfer-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 1rem; }
+.transfer-actions button, .transfer-btn {
+  font: inherit; font-weight: 800; cursor: pointer; border-radius: 999px;
+  padding: .45rem 1.05rem; border: 1px solid var(--teal);
+  background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #fff;
+  box-shadow: var(--shadow);
+}
+.transfer-actions button[data-to="0"], .transfer-btn.is-return {
+  background: var(--card); color: var(--teal);
+}
+.transfer-actions button.is-reset { background: var(--card); color: var(--down); border-color: var(--down); }
+.transfer-actions button:disabled, .transfer-btn:disabled { opacity: .45; cursor: default; }
+.transfer-btn { padding: .25rem .9rem; font-size: .9rem; }
+.badge-transferred { background: var(--down); border-color: var(--down); color: #fff; }
+.badge-onstation { background: var(--cpf2-bg); border-color: var(--cpf2); color: #075a63; }
+tbody tr.row-transferred { background: #fdecea; }
+tbody tr.row-transferred:nth-child(even) { background: #f9dcd8; }
