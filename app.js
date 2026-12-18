@@ -850,7 +850,7 @@ function viewTanks() {
 }
 
 /* صفحة التحميل: عدد سيارات التحميل + إجمالي التحميل بالمتر المكعب
-   (إدخال المستخدم)، وتوتال إنتاجية زيت المحطة بيتحسب لوحده من بيانات
+   (إدخال المستخدم)، وتوتال المحطة (الجروس وصافي الزيت) بيتحسب لوحده من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
    تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
    جميع الآبار 67 + آبار التحويل الزيادة IS-414 وIS-413 وIS-22 = 70 بئر)،
@@ -877,13 +877,15 @@ function saveLoadingInputs(inputs) {
 }
 /* حساب التحميل من توتال الإنتاجية (BOPD) وعدد السيارات وإجمالي التحميل
    بالمتر: المتبقي بالمتر وبالبرميل، ومتوسط تحميل السيارة الواحدة. */
-function loadingCalc(productionBopd, trucks, loadedM3) {
+function loadingCalc(stationTotals, trucks, loadedM3) {
+  const productionBopd = stationTotals.bopd;
   const production_m3 = productionBopd * BARREL_M3;
   const loaded = loadedM3 === null || loadedM3 === undefined || Number.isNaN(loadedM3) ? null : loadedM3;
   const count = trucks === null || trucks === undefined || Number.isNaN(trucks) ? null : trucks;
   const remain_m3 = loaded === null ? null : production_m3 - loaded;
   return {
     production_bopd: productionBopd,
+    production_bfpd: stationTotals.bfpd,
     production_m3,
     trucks: count,
     loaded_m3: loaded,
@@ -900,8 +902,9 @@ function loadingResultsHtml(calc) {
       <div class="unit">${esc(unit)}</div></div>`;
   const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
   return `<div class="partition-grid loading-grid">
-      ${card("توتال إنتاجية زيت المحطة", fmt(calc.production_bopd), "BOPD — بيتحسب لوحده", "loading-auto")}
-      ${card("توتال الإنتاجية بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
+      ${card("توتال المحطة — الجروس", fmt(calc.production_bfpd), "BFPD — بيتحسب لوحده", "loading-auto")}
+      ${card("توتال المحطة — صافي الزيت", fmt(calc.production_bopd), "BOPD — بيتحسب لوحده", "loading-auto")}
+      ${card("توتال صافي الزيت بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
       ${card("عدد سيارات التحميل", calc.trucks === null ? "—" : fmtInt(calc.trucks), "سيارة")}
       ${card("إجمالي التحميل", calc.loaded_m3 === null ? "—" : fmt(calc.loaded_m3), "م³")}
       ${card("إجمالي التحميل بالبرميل", calc.loaded_bbl === null ? "—" : fmtInt(calc.loaded_bbl), "برميل")}
@@ -914,12 +917,12 @@ function loadingResultsHtml(calc) {
 function viewLoading() {
   const before = generalAccounting().before;
   const inputs = loadLoadingInputs();
-  const calc = loadingCalc(before.bopd,
+  const calc = loadingCalc(before,
     inputs.trucks === "" ? null : parseFloat(inputs.trucks),
     inputs.loaded_m3 === "" ? null : parseFloat(inputs.loaded_m3));
   return `<h2 class="section">التحميل</h2>
   <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
-    وتوتال إنتاجية زيت المحطة بيتحسب لوحده من بيانات ${esc(DATA.meta.data_date_ar)}
+    وتوتال المحطة (الجروس وصافي الزيت) بيتحسب لوحده من بيانات ${esc(DATA.meta.data_date_ar)}
     قبل خصم أي آبار (${fmtInt(before.count)} بئر: جميع الآبار 67 + آبار التحويل
     الزيادة IS-414 وIS-413 وIS-22، من غير خصم East/West المتحولة ولا آبار
     التنكات المختارة)، وبيتحدث تلقائيًا مع كل تحديث بيانات.
@@ -1141,7 +1144,7 @@ function bind() {
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;
       };
       results.innerHTML = loadingResultsHtml(
-        loadingCalc(generalAccounting().before.bopd, num(inputs.trucks), num(inputs.loaded_m3)));
+        loadingCalc(generalAccounting().before, num(inputs.trucks), num(inputs.loaded_m3)));
     };
     lf.addEventListener("submit", (e) => e.preventDefault());
     trucksInput.addEventListener("input", update);
