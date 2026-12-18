@@ -1118,22 +1118,21 @@ function loadingAlertsHtml(fullCalc, afterCalc) {
     + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
 }
 
-/* تفصيلة التنكات في صفحة التحميل: التريتينج والاستورج قطرهم 9.75م
-   وارتفاعهم 8.07م، فكل متر مقاس = مساحة القاعدة بالمتر المكعب.
-   بلوف التريتينج 100..450 وبلوف الاستورج 100..350، وبلف 100 على
-   ارتفاع 1.10م من القاع وبين كل بلف واللي بعده متر واحد.
-   سعة الاستورج كما قالها المستخدم 499.2 م³ وتتعرض كما هي، مع تنبيه
-   لو المخزون المحسوب من المقاس عدّاها. الإدخالات محلية على الجهاز بس. */
-const TANK_AREA_M2 = Math.PI * Math.pow(9.75 / 2, 2);
+/* تفصيلة التنكات في صفحة التحميل: التريتينج والاستورج قطرهم 8.07م
+   وارتفاعهم 9.75م، وكل 100 سم مقاس = 51.2 م³ كما صحّح المستخدم،
+   فالسعة 51.2 × 9.75 = 499.2 م³. بلوف التريتينج 100..450 وبلوف
+   الاستورج 100..350، وبلف 100 على ارتفاع 1.10م من القاع وبين كل
+   بلف واللي بعده متر واحد. الإدخالات محلية على الجهاز بس. */
+const TANK_M3_PER_M = 51.2;
 const TREATING_TANK = {
-  name: "تنك التريتينج", diameter_m: 9.75, height_m: 8.07, area_m2: TANK_AREA_M2,
-  capacity_m3: null,
+  name: "تنك التريتينج", diameter_m: 8.07, height_m: 9.75, area_m2: TANK_M3_PER_M,
+  capacity_m3: 499.2,
   valves: { "100": 1.10, "150": 2.10, "200": 3.10, "250": 4.10,
             "300": 5.10, "350": 6.10, "400": 7.10, "450": 8.10 },
   keys: { before: "tank_before_m", after: "tank_after_m", valve: "oil_valve" },
 };
 const STORAGE_TANK = {
-  name: "تنك الاستورج", diameter_m: 9.75, height_m: 8.07, area_m2: TANK_AREA_M2,
+  name: "تنك الاستورج", diameter_m: 8.07, height_m: 9.75, area_m2: TANK_M3_PER_M,
   capacity_m3: 499.2,
   valves: { "100": 1.10, "150": 2.10, "200": 3.10, "250": 4.10,
             "300": 5.10, "350": 6.10 },
@@ -1197,7 +1196,7 @@ function tankHtml(tank, inputs, enteredLoadedM3) {
   return `<section class="treating-tank" aria-label="${tank.name}">
     <div class="load-scenario-head">
       <h3>${tank.name}</h3>
-      <span>قطر 9.75م × ارتفاع 8.07م</span>
+      <span>قطر 8.07م × ارتفاع 9.75م</span>
     </div>
     <p class="tank-meta">كل متر مقاس = ${fmt(area, 2)} م³ · ${tank.capacity_m3 === null
       ? `السعة الكاملة حوالي ${fmt(area * tank.height_m)} م³`
@@ -1261,13 +1260,13 @@ function viewLoading() {
       <h3>تنك التريتينج</h3>
       <label class="loading-field">
         <span>مقاس التنك قبل التحميل</span>
-        <input id="tank-before-m" type="number" inputmode="decimal" min="0" max="8.07" step="any"
+        <input id="tank-before-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 6.50" value="${esc(inputs.tank_before_m)}" autocomplete="off">
         <small>متر</small>
       </label>
       <label class="loading-field">
         <span>مقاس التنك بعد التحميل</span>
-        <input id="tank-after-m" type="number" inputmode="decimal" min="0" max="8.07" step="any"
+        <input id="tank-after-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 3.42" value="${esc(inputs.tank_after_m)}" autocomplete="off">
         <small>متر</small>
       </label>
@@ -1282,13 +1281,13 @@ function viewLoading() {
       <h3>تنك الاستورج</h3>
       <label class="loading-field">
         <span>مقاس التنك قبل التحميل</span>
-        <input id="storage-before-m" type="number" inputmode="decimal" min="0" max="8.07" step="any"
+        <input id="storage-before-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 6.50" value="${esc(inputs.storage_before_m)}" autocomplete="off">
         <small>متر</small>
       </label>
       <label class="loading-field">
         <span>مقاس التنك بعد التحميل</span>
-        <input id="storage-after-m" type="number" inputmode="decimal" min="0" max="8.07" step="any"
+        <input id="storage-after-m" type="number" inputmode="decimal" min="0" max="9.75" step="any"
           placeholder="مثال: 3.42" value="${esc(inputs.storage_after_m)}" autocomplete="off">
         <small>متر</small>
       </label>
@@ -1314,13 +1313,14 @@ function viewLoading() {
     بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
-  <p class="note">تنك التريتينج وتنك الاستورج قطر كل واحد 9.75م وارتفاعه 8.07م،
-    وكل متر مقاس = 74.66 م³، وسعة الاستورج 499.2 م³. اكتب مقاس كل تنك بالمتر
+  <p class="note">تنك التريتينج وتنك الاستورج قطر كل واحد 8.07م وارتفاعه 9.75م،
+    وكل 100 سم مقاس = 51.2 م³ (كل سنتيمتر = 0.512 م³)، والسعة 499.2 م³.
+    اكتب مقاس كل تنك بالمتر
     قبل التحميل وبعده واسم بلف الزيت بنفسك (100 على 1.10م من القاع، وبين كل
     بلف واللي بعده متر؛ بلوف التريتينج لحد 450 وبلوف الاستورج لحد 350)،
     وهيتحسب المخزون قبل وبعد وكمية التحميل من فرق المقاس والفرق عن إجمالي
-    التحميل المكتوب والمتاح فوق البلف قبل وبعد، مع تنبيه لو مخزون الاستورج
-    المحسوب عدى سعته.</p>
+    التحميل المكتوب والمتاح فوق البلف قبل وبعد، مع تنبيه لو مخزون أي تنك
+    محسوب عدى سعته.</p>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
     ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
