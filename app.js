@@ -76,10 +76,38 @@ function clearLocalTransfer() {
   LOCAL_MEM = null;
   try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
 }
+/* مجموعة تحويل West موسعة بطلب المستخدم 2026-12-18: آبار West الحالية
+   (28) + 18 بئر زيادة. الزيادة للتحويل بس ومش بتغيّر إجماليات المحطة
+   أو East/West أو جميع الآبار في الحالة الافتراضية. بيانات IS-414
+   وIS-413 وIS-377 من تطبيق Scimitar قراءة فقط ببيانات 16 ديسمبر 2026
+   لأنها مش في أقسام التطبيق الحالية. */
+const WEST_TRANSFER_EXTRA = ["IS-151", "IS-373", "IS-369", "IS-152", "IS-240",
+  "IS-241", "IS-242", "IS-243", "IS-244", "IS-414", "IS-415", "IS-413",
+  "IS-404", "IS-406", "IS-407", "IS-377", "IS-375", "IS-22"];
+const WEST_TRANSFER_EXTRA_DATA = {
+  "IS-414": { name: "IS-414", bfpd: 13.8, bopd: 9.4, water: 4.4, wc: 32.0,
+              status: "Producer", dfl: 21, steam: 38169, temp: 43,
+              station: "CPF2", groups: [], comparison: "■ تساوي 0.0", tag: null },
+  "IS-413": { name: "IS-413", bfpd: 25.8, bopd: 12.9, water: 12.9, wc: 50.0,
+              status: "Producer", dfl: 52, steam: 35859, temp: 42,
+              station: "CPF2", groups: [], comparison: "■ تساوي 0.0", tag: null },
+  "IS-377": { name: "IS-377", bfpd: 391.6, bopd: 7.8, water: 383.8, wc: 98.0,
+              status: "Producer", dfl: 494, steam: 0, temp: 36,
+              station: "CPF2", groups: [], comparison: "▲ صعود +0.0", tag: null },
+};
+function transferGroupWells(dir) {
+  if (dir === "east") return groupWells("east");
+  const base = groupWells("west");
+  const seen = new Set(base.map((w) => w.name));
+  const extra = WEST_TRANSFER_EXTRA.filter((n) => !seen.has(n))
+    .map((n) => BY_NAME.get(n) || WEST_TRANSFER_EXTRA_DATA[n]).filter(Boolean);
+  return [...base, ...extra];
+}
 function wellDirection(w) {
   if (!w) return null;
   if ((w.groups || []).includes("east")) return "east";
   if ((w.groups || []).includes("west")) return "west";
+  if (WEST_TRANSFER_EXTRA.includes(w.name)) return "west";
   return w.transfer_direction || null;
 }
 /* Map: name -> {transferred, at, source: "sheet"|"local", direction} */
@@ -103,7 +131,8 @@ function isTransferred(name) {
 }
 function transferredWells() {
   const map = effectiveTransfer();
-  return groupWells("cpf3").filter((w) => map.get(w.name) && map.get(w.name).transferred);
+  return [...transferGroupWells("east"), ...transferGroupWells("west")]
+    .filter((w) => map.get(w.name) && map.get(w.name).transferred);
 }
 function activeWells(key) {
   const map = effectiveTransfer();
@@ -120,7 +149,7 @@ function totalsFor(wells) {
 /* إجماليات بعد التحويل: المتحول برّه جميع الآبار وCPF-3 وEast/West */
 function effectiveTotals() {
   return {
-    station: totalsFor(groupWells("station")),
+    station: totalsFor(activeWells("station")),
     cpf3: totalsFor(activeWells("cpf3")),
     cpf3_srp: totalsFor(activeWells("cpf3_srp")),
     east: totalsFor(activeWells("east")),
@@ -342,7 +371,7 @@ function viewOverview() {
    كلهم بيتحدثوا من نفس المصدر فورًا. تحويل اتجاه بيكمل الباقي لو جزء
    منه متحول بئر بئر، ورجوعه بيرجّع الكل؛ والزر اللي ملوش معنى معطّل. */
 function directionTransferState(dir) {
-  const wells = groupWells(dir);
+  const wells = transferGroupWells(dir);
   const moved = wells.filter((w) => isTransferred(w.name)).length;
   return { dir, label: dir === "east" ? "East" : "West",
            total: wells.length, moved, active: wells.length - moved };
@@ -367,9 +396,9 @@ function transferButtonsBlock() {
       <p class="transfer-dir-status">${status}</p>
       <div class="transfer-dir-actions">
         <button type="button" class="is-transfer" data-transfer-all="${dir}" data-to="1"
-          ${s.active === 0 ? "disabled" : ""}>تحويل ${s.label}</button>
+          ${s.active === 0 ? "disabled" : ""}>تحويل ${s.label} على 3</button>
         <button type="button" class="is-return" data-transfer-all="${dir}" data-to="0"
-          ${s.moved === 0 ? "disabled" : ""}>رجوع ${s.label}</button>
+          ${s.moved === 0 ? "disabled" : ""}>رجوع ${s.label} على 2</button>
       </div>
     </div>`;
   };
@@ -526,13 +555,13 @@ function transferDirection(text) {
 
 function transferTable(dir) {
   const map = effectiveTransfer();
-  const wells = groupWells(dir);
+  const wells = transferGroupWells(dir);
   const rows = wells.map((w, i) => {
     const e = map.get(w.name);
     const moved = !!(e && e.transferred);
-    return `<tr class="clickable${moved ? " row-transferred" : ""}" data-well="${esc(w.name)}">
+    return `<tr class="clickable group-${dir}${wellHighlightClass(w)}${moved ? " row-transferred" : ""}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}</td>
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}</td>
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
       <td>${moved ? `<span class="badge badge-transferred">متحول</span>` : `<span class="badge badge-onstation">على المحطة</span>`}</td>
@@ -541,15 +570,21 @@ function transferTable(dir) {
         data-transfer-well="${esc(w.name)}" data-to="${moved ? "0" : "1"}">${moved ? "رجوع" : "تحويل"}</button></td>
     </tr>`;
   }).join("");
-  const active = totalsFor(activeWells(dir));
+  const active = totalsFor(wells.filter((w) => !isTransferred(w.name)));
   const movedT = totalsFor(wells.filter((w) => isTransferred(w.name)));
-  return `<h3 class="sub">آبار ${dir === "east" ? "East" : "West"} — ${active.count} على المحطة من ${wells.length}${movedT.count ? `، و${movedT.count} متحول` : ""}</h3>
+  const before = totalsFor(wells);
+  return `<section class="well-group well-group-${dir}">
+  <div class="well-group-head"><h3>آبار ${dir === "east" ? "East" : "West"}</h3>
+    <span class="well-group-total">${active.count} على 2 من ${wells.length}${movedT.count ? ` · ${movedT.count} متحول على 3` : " · صفر متحول"}</span></div>
+  <p class="note">قبل التحويل: ${before.count} بئر · زيت ${fmt(before.bopd)} BOPD · جروس ${fmt(before.bfpd)} BFPD.
+    بعد التحويل اللي على 2: ${active.count} بئر · زيت ${fmt(active.bopd)} BOPD · جروس ${fmt(active.bfpd)} BFPD${movedT.count ? ` · المتحول على 3: ${movedT.count} بئر · زيت ${fmt(movedT.bopd)} BOPD` : ""}.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>م</th><th>البئر</th><th class="num">الجروس BFPD</th>
       <th class="num">صافي الزيت BOPD</th><th>الحالة</th><th>وقت التحويل</th><th>إجراء</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-  ${partitionBlock("تحويل " + (dir === "east" ? "East" : "West") + " — اللي على المحطة", active, "cpf3")}
-  ${movedT.count ? partitionBlock("المتحول من " + (dir === "east" ? "East" : "West"), movedT, "cpf3") : ""}`;
+  ${partitionBlock("تحويل " + (dir === "east" ? "East" : "West") + " — اللي على 2", active, dir === "east" ? "east" : "west")}
+  ${movedT.count ? partitionBlock("المتحول من " + (dir === "east" ? "East" : "West") + " على 3", movedT, dir === "east" ? "east" : "west") : ""}
+  </section>`;
 }
 
 function viewTransfer() {
@@ -558,8 +593,8 @@ function viewTransfer() {
   const moved = transferredWells();
   const local = loadLocalTransfer();
   const localCount = Object.keys(local.overrides).length;
-  const eastMoved = groupWells("east").filter((w) => isTransferred(w.name)).length;
-  const westMoved = groupWells("west").filter((w) => isTransferred(w.name)).length;
+  const eastMoved = transferGroupWells("east").filter((w) => isTransferred(w.name)).length;
+  const westMoved = transferGroupWells("west").filter((w) => isTransferred(w.name)).length;
   const log = transferLogAll();
   const logRows = log.map((e) => `<tr>
       <td>${esc(fmtTime(e.at))}</td>
@@ -581,10 +616,10 @@ function viewTransfer() {
     منهم ${sheetTransferred().length} من الشيت${localCount ? `، وتعديلات محلية على ${localCount} بئر على الجهاز ده` : ""}.
     جميع الآبار على المحطة دلوقتي ${eff.all66.count} بئر — زيت ${fmt(eff.all66.bopd)} BOPD، جروس ${fmt(eff.all66.bfpd)} BFPD.</p>
   <div class="transfer-actions">
-    <button type="button" data-transfer-all="east" data-to="1" ${eastMoved === groupWells("east").length ? "disabled" : ""}>تحويل East كلها</button>
-    <button type="button" data-transfer-all="east" data-to="0" ${eastMoved === 0 ? "disabled" : ""}>رجوع East كلها</button>
-    <button type="button" data-transfer-all="west" data-to="1" ${westMoved === groupWells("west").length ? "disabled" : ""}>تحويل West كلها</button>
-    <button type="button" data-transfer-all="west" data-to="0" ${westMoved === 0 ? "disabled" : ""}>رجوع West كلها</button>
+    <button type="button" data-transfer-all="east" data-to="1" ${eastMoved === transferGroupWells("east").length ? "disabled" : ""}>تحويل East على 3</button>
+    <button type="button" data-transfer-all="east" data-to="0" ${eastMoved === 0 ? "disabled" : ""}>رجوع East على 2</button>
+    <button type="button" data-transfer-all="west" data-to="1" ${westMoved === transferGroupWells("west").length ? "disabled" : ""}>تحويل West على 3</button>
+    <button type="button" data-transfer-all="west" data-to="0" ${westMoved === 0 ? "disabled" : ""}>رجوع West على 2</button>
     <button type="button" class="is-reset" data-transfer-reset="1" ${localCount || local.log.length ? "" : "disabled"}>إرجاع الحالة لحالة الشيت</button>
   </div>
   <form class="search-box" id="transfer-form">
@@ -821,7 +856,7 @@ function bind() {
   $app.querySelectorAll("[data-transfer-all]").forEach((b) =>
     b.addEventListener("click", () => {
       const fromAll = !!b.closest("#all-transfer");
-      applyTransfer((DATA.groups[b.dataset.transferAll] || []), b.dataset.to === "1");
+      applyTransfer(transferGroupWells(b.dataset.transferAll).map((w) => w.name), b.dataset.to === "1");
       render();
       /* من أزرار «جميع الآبار» خليك عند الأزرار عشان ترجّع على طول من
          غير ما تنزل الجدول كله تاني؛ الحالة والإجماليات قدامك تحتها. */

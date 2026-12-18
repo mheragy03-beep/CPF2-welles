@@ -553,3 +553,7 @@ tbody tr.group-west td:first-child { box-shadow: inset -5px 0 0 var(--west); }
   .well-group-head h3 { font-size: 1.05rem; }
   .well-group-total { font-size: .82rem; }
 }
+.partition-east .partition-title { border-inline-start-color: var(--east); color: #7a3f08; }
+.partition-west .partition-title { border-inline-start-color: var(--west); color: #173a73; }
+.partition-east .partition-card { border-top-color: var(--east); }
+.partition-west .partition-card { border-top-color: var(--west); }
