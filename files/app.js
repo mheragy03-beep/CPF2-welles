@@ -13,4 +13,4 @@ function render(q=''){
 }
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d;document.getElementById('updated').textContent=d.updated;document.getElementById('reportBtn').href=d.report.url;render();});
 document.getElementById('q').addEventListener('input',e=>render(e.target.value.trim().toLowerCase()));
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});
