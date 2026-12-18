@@ -1,0 +1,210 @@
+{
+ "updated": "2026-12-18",
+ "report": {
+  "name": "تقرير المحطة",
+  "file": "hand over (CPF-2)",
+  "url": "https://docs.google.com/spreadsheets/d/1pufoy8egNCma66DONz2lFEjPxH4foo5VPiKTTjgiw_Y/edit?usp=drivesdk"
+ },
+ "sections": [
+  {
+   "id": "01",
+   "title": "01 شغل أساسي",
+   "desc": "الشيتات الشغالة كل يوم",
+   "count": 5,
+   "files": [
+    {
+     "name": "ابار CPF-3 تعمل على CPF-2",
+     "type": "شيت",
+     "modified": "2026-12-18",
+     "url": "https://docs.google.com/spreadsheets/d/1BVuEIJqT9IKso6k2oXoqzFnrXUjtzu1f2Py7OxRK4Y0/edit?usp=drivesdk"
+    },
+    {
+     "name": "جدول حصر لوح الـ SRP",
+     "type": "إكسل",
+     "modified": "2026-12-18",
+     "url": "https://docs.google.com/spreadsheets/d/1LJaFcTWw-gQwfWdTGMpOQro0E8nNugmR/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    },
+    {
+     "name": "CPF2 wells production",
+     "type": "شيت",
+     "modified": "2026-12-17",
+     "url": "https://docs.google.com/spreadsheets/d/1wZUkdKxReyTcitMmtiHGuxcGhI1Xbj_L_vKdodAxk1I/edit?usp=drivesdk"
+    },
+    {
+     "name": "حرارات الابار",
+     "type": "شيت",
+     "modified": "2026-12-17",
+     "url": "https://docs.google.com/spreadsheets/d/1IwvC8S0z30V8kiFMWLMseIDHDvWtmdrfXmDKwb8wIaQ/edit?usp=drivesdk"
+    },
+    {
+     "name": "iss-100 - منسق.xlsx",
+     "type": "إكسل",
+     "modified": "2026-12-16",
+     "url": "https://docs.google.com/spreadsheets/d/1hjQXFPZbmupEN7h5ieY9Qh5GoFp3gihM/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "title": "02 مراجع وحسابات",
+   "desc": "حسابات وجداول مرجعية",
+   "count": 12,
+   "files": [
+    {
+     "name": "معدلات مجموعة التنكات",
+     "type": "شيت",
+     "modified": "2026-12-13",
+     "url": "https://docs.google.com/spreadsheets/d/1N4e3g5qVv7241QPjfTno6j4z5AOyp3Ipys_N2rkg46E/edit?usp=drivesdk"
+    },
+    {
+     "name": "حسابات المحطة",
+     "type": "شيت",
+     "modified": "2026-12-12",
+     "url": "https://docs.google.com/spreadsheets/d/13nj3T-aKVKZbmLjwL64jljAJLtBeZW2TnL13lTa-gQU/edit?usp=drivesdk"
+    },
+    {
+     "name": "جداول تحويل الأحجام والبراميل",
+     "type": "شيت",
+     "modified": "2026-12-11",
+     "url": "https://docs.google.com/spreadsheets/d/10gBqk4csSP7ieeuetw5y9sFr7QSJhEvsn_dBV6UB0uA/edit?usp=drivesdk"
+    },
+    {
+     "name": "جدول التستات ومعدلات الآبار",
+     "type": "شيت",
+     "modified": "2026-12-10",
+     "url": "https://docs.google.com/spreadsheets/d/1SUw-xXWY39Jz5mxNaXY6ew30eIFPdbFwVfnwTzJCd0I/edit?usp=drivesdk"
+    },
+    {
+     "name": "داتا الابار 1",
+     "type": "شيت",
+     "modified": "2026-12-10",
+     "url": "https://docs.google.com/spreadsheets/d/1lvYbcVOK8o48TZJhKG4hGJHObgrYW9T0oSXhCBv-r0E/edit?usp=drivesdk"
+    },
+    {
+     "name": "انتاجية الابار",
+     "type": "شيت",
+     "modified": "2026-12-10",
+     "url": "https://docs.google.com/spreadsheets/d/1LAF8qXGJmufcRQgy16NVALaBZQnSiLkfkSO8GJsgV0U/edit?usp=drivesdk"
+    },
+    {
+     "name": ".xlsxحالة الفليرات",
+     "type": "إكسل",
+     "modified": "2026-12-10",
+     "url": "https://docs.google.com/spreadsheets/d/1FdeIqwyFSRuA9UhJmTbl5X3UWnxPDyol/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    },
+    {
+     "name": "معامل التانكات - CPF2",
+     "type": "شيت",
+     "modified": "2026-12-07",
+     "url": "https://docs.google.com/spreadsheets/d/1hNi84fcbm7r-ZZpm3qj_a1I7HWiq2BFBtP2V3_HZGqA/edit?usp=drivesdk"
+    },
+    {
+     "name": "التستات اليومية",
+     "type": "شيت",
+     "modified": "2026-12-06",
+     "url": "https://docs.google.com/spreadsheets/d/1ElqpfSbYAZz22oSIRsV4sLmJ_BtnlZnCJfsEPCucq30/edit?usp=drivesdk"
+    },
+    {
+     "name": "جدول حصر حالة الـ Well Casing",
+     "type": "شيت",
+     "modified": "2026-12-05",
+     "url": "https://docs.google.com/spreadsheets/d/17G2EDHD4OGBS7zfzN8F8HAAkK6ifD5f4qN6ij6MLmlw/edit?usp=drivesdk"
+    },
+    {
+     "name": "جدول مستويات الأوعية والتنكات",
+     "type": "شيت",
+     "modified": "2026-12-04",
+     "url": "https://docs.google.com/spreadsheets/d/197aSL709McEsXZ4OAqwwg1nsKlK9eGnyoICzFqnCP9c/edit?usp=drivesdk"
+    },
+    {
+     "name": "حصر لوح الكهرباء وبامب جاك للآبار",
+     "type": "إكسل",
+     "modified": "2026-12-04",
+     "url": "https://docs.google.com/spreadsheets/d/1aXSGaBhZp26xaFhRPm9ahffTBlmc7ZH2/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "title": "03 نسخ احتياطية ومعاينات",
+   "desc": "نسخ احتياطية ومعاينات قديمة",
+   "count": 6,
+   "files": [
+    {
+     "name": "شرح المحطة - معاينة منسقة",
+     "type": "شيت",
+     "modified": "2026-12-16",
+     "url": "https://docs.google.com/spreadsheets/d/11ALyyCtbT8kNqt1zH1mizLHmNOoxLI24xopQBG0m8LM/edit?usp=drivesdk"
+    },
+    {
+     "name": "شيت البرودكشن - نسخة احتياطية قبل الربط 2026-12-13",
+     "type": "شيت",
+     "modified": "2026-12-13",
+     "url": "https://docs.google.com/spreadsheets/d/10Iql8yBZkqc1790Kni74l2DdVyrbTaItESxmtLSMP9E/edit?usp=drivesdk"
+    },
+    {
+     "name": "حرارات الآبار - من التطبيق",
+     "type": "شيت",
+     "modified": "2026-12-08",
+     "url": "https://docs.google.com/spreadsheets/d/1UDnzEsSwM2w51rVYH88XRtH286zdn8szuAUrH8qKFHE/edit?usp=drivesdk"
+    },
+    {
+     "name": "معدلات الآبار - من التطبيق",
+     "type": "شيت",
+     "modified": "2026-12-08",
+     "url": "https://docs.google.com/spreadsheets/d/1L-PqOkePL5vIdkhUK1YHzh6rarQPDt_DB1xpK9vR8jo/edit?usp=drivesdk"
+    },
+    {
+     "name": "backup - جدول التستات قبل التبسيط 07-12",
+     "type": "شيت",
+     "modified": "2026-12-06",
+     "url": "https://docs.google.com/spreadsheets/d/1U8kVtxaJubgOUZY8pnfSJgHCRvJ_DfmbjR9uUAdcRwg/edit?usp=drivesdk"
+    },
+    {
+     "name": "CPF2 wells production (تجربة معدلات)",
+     "type": "شيت",
+     "modified": "2026-12-04",
+     "url": "https://docs.google.com/spreadsheets/d/1zeD9p4hqxd4pv-PxUzFyAnhcxsTQJwOoR2ViUvNrA4s/edit?usp=drivesdk"
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "title": "04 أرشيف",
+   "desc": "تقارير وملفات قديمة",
+   "count": 5,
+   "files": [
+    {
+     "name": "بيانات آبار SRP",
+     "type": "فولدر",
+     "modified": "2026-12-13",
+     "url": "https://drive.google.com/drive/folders/1O_44Q2N1VREiswLx9WjwMF9KwVzBAcwH"
+    },
+    {
+     "name": "تقرير-الحقن-ISS-100-05-10-12-2026.pdf",
+     "type": "PDF",
+     "modified": "2026-12-10",
+     "url": "https://drive.google.com/file/d/1kG3IOOxfA97IU06hLIfr6Dag-050v7D6/view?usp=drivesdk"
+    },
+    {
+     "name": "عرض معدلات الابار - CPF2.pptx",
+     "type": "ملف",
+     "modified": "2026-12-07",
+     "url": "https://docs.google.com/presentation/d/19_gFZB79EoKUvC_0Ri-6jcOOVcfZw4Hc/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    },
+    {
+     "name": "CPF2 shift report.xlsx",
+     "type": "إكسل",
+     "modified": "2026-11-30",
+     "url": "https://docs.google.com/spreadsheets/d/1jJfckepB1G5oQ-fKNlctir3_pUoIV-hx/edit?usp=drivesdk&ouid=112752493945164368522&rtpof=true&sd=true"
+    },
+    {
+     "name": "تقارير سيارات الشفط ",
+     "type": "فولدر",
+     "modified": "2026-07-08",
+     "url": "https://drive.google.com/drive/folders/12Gextk7gzAMIjDnMBT2K4kYaZg_FS_yh"
+    }
+   ]
+  }
+ ]
+}
