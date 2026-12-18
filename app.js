@@ -263,17 +263,66 @@ function viewOverview() {
   ${changes.length ? wellsTable(changes.map((x) => x.w), { station: true }) : `<p class="empty">لا تغيرات مسجلة.</p>`}`;
 }
 
+/* أزرار التحويل الأربعة تحت جدول «جميع الآبار» — الواجهة الأساسية للتحويل.
+   بتستخدم نفس applyTransfer ونفس الحالة (محلي على الجهاز فوق حالة الشيت)،
+   فالجدول والإجماليات والبرتشن والنظرة العامة وصفحة التحويل والسجل
+   كلهم بيتحدثوا من نفس المصدر فورًا. تحويل اتجاه بيكمل الباقي لو جزء
+   منه متحول بئر بئر، ورجوعه بيرجّع الكل؛ والزر اللي ملوش معنى معطّل. */
+function directionTransferState(dir) {
+  const wells = groupWells(dir);
+  const moved = wells.filter((w) => isTransferred(w.name)).length;
+  return { dir, label: dir === "east" ? "East" : "West",
+           total: wells.length, moved, active: wells.length - moved };
+}
+function transferButtonsBlock() {
+  const card = (dir) => {
+    const s = directionTransferState(dir);
+    const stateClass = s.moved === 0 ? "is-on"
+      : s.active === 0 ? "is-moved" : "is-partial";
+    const badge = s.moved === 0
+      ? `<span class="badge badge-onstation">على المحطة</span>`
+      : s.active === 0
+        ? `<span class="badge badge-transferred">متحول كله</span>`
+        : `<span class="badge badge-partial">جزء متحول</span>`;
+    const status = s.moved === 0
+      ? `${s.active} على المحطة من ${s.total} — مفيش متحول`
+      : s.active === 0
+        ? `0 على المحطة من ${s.total} — ${s.moved} متحول برّه الجدول والحساب`
+        : `${s.active} على المحطة من ${s.total} — ${s.moved} متحول برّه الجدول والحساب`;
+    return `<div class="transfer-dir ${stateClass}" data-direction="${dir}">
+      <div class="transfer-dir-head"><b>${s.label}</b>${badge}</div>
+      <p class="transfer-dir-status">${status}</p>
+      <div class="transfer-dir-actions">
+        <button type="button" class="is-transfer" data-transfer-all="${dir}" data-to="1"
+          ${s.active === 0 ? "disabled" : ""}>تحويل ${s.label}</button>
+        <button type="button" class="is-return" data-transfer-all="${dir}" data-to="0"
+          ${s.moved === 0 ? "disabled" : ""}>رجوع ${s.label}</button>
+      </div>
+    </div>`;
+  };
+  return `<section class="all-transfer" id="all-transfer" aria-label="أزرار تحويل East و West">
+    <div class="all-transfer-head">
+      <h3>تحويل East / West</h3>
+      <span>دوس «تحويل» الاتجاه يختفي من الجدول والحساب، و«رجوع» يرجّعه.</span>
+    </div>
+    <div class="all-transfer-grid">${card("east")}${card("west")}</div>
+    <p class="all-transfer-note">الأزرار دي بتغيّر على الجهاز ده بس فوق حالة الشيت المشتركة؛
+      التحويل بئر بئر والسجل وزر إرجاع لحالة الشيت في <a href="#/transfer">صفحة التحويل</a>.</p>
+  </section>`;
+}
+
 function viewAll() {
   const wells = activeWells("all66");
   const eff = effectiveTotals();
   const moved = transferredWells();
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر</h2>
-  <p class="note">26 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} دوس على أي بئر لعرض بياناته.</p>
+  <p class="note">26 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""} أزرار تحويل East و West تحت الجدول. دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المحطات">
     <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — 26 بئر</span>
     <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${eff.cpf3.count} بئر على المحطة</span>
   </div>
   ${wellsTable(wells, { station: true, colorStation: true })}
+  ${transferButtonsBlock()}
   ${partitionBlock("آبار المحطة CPF2 الشغالة", eff.station, "cpf2")}
   ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
   ${partitionBlock("جميع الآبار على المحطة", eff.all66, "all")}
@@ -585,8 +634,15 @@ function bind() {
     }));
   $app.querySelectorAll("[data-transfer-all]").forEach((b) =>
     b.addEventListener("click", () => {
+      const fromAll = !!b.closest("#all-transfer");
       applyTransfer((DATA.groups[b.dataset.transferAll] || []), b.dataset.to === "1");
       render();
+      /* من أزرار «جميع الآبار» خليك عند الأزرار عشان ترجّع على طول من
+         غير ما تنزل الجدول كله تاني؛ الحالة والإجماليات قدامك تحتها. */
+      if (fromAll) {
+        const block = document.getElementById("all-transfer");
+        if (block) block.scrollIntoView({ block: "start" });
+      }
     }));
   $app.querySelectorAll("[data-transfer-well]").forEach((b) =>
     b.addEventListener("click", (e) => {

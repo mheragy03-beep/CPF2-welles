@@ -365,3 +365,61 @@ tbody tr.station-cpf3.clickable:active { background: #f3dfae; }
 .badge-onstation { background: var(--cpf2-bg); border-color: var(--cpf2); color: #075a63; }
 tbody tr.row-transferred { background: #fdecea; }
 tbody tr.row-transferred:nth-child(even) { background: #f9dcd8; }
+
+/* أزرار التحويل الأربعة تحت جدول «جميع الآبار» */
+.all-transfer {
+  margin-top: 1rem; background: var(--card); border: 1px solid var(--line);
+  border-top: 4px solid var(--gold); border-radius: 16px;
+  padding: .9rem 1rem 1rem; box-shadow: var(--shadow);
+  scroll-margin-top: 150px;
+}
+.all-transfer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+.all-transfer-head h3 { margin: 0; font-size: 1.12rem; color: var(--teal); }
+.all-transfer-head span { color: var(--muted); font-size: .9rem; }
+.all-transfer-grid {
+  display: grid; gap: .8rem; margin-top: .8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.transfer-dir {
+  border: 2px solid var(--cpf2); background: var(--cpf2-bg);
+  border-radius: 14px; padding: .8rem .9rem .9rem;
+}
+.transfer-dir.is-partial { border-color: var(--gold); background: #fff8e6; }
+.transfer-dir.is-moved { border-color: var(--down); background: #fdecea; }
+.transfer-dir-head {
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+}
+.transfer-dir-head b { font-size: 1.25rem; color: var(--teal); direction: ltr; }
+.transfer-dir.is-moved .transfer-dir-head b { color: var(--down); }
+.badge-partial { background: var(--gold); border-color: var(--cpf3); color: #3d2a00; }
+.transfer-dir-status { margin: .35rem 0 .7rem; font-size: .92rem; font-weight: 700; color: var(--ink); }
+.transfer-dir-actions { display: flex; gap: .55rem; }
+.transfer-dir-actions button {
+  flex: 1; min-height: 52px; font: inherit; font-size: 1.05rem; font-weight: 900;
+  cursor: pointer; border-radius: 12px; padding: .6rem .5rem;
+  box-shadow: var(--shadow);
+}
+.transfer-dir-actions button.is-transfer {
+  background: linear-gradient(135deg, var(--teal), var(--teal-2));
+  color: #fff; border: 1px solid var(--teal);
+}
+.transfer-dir.is-partial .transfer-dir-actions button.is-transfer {
+  background: linear-gradient(135deg, #8a5f10, var(--gold));
+  border-color: var(--cpf3); color: #fff;
+}
+.transfer-dir-actions button.is-return {
+  background: var(--card); color: var(--teal); border: 2px solid var(--teal);
+}
+.transfer-dir.is-moved .transfer-dir-actions button.is-return {
+  background: var(--down); border-color: var(--down); color: #fff;
+}
+.transfer-dir-actions button:active { transform: translateY(1px); }
+.transfer-dir-actions button:disabled { opacity: .4; cursor: default; transform: none; }
+.all-transfer-note { margin: .8rem 0 0; color: var(--muted); font-size: .88rem; }
+.all-transfer-note a { color: var(--teal-2); font-weight: 800; }
+
+@media (max-width: 640px) {
+  .all-transfer { scroll-margin-top: 84px; padding: .8rem .7rem .9rem; }
+  .all-transfer-grid { grid-template-columns: 1fr; }
+  .transfer-dir-actions button { min-height: 54px; font-size: 1.08rem; }
+}
