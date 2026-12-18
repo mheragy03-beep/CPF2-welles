@@ -850,7 +850,7 @@ function viewTanks() {
 }
 
 /* صفحة التحميل: عدد سيارات التحميل + إجمالي التحميل بالمتر المكعب
-   (إدخال المستخدم)، وتوتال المحطة (الجروس وصافي الزيت) بيتحسب لوحده من بيانات
+   (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
    تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
    جميع الآبار 67 + آبار التحويل الزيادة IS-414 وIS-413 وIS-22 = 70 بئر)،
@@ -884,6 +884,7 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
   const count = trucks === null || trucks === undefined || Number.isNaN(trucks) ? null : trucks;
   const remain_m3 = loaded === null ? null : production_m3 - loaded;
   return {
+    production_count: stationTotals.count,
     production_bopd: productionBopd,
     production_bfpd: stationTotals.bfpd,
     production_m3,
@@ -897,41 +898,80 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
     avg_m3: count && count > 0 && loaded !== null ? loaded / count : null,
   };
 }
-function loadingResultsHtml(calc) {
-  const card = (label, value, unit, cls) => `<div class="card partition-card ${cls || ""}">
+/* برتشن حساب تحميل واحد بعنوان صريح: عدد الآبار والجروس وصافي الزيت
+   والمتر في 24 ساعة وساعة وساعتين والمتبقي بعد التحميل بالمتر والبرميل.
+   المتبقي السالب بيبان كعجز بالسالب ومش بيتصفّر. */
+function loadingScenarioHtml(title, calc, cls) {
+  const card = (label, value, unit, cardCls) => `<div class="card partition-card ${cardCls || ""}">
       <div class="label">${esc(label)}</div>
       <div class="value">${esc(value)}</div>
       <div class="unit">${esc(unit)}</div></div>`;
   const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
-  return `<div class="partition-grid loading-grid">
-      ${card("توتال المحطة — الجروس", fmt(calc.production_bfpd), "BFPD — بيتحسب لوحده", "loading-auto")}
-      ${card("توتال المحطة — صافي الزيت", fmt(calc.production_bopd), "BOPD — بيتحسب لوحده", "loading-auto")}
-      ${card("توتال صافي الزيت بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
+  return `<section class="partition partition-loading ${cls}" aria-label="${esc(title)}">
+    <h3 class="partition-title">${esc(title)}</h3>
+    <div class="partition-grid loading-grid">
+      ${card("عدد الآبار", fmtInt(calc.production_count), "بئر", "loading-auto")}
+      ${card("توتال المحطة — الجروس", fmt(calc.production_bfpd), "BFPD", "loading-auto")}
+      ${card("توتال المحطة — صافي الزيت", fmt(calc.production_bopd), "BOPD", "loading-auto")}
+      ${card("صافي الزيت بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
       ${card("صافي الزيت بالمتر في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة", "loading-auto")}
       ${card("صافي الزيت بالمتر في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة", "loading-auto")}
-      ${card("عدد سيارات التحميل", calc.trucks === null ? "—" : fmtInt(calc.trucks), "سيارة")}
-      ${card("إجمالي التحميل", calc.loaded_m3 === null ? "—" : fmt(calc.loaded_m3), "م³")}
-      ${card("إجمالي التحميل بالبرميل", calc.loaded_bbl === null ? "—" : fmtInt(calc.loaded_bbl), "برميل")}
-      ${card("متوسط تحميل السيارة الواحدة", calc.avg_m3 === null ? "—" : fmt(calc.avg_m3), "م³ / سيارة")}
       ${card("المتبقي بعد التحميل", calc.remain_m3 === null ? "—" : fmt(calc.remain_m3), "م³", over ? "loading-over" : "loading-remain")}
       ${card("المتبقي بعد التحميل بالبرميل", calc.remain_bbl === null ? "—" : fmtInt(calc.remain_bbl), "برميل", over ? "loading-over" : "loading-remain")}
     </div>
-    ${over ? `<p class="note loading-over-note">خد بالك: إجمالي التحميل أكبر من توتال إنتاجية المحطة، فالمتبقي طالع بالسالب.</p>` : ""}`;
+    ${over ? `<p class="note loading-over-note">عجز: إجمالي التحميل أكبر من صافي زيت المحطة في الحساب ده، فالمتبقي طالع بالسالب.</p>` : ""}
+  </section>`;
+}
+/* الحسابين مع بعض: بيانات التحميل المشتركة (سيارات/إجمالي/متوسط)،
+   وبعدها «المحطة بكامل قوة آبارها» من غير خصم أي تحويل، و«المحطة بعد
+   التحويلات الحالية» بعد خصم East/West المتحولة على 3 وآبار التنكات
+   المختارة باتحاد المجموعات فمفيش خصم مزدوج (generalAccounting). */
+function loadingResultsHtml(fullCalc, afterCalc) {
+  const card = (label, value, unit) => `<div class="card partition-card">
+      <div class="label">${esc(label)}</div>
+      <div class="value">${esc(value)}</div>
+      <div class="unit">${esc(unit)}</div></div>`;
+  const c = fullCalc;
+  return `<section class="partition partition-loading" aria-label="بيانات التحميل">
+    <h3 class="partition-title">بيانات التحميل</h3>
+    <div class="partition-grid loading-grid">
+      ${card("عدد سيارات التحميل", c.trucks === null ? "—" : fmtInt(c.trucks), "سيارة")}
+      ${card("إجمالي التحميل", c.loaded_m3 === null ? "—" : fmt(c.loaded_m3), "م³")}
+      ${card("إجمالي التحميل بالبرميل", c.loaded_bbl === null ? "—" : fmtInt(c.loaded_bbl), "برميل")}
+      ${card("متوسط تحميل السيارة الواحدة", c.avg_m3 === null ? "—" : fmt(c.avg_m3), "م³ / سيارة")}
+    </div>
+  </section>
+  ${loadingScenarioHtml("المحطة بكامل قوة آبارها — من غير خصم أي تحويل", fullCalc, "loading-full")}
+  ${loadingScenarioHtml("المحطة بعد التحويلات الحالية", afterCalc, "loading-after")}`;
+}
+function loadingCalcs(trucks, loadedM3) {
+  const g = generalAccounting();
+  return {
+    full: loadingCalc(g.before, trucks, loadedM3),
+    after: loadingCalc(g.final, trucks, loadedM3),
+    accounting: g,
+  };
 }
 function viewLoading() {
-  const before = generalAccounting().before;
   const inputs = loadLoadingInputs();
-  const calc = loadingCalc(before,
+  const calcs = loadingCalcs(
     inputs.trucks === "" ? null : parseFloat(inputs.trucks),
     inputs.loaded_m3 === "" ? null : parseFloat(inputs.loaded_m3));
+  const before = calcs.accounting.before;
+  const movedCount = calcs.accounting.movedEW.count;
+  const tankCount = calcs.accounting.tankExtra.count;
   return `<h2 class="section">التحميل</h2>
   <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
-    وتوتال المحطة (الجروس وصافي الزيت) بيتحسب لوحده من بيانات ${esc(DATA.meta.data_date_ar)}
-    قبل خصم أي آبار (${fmtInt(before.count)} بئر: جميع الآبار 67 + آبار التحويل
-    الزيادة IS-414 وIS-413 وIS-22، من غير خصم East/West المتحولة ولا آبار
-    التنكات المختارة)، وبيتحدث تلقائيًا مع كل تحديث بيانات.
-    الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b> — مش بتتكتب في الشيت
-    ولا في البيانات ولا بتظهر عند حد تاني.</p>
+    والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
+    مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
+    (${fmtInt(before.count)} بئر: جميع الآبار 67 + آبار التحويل الزيادة
+    IS-414 وIS-413 وIS-22، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
+    التحويلات الحالية</b> بعد خصم East/West المتحولة على 3 وآبار التنكات
+    المختارة (IS-140 أو ZS-35) من غير خصم مزدوج.
+    الحالة الحالية على الجهاز ده: ${movedCount ? `${fmtInt(movedCount)} بئر East/West متحول على 3` : "صفر East/West متحول على 3"}${tankCount ? ` و${fmtInt(tankCount)} بئر تنكات مختار مخصوم` : " وصفر آبار تنكات مختارة"} —
+    بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
+    فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
+    — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
       <span>عدد سيارات التحميل</span>
@@ -947,11 +987,8 @@ function viewLoading() {
     </label>
     <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
   </form>
-  <section class="partition partition-loading" aria-label="حساب التحميل">
-    <h3 class="partition-title">حساب التحميل — بيانات ${esc(DATA.meta.data_date_ar)}</h3>
-    <div id="loading-results">${loadingResultsHtml(calc)}</div>
-  </section>
-  <p class="note">المتبقي = توتال إنتاجية المحطة بالمتر ناقص إجمالي التحميل بالمتر،
+  <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after)}</div>
+  <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
     ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
 }
@@ -1147,8 +1184,8 @@ function bind() {
         const n = parseFloat(v);
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;
       };
-      results.innerHTML = loadingResultsHtml(
-        loadingCalc(generalAccounting().before, num(inputs.trucks), num(inputs.loaded_m3)));
+      const calcs = loadingCalcs(num(inputs.trucks), num(inputs.loaded_m3));
+      results.innerHTML = loadingResultsHtml(calcs.full, calcs.after);
     };
     lf.addEventListener("submit", (e) => e.preventDefault());
     trucksInput.addEventListener("input", update);

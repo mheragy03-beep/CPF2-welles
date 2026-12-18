@@ -630,3 +630,7 @@ tbody tr.group-is99 td:first-child { box-shadow:inset -5px 0 0 var(--is99); }
   .tabs a { font-size:.58rem; }
   .tabs a svg { width:19px; height:19px; }
 }
+.partition-loading.loading-full .partition-title { border-inline-start-color:var(--cpf2); color:#075a63; }
+.partition-loading.loading-after .partition-title { border-inline-start-color:var(--east); color:#7a3f08; }
+.partition-loading.loading-after .partition-card { border-top-color:var(--east); }
+.partition-loading.loading-after .partition-card.loading-auto { background:var(--east-bg); }
