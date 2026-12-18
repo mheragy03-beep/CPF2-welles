@@ -91,15 +91,15 @@ const WEST_TRANSFER_EXTRA_DATA = {
   "IS-413": { name: "IS-413", bfpd: 25.8, bopd: 12.9, water: 12.9, wc: 50.0,
               status: "Producer", dfl: 52, steam: 35859, temp: 42,
               station: "CPF2", groups: [], comparison: "■ تساوي 0.0", tag: null },
-  "IS-377": { name: "IS-377", bfpd: 391.6, bopd: 7.8, water: 383.8, wc: 98.0,
-              status: "Producer", dfl: 494, steam: 0, temp: 36,
-              station: "CPF2", groups: [], comparison: "▲ صعود +0.0", tag: null },
 };
 function transferGroupWells(dir) {
   if (dir === "east") return groupWells("east");
   const base = groupWells("west");
   const seen = new Set(base.map((w) => w.name));
-  const extra = WEST_TRANSFER_EXTRA.filter((n) => !seen.has(n))
+  /* IS-377 هو ISS-377 الموجود أصلًا في West، فيتحسب مرة واحدة بس. */
+  const alias = { "IS-377": "ISS-377" };
+  const extra = WEST_TRANSFER_EXTRA
+    .map((n) => alias[n] || n).filter((n) => !seen.has(n))
     .map((n) => BY_NAME.get(n) || WEST_TRANSFER_EXTRA_DATA[n]).filter(Boolean);
   return [...base, ...extra];
 }
@@ -450,14 +450,14 @@ function wellGroupSection(title, wells, groupKey, badgeLabel) {
 }
 
 /* برتشن حسابات التحويل: توتال محطة 2 الحسابي شامل آبار التحويل الزيادة
-   الأربعة برّه جميع الآبار 67 (IS-414 وIS-413 وIS-377 وIS-22)، وعند
+   التلاتة برّه جميع الآبار 67 (IS-414 وIS-413 وIS-22)، وعند
    تحويل East أو West على 3 يتطرح إنتاج المتحول من التوتال ويظهر
    المتبقي على محطة 2، والرجوع على 2 يرجع الإنتاج. منفصل تمامًا عن
    تحويلات التنكات. */
 function transferAccountingBlock() {
   const east = transferGroupWells("east");
   const west = transferGroupWells("west");
-  const outside = ["IS-414", "IS-413", "IS-377", "IS-22"]
+  const outside = ["IS-414", "IS-413", "IS-22"]
     .map((n) => WEST_TRANSFER_EXTRA_DATA[n] || BY_NAME.get(n)).filter(Boolean);
   const base = DATA.totals.all66;
   const out = totalsFor(outside);
