@@ -567,3 +567,12 @@ tbody tr.group-west td:first-child { box-shadow: inset -5px 0 0 var(--west); }
 .acct-moved { background: #fdecea; }
 .acct-remain { background: var(--cpf2-bg); border: 2px solid var(--cpf2); }
 @media (max-width: 640px) { .acct-row { grid-template-columns: 1fr 1fr; font-size: .88rem; } .acct-row span { grid-column: span 2; } }
+
+/* حساب خصم التنكات من محطة 2 + ترتيب الخصم العام */
+.acct-subhead { margin: .9rem 0 .2rem; color: var(--teal); font-size: 1rem; }
+.acct-tank140 { background: var(--cpf2-bg); }
+.acct-tank35 { background: #fdf3dd; }
+.acct-unchosen { background: #f4f7f8; color: var(--muted); }
+.acct-after { background: #eef3f5; }
+.acct-tankextra { background: #fdecea; }
+.badge-tank { background: var(--teal-2); border-color: var(--teal-2); color: #fff; }
