@@ -1,0 +1,1 @@
+{"background_color": "#0b3d4a", "description": "بيانات آبار محطة CPF2 وآبار CPF-3 الشغالة عليها", "dir": "rtl", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "lang": "ar", "name": "تطبيق آبار CPF2 و CPF-3", "scope": ".", "short_name": "آبار CPF2", "start_url": ".", "theme_color": "#0b3d4a"}
