@@ -887,6 +887,8 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
     production_bopd: productionBopd,
     production_bfpd: stationTotals.bfpd,
     production_m3,
+    production_m3h: production_m3 / 24,
+    production_m3_2h: production_m3 / 12,
     trucks: count,
     loaded_m3: loaded,
     loaded_bbl: loaded === null ? null : loaded / BARREL_M3,
@@ -905,6 +907,8 @@ function loadingResultsHtml(calc) {
       ${card("توتال المحطة — الجروس", fmt(calc.production_bfpd), "BFPD — بيتحسب لوحده", "loading-auto")}
       ${card("توتال المحطة — صافي الزيت", fmt(calc.production_bopd), "BOPD — بيتحسب لوحده", "loading-auto")}
       ${card("توتال صافي الزيت بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
+      ${card("صافي الزيت بالمتر في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة", "loading-auto")}
+      ${card("صافي الزيت بالمتر في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة", "loading-auto")}
       ${card("عدد سيارات التحميل", calc.trucks === null ? "—" : fmtInt(calc.trucks), "سيارة")}
       ${card("إجمالي التحميل", calc.loaded_m3 === null ? "—" : fmt(calc.loaded_m3), "م³")}
       ${card("إجمالي التحميل بالبرميل", calc.loaded_bbl === null ? "—" : fmtInt(calc.loaded_bbl), "برميل")}
