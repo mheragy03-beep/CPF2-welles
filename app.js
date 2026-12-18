@@ -460,26 +460,26 @@ function currentPowerBlock() {
     m3: fullM3 - currentM3,
   };
   const retained = full.bopd ? (current.bopd / full.bopd) * 100 : 100;
-  const card = (label, value, unit) => `<div class="card partition-card current-power-card">
-      <div class="label">${esc(label)}</div>
-      <div class="value">${esc(value)}</div>
-      <div class="unit">${esc(unit)}</div></div>`;
+  const mini = (label, value) => `<div class="power-mini">
+      <span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   const headline = s.isFull
     ? "المحطة شغالة بكامل قوتها"
-    : "المحطة شغالة بعد التحويلات";
+    : "المحطة بعد التحويلات";
   const comparison = s.isFull
     ? `القوة الحالية هي نفس كامل القوة: ${fmtInt(full.count)} بئر وزيت ${fmt(full.bopd)} BOPD و${fmt(fullM3)} م³/24 ساعة.`
     : `مقارنة بكامل القوة (${fmtInt(full.count)} بئر، جروس ${fmt(full.bfpd)} BFPD، زيت ${fmt(full.bopd)} BOPD، ${fmt(fullM3)} م³/24 ساعة): مخصوم ${fmtInt(deducted.count)} بئر، جروس ${fmt(deducted.bfpd)} BFPD، زيت ${fmt(deducted.bopd)} BOPD (${fmt(deducted.m3)} م³/24 ساعة)، والقوة الحالية ${fmt(retained)}% من زيت كامل القوة.`;
   return `<section class="current-power ${s.isFull ? "is-full" : "is-after"}" aria-label="القوة الحالية للمحطة">
-    <div class="current-power-head">
-      <span class="current-power-kicker">القوة الحالية للمحطة</span>
-      <strong>${headline}</strong>
+    <div class="power-top">
+      <div class="power-head">
+        <span class="current-power-kicker">القوة الحالية للمحطة</span>
+        <strong>${headline}</strong>
+      </div>
+      <div class="power-count"><b>${fmtInt(current.count)}</b><span>بئر</span></div>
     </div>
-    <div class="partition-grid current-power-grid">
-      ${card("عدد الآبار الحالية", fmtInt(current.count), "بئر")}
-      ${card("الجروس الحالي", fmt(current.bfpd), "BFPD")}
-      ${card("صافي الزيت الحالي", fmt(current.bopd), "BOPD")}
-      ${card("صافي الزيت الحالي بالمتر", fmt(currentM3), "م³ / 24 ساعة")}
+    <div class="power-minis">
+      ${mini("صافي الزيت", fmt(current.bopd))}
+      ${mini("الجروس", fmt(current.bfpd))}
+      ${mini("م³ في 24 ساعة", fmt(currentM3))}
     </div>
     <p class="current-power-reasons"><b>سبب الحالة:</b> ${esc(s.reasons.join(" · "))}.</p>
     <p class="current-power-compare">${esc(comparison)}</p>
@@ -491,45 +491,101 @@ function summaryCard(title, t, tone) {
   return partitionBlock(title, t, tone);
 }
 
+/* الرئيسية — توزيع «ج» بطاقات كبيرة برتشن بتصميم «أخضر محطة هادي»:
+   مؤشر القوة الحالية فوق، ثم بطاقة كبيرة لكل قسم برقمه، وبرتشن المجموعات
+   بطاقات كبيرة بلون كل مجموعة. الدوس على أي بطاقة يفتح قسمها (ومعاها
+   التبويب الصح جوه القسم). الأرقام كلها من نفس الحسابات والحالات الحالية. */
+function sectionCard(href, tone, title, sub, value, unit) {
+  return `<a class="section-card tone-${tone}" href="${href}">
+      <span class="section-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
+      <span class="section-card-value">${esc(value)}${unit ? ` <small>${esc(unit)}</small>` : ""}</span>
+    </a>`;
+}
+function groupCard(href, gotoTab, tone, title, sub, value) {
+  return `<a class="group-card tone-${tone}" href="${href}"${gotoTab ? ` data-goto-tab="${gotoTab}"` : ""}>
+      <span class="group-dot" aria-hidden="true"></span>
+      <span class="group-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
+      <span class="group-card-value"><b>${esc(value)}</b><small>BOPD صافي زيت</small></span>
+    </a>`;
+}
 function viewOverview() {
   const eff = effectiveTotals();
   const t = { ...DATA.totals, ...eff };
+  const g = generalAccounting();
   const moved = transferredWells().length;
-  const tankChosen = stationTankAccounting().chosen;
+  const eastState = directionTransferState("east");
+  const westState = directionTransferState("west");
+  const westExpanded = totalsFor(transferGroupWells("west"));
+  const stationBefore = totalsFor(groupWells("station"));
+  const tankAcct = stationTankAccounting();
+  const tt = tankAcct.tt;
+  const srpWells = groupWells("srp_panel");
+  const srpInTop = srpWells.filter((w) => w.top30 === "نعم").length;
+  const currentM3 = g.final.bopd * BARREL_M3;
   const top = [...activeWells("all66")].sort((a, b) => (b.bopd || 0) - (a.bopd || 0)).slice(0, 8);
   const changes = activeWells("all66")
     .map((w) => ({ w, d: cmpDiff(w) }))
     .filter((x) => x.d !== null && x.d !== 0)
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8);
-  const menu = [
-    ["#/all", ICON_GRID, "جميع الآبار", `المتبقي في الحساب ${t.all66.count} بئر بعد خصم المتحول وآبار التنكات المختارة${moved ? ` (${moved} متحول برّه الحساب)` : ""}`],
-    ["#/top30", ICON_TROPHY, "أفضل 30 بئر", "قائمة تطبيق Scimitar الأصلي — محطة 2 تركوازي ومحطة 3 دهبي"],
-    ["#/cpf2", ICON_DROP, "آبار CPF2", "المحطة 27، لوح SRP، تنكات IS-99، الأحواض"],
-    ["#/cpf3", ICON_LAYERS, "آبار CPF-3", `${t.cpf3.count} بئر على CPF-2 — East ${t.east.count} و West ${t.west.count} و SRP`],
-    ["#/transfer", ICON_SWAP, "تحويل من 2 الى 3", moved ? `${moved} بئر متحول حاليًا — تحويل ورجوع وسجل` : "تحويل East أو West ورجوعها، بئر بئر أو كلها"],
-    ["#/tanks", ICON_TANK, "تحويلات التنكات", (() => { const tt = tankTotals(); return `IS-373 و IS-369 و IS-151 و IS-152 — تنكات IS-140 أو ZS-35${tt.unchosen.count ? `، لسه ما اخترتش ${tt.unchosen.count}` : ""}`; })()],
-    ["#/loading", ICON_TRUCK, "التحميل", "عدد سيارات التحميل وإجمالي التحميل بالمتر، وتوتال إنتاجية المحطة بيتحسب لوحده"],
-    ["#/search", ICON_SEARCH, "بحث عن بئر", "بالاسم أو الرقم — كل بيانات البئر"],
-  ].map(([href, icon, title, sub]) => `<a class="menu-card" href="${href}">
-      <span class="menu-icon">${icon}</span>
-      <span class="menu-text"><b>${title}</b><small>${sub}</small></span>
-      <span class="menu-chev">‹</span></a>`).join("");
-  return `<div class="hero">
-    <div class="hero-label">صافي زيت جميع الآبار على المحطة بعد خصم المتحول وآبار التنكات المختارة (${t.all66.count} بئر في الحساب) — بيانات ${esc(DATA.meta.data_date_ar)}</div>
-    <div class="hero-big">${fmt(t.all66.bopd)} <span>BOPD</span></div>
-    <div class="hero-sub">الجروس ${fmt(t.all66.bfpd)} BFPD · الواتر كات ${fmt(t.all66.wc)}%${moved ? ` · ${moved} بئر متحول برّه الحساب (زيت ${fmt(t.transferred.bopd)} BOPD)` : ""}${tankChosen.count ? ` · ${tankChosen.count} بئر تنكات مختار مخصوم من محطة 2 (زيت ${fmt(tankChosen.bopd)} BOPD)` : ""}</div>
+  const dirSub = (st, name) => st.moved === 0
+    ? `${name} على 2`
+    : st.active === 0 ? `${name} على 3` : `${name}: ${st.active} على 2 و${st.moved} على 3`;
+  return `${currentPowerBlock()}
+  <h3 class="sub home-sub">أقسام المحطة</h3>
+  <div class="section-grid">
+    ${sectionCard("#/all", "gold", "جميع الآبار",
+      `${fmtInt(g.before.count)} بئر بكامل القوة · المتبقي في الحساب ${fmtInt(t.all66.count)}`,
+      fmt(g.before.bopd), "BOPD")}
+    ${sectionCard("#/cpf3", "east", "East و West",
+      `${dirSub(eastState, "East")} · ${dirSub(westState, "West")}`,
+      fmtInt(eastState.total + westState.total), "بئر")}
+    ${sectionCard("#/transfer", "west", "التحويل",
+      moved ? `${fmtInt(moved)} بئر متحول على 3 حاليًا` : "تحويل East أو West ورجوعها",
+      fmtInt(g.final.count), "بئر على محطة 2")}
+    ${sectionCard("#/loading", "green", "التحميل",
+      "متر مكعب في 24 ساعة بعد التحويلات",
+      fmt(currentM3), "م³")}
+    ${sectionCard("#/top30", "srp", "أفضل 30",
+      "أعلى الآبار في تطبيق Scimitar",
+      `${fmtInt(t.top30_cpf2 ? t.top30_cpf2.count : 0)} من المحطة`, "")}
+    ${sectionCard("#/search", "teal", "البحث",
+      "اسم البئر أو رقمه",
+      "ابحث", "")}
+    <a class="section-card section-card-wide tone-files" href="files/">
+      <span class="section-card-text"><b>ملفات الشغل</b>
+        <small>شيتات وتقارير المحطة في بطاقة لوحدها</small></span>
+      <span class="section-card-chev" aria-hidden="true">‹</span>
+    </a>
   </div>
-  ${currentPowerBlock()}
-  <div class="menu">${menu}</div>
-  <h3 class="sub">ملخص الإنتاج بعد خصم المتحول والتنكات</h3>
-  ${summaryCard("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", t.station, "cpf2")}
-  ${summaryCard("آبار CPF-3 على CPF-2", t.cpf3, "cpf3")}
-  ${summaryCard("جميع الآبار على المحطة بعد خصم المتحول والتنكات", t.all66, "all")}
-  ${summaryCard("آبار East على المحطة", t.east, "cpf3")}
-  ${summaryCard("آبار West على المحطة", t.west, "cpf3")}
-  ${summaryCard("مجموعة تنكات IS-99 — قسم منفصل برّه إجمالي جميع الآبار 67", t.is99, "is99")}
-  ${moved ? summaryCard("آبار متحولة برّه المحطة", t.transferred, "cpf3") : ""}
-  <h3 class="sub">تحويلات التنكات — الخصم من محطة 2</h3>
+  <h3 class="sub home-sub">برتشن المجموعات</h3>
+  <div class="group-grid">
+    ${groupCard("#/cpf2", "cpf2:station", "station", "آبار المحطة",
+      `${fmtInt(stationBefore.count)} بئر · جروس ${fmt(stationBefore.bfpd)}${tankAcct.chosen.count ? ` · المتبقي بعد خصم التنكات ${fmtInt(tankAcct.remain.count)} بئر وزيت ${fmt(tankAcct.remain.bopd)}` : ""}`,
+      fmt(stationBefore.bopd))}
+    ${groupCard("#/cpf3", "cpf3:cpf3", "cpf3", "آبار CPF-3",
+      `${fmtInt(groupWells("cpf3").length)} بئر · ${dirSub(eastState, "East")} و${dirSub(westState, "West")}`,
+      fmt(totalsFor(groupWells("cpf3")).bopd))}
+    ${groupCard("#/cpf3", "cpf3:west", "west", "West الموسعة",
+      `${fmtInt(westExpanded.count)} بئر · ${westState.active} على 2${westState.moved ? ` و${westState.moved} على 3` : ""}`,
+      fmt(westExpanded.bopd))}
+    ${groupCard("#/cpf3", "cpf3:east", "east", "East",
+      `${fmtInt(eastState.total)} بئر · ${eastState.active} على 2${eastState.moved ? ` و${eastState.moved} متحولة على 3` : ""}`,
+      fmt(totalsFor(groupWells("east")).bopd))}
+    ${groupCard("#/cpf2", "cpf2:is99", "is99", "مجموعة تنكات IS-99",
+      `${fmtInt(groupWells("is99").length)} آبار · قسم عرض منفصل`,
+      fmt(t.is99 ? t.is99.bopd : totalsFor(groupWells("is99")).bopd))}
+    ${groupCard("#/cpf2", "cpf2:srp_panel", "srp", "لوح SRP",
+      `${fmtInt(srpWells.length)} بئر · داخل أفضل 30: ${fmtInt(srpInTop)}`,
+      fmt(totalsFor(srpWells).bopd))}
+  </div>
+  <div class="home-pills">
+    <a href="#/top30">أفضل 30</a>
+    <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
+    <a href="#/cpf2" data-goto-tab="cpf2:basins">الأحواض</a>
+    <a href="#/transfer">التحويلات</a>
+    <a href="#/tanks">التنكات${tt.unchosen.count ? ` · لسه ما اخترتش ${fmtInt(tt.unchosen.count)}` : ""}</a>
+  </div>
+  <p class="note home-note">الدوس على أي بطاقة يفتح قسمها. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   ${tankAccountingBlock()}
   <p class="note"><a href="#/tanks">افتح صفحة تحويلات التنكات</a> لاختيار IS-140 أو ZS-35 لكل بئر أو إلغاء الاختيار.</p>
   <p class="note">${esc(DATA.meta.counting_note)}</p>
@@ -983,48 +1039,42 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
    والمتر في 24 ساعة وساعة وساعتين والمتبقي بعد التحميل بالمتر والبرميل.
    المتبقي السالب بيبان كعجز بالسالب ومش بيتصفّر. */
 function loadingScenarioHtml(title, calc, cls) {
-  const card = (label, value, unit, cardCls) => `<div class="card partition-card ${cardCls || ""}">
-      <div class="label">${esc(label)}</div>
-      <div class="value">${esc(value)}</div>
-      <div class="unit">${esc(unit)}</div></div>`;
+  const tile = (label, value, unit) => `<div class="load-tile">
+      <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(unit)}</small></div>`;
   const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
-  return `<section class="partition partition-loading ${cls}" aria-label="${esc(title)}">
-    <h3 class="partition-title">${esc(title)}</h3>
-    <div class="partition-grid loading-grid">
-      ${card("عدد الآبار", fmtInt(calc.production_count), "بئر", "loading-auto")}
-      ${card("توتال المحطة — الجروس", fmt(calc.production_bfpd), "BFPD", "loading-auto")}
-      ${card("توتال المحطة — صافي الزيت", fmt(calc.production_bopd), "BOPD", "loading-auto")}
-      ${card("صافي الزيت بالمتر", fmt(calc.production_m3), "م³ / 24 ساعة", "loading-auto")}
-      ${card("صافي الزيت بالمتر في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة", "loading-auto")}
-      ${card("صافي الزيت بالمتر في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة", "loading-auto")}
-      ${card("المتبقي بعد التحميل", calc.remain_m3 === null ? "—" : fmt(calc.remain_m3), "م³", over ? "loading-over" : "loading-remain")}
-      ${card("المتبقي بعد التحميل بالبرميل", calc.remain_bbl === null ? "—" : fmtInt(calc.remain_bbl), "برميل", over ? "loading-over" : "loading-remain")}
+  return `<section class="load-scenario ${cls}" aria-label="${esc(title)}">
+    <div class="load-scenario-head">
+      <h3>${esc(title)}</h3>
+      <span>${fmtInt(calc.production_count)} بئر</span>
+    </div>
+    <div class="load-tiles">
+      ${tile("الجروس", fmt(calc.production_bfpd), "BFPD")}
+      ${tile("صافي الزيت", fmt(calc.production_bopd), "BOPD")}
+      ${tile("متر مكعب في 24 ساعة", fmt(calc.production_m3), "م³ / 24 ساعة")}
+      ${tile("متر مكعب في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة")}
+      ${tile("متر مكعب في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة")}
+    </div>
+    <div class="load-remain ${over ? "is-over" : ""}">
+      <span>المتبقي بعد التحميل</span>
+      <b>${calc.remain_m3 === null ? "—" : fmt(calc.remain_m3)} <small>متر مكعب${calc.remain_bbl === null ? "" : ` · ${fmtInt(calc.remain_bbl)} برميل`}</small></b>
     </div>
     ${over ? `<p class="note loading-over-note">عجز: إجمالي التحميل أكبر من صافي زيت المحطة في الحساب ده، فالمتبقي طالع بالسالب.</p>` : ""}
   </section>`;
 }
-/* الحسابين مع بعض: بيانات التحميل المشتركة (سيارات/إجمالي/متوسط)،
-   وبعدها «المحطة بكامل قوة آبارها» من غير خصم أي تحويل، و«المحطة بعد
-   التحويلات الحالية» بعد خصم East/West المتحولة على 3 وآبار التنكات
-   المختارة باتحاد المجموعات فمفيش خصم مزدوج (generalAccounting). */
+/* الحسابين مع بعض: متوسط تحميل السيارة فوق، وبعدها «المحطة بكامل قوة
+   آبارها» من غير خصم أي تحويل، و«المحطة بعد التحويلات الحالية» بعد خصم
+   East/West المتحولة على 3 وآبار التنكات المختارة باتحاد المجموعات
+   فمفيش خصم مزدوج (generalAccounting). */
 function loadingResultsHtml(fullCalc, afterCalc) {
-  const card = (label, value, unit) => `<div class="card partition-card">
-      <div class="label">${esc(label)}</div>
-      <div class="value">${esc(value)}</div>
-      <div class="unit">${esc(unit)}</div></div>`;
   const c = fullCalc;
-  return `<section class="partition partition-loading" aria-label="بيانات التحميل">
-    <h3 class="partition-title">بيانات التحميل</h3>
-    <div class="partition-grid loading-grid">
-      ${card("عدد سيارات التحميل", c.trucks === null ? "—" : fmtInt(c.trucks), "سيارة")}
-      ${card("إجمالي التحميل", c.loaded_m3 === null ? "—" : fmt(c.loaded_m3), "م³")}
-      ${card("إجمالي التحميل بالبرميل", c.loaded_bbl === null ? "—" : fmtInt(c.loaded_bbl), "برميل")}
-      ${card("متوسط تحميل السيارة الواحدة", c.avg_m3 === null ? "—" : fmt(c.avg_m3), "م³ / سيارة")}
+  return `<div class="load-average">
+      <span>متوسط تحميل السيارة الواحدة${c.loaded_bbl === null ? "" : ` · إجمالي التحميل ${fmtInt(c.loaded_bbl)} برميل`}</span>
+      <b>${c.avg_m3 === null ? "—" : fmt(c.avg_m3)} <small>متر مكعب في سيارة</small></b>
     </div>
-  </section>
-  ${loadingScenarioHtml("المحطة بكامل قوة آبارها — من غير خصم أي تحويل", fullCalc, "loading-full")}
-  ${loadingScenarioHtml("المحطة بعد التحويلات الحالية", afterCalc, "loading-after")}`;
+  ${loadingScenarioHtml("المحطة بكامل قوتها", fullCalc, "loading-full")}
+  ${loadingScenarioHtml("المحطة بعد التحويلات", afterCalc, "loading-after")}`;
 }
+
 function loadingCalcs(trucks, loadedM3) {
   const g = generalAccounting();
   return {
@@ -1041,7 +1091,25 @@ function viewLoading() {
   const before = calcs.accounting.before;
   const movedCount = calcs.accounting.movedEW.count;
   const tankCount = calcs.accounting.tankExtra.count;
-  return `<h2 class="section">التحميل</h2>
+  return `<h2 class="section">صفحة التحميل</h2>
+  <p class="page-sub">عدد السيارات وإجمالي التحميل والمتبقي</p>
+  <form class="loading-form" id="loading-form">
+    <label class="loading-field">
+      <span>إجمالي التحميل</span>
+      <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
+        placeholder="مثال: 230" value="${esc(inputs.loaded_m3)}" autocomplete="off">
+      <small>متر مكعب</small>
+    </label>
+    <label class="loading-field">
+      <span>عدد سيارات التحميل</span>
+      <input id="loading-trucks" type="number" inputmode="numeric" min="0" step="1"
+        placeholder="مثال: 4" value="${esc(inputs.trucks)}" autocomplete="off">
+      <small>سيارة</small>
+    </label>
+    <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
+  </form>
+  <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after)}</div>
+  ${currentPowerBlock()}
   <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
@@ -1053,23 +1121,6 @@ function viewLoading() {
     بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
-  ${currentPowerBlock()}
-  <form class="loading-form" id="loading-form">
-    <label class="loading-field">
-      <span>عدد سيارات التحميل</span>
-      <input id="loading-trucks" type="number" inputmode="numeric" min="0" step="1"
-        placeholder="مثال: 4" value="${esc(inputs.trucks)}" autocomplete="off">
-      <small>سيارة</small>
-    </label>
-    <label class="loading-field">
-      <span>إجمالي التحميل بالمتر المكعب</span>
-      <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
-        placeholder="مثال: 230" value="${esc(inputs.loaded_m3)}" autocomplete="off">
-      <small>م³</small>
-    </label>
-    <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
-  </form>
-  <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after)}</div>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
     ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
@@ -1209,6 +1260,12 @@ function bind() {
   $app.querySelectorAll("tr[data-well]").forEach((tr) =>
     tr.addEventListener("click", () => {
       location.hash = "#/well/" + encodeURIComponent(tr.dataset.well);
+    }));
+  $app.querySelectorAll("[data-goto-tab]").forEach((a) =>
+    a.addEventListener("click", () => {
+      const [page, tab] = a.dataset.gotoTab.split(":");
+      if (page === "cpf2") state.cpf2Tab = tab;
+      if (page === "cpf3") state.cpf3Tab = tab;
     }));
   $app.querySelectorAll("[data-cpf2tab]").forEach((b) =>
     b.addEventListener("click", () => { state.cpf2Tab = b.dataset.cpf2tab; render(); }));
