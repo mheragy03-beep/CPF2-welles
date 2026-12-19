@@ -12,6 +12,7 @@ const GROUP_LABELS = {
   west: "آبار West",
   all66: "جميع الآبار",
   top30: "أفضل 30 بئر",
+  follow: "آبار المتابعة",
 };
 
 const ICON_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>';
@@ -1116,13 +1117,33 @@ function viewTanks() {
    زائد 54 بئرًا مغلقًا حددهم المستخدم بعدهم في قسم «الآبار المغلقة»
    بحالة متوقف افتراضيًا، فالتوتال 95 من غير تكرار. IS-151 برّه صفحة
    المتابعة بس، وباقي حساباته زي ما هي.
-   الأسماء بأسماء البيانات: 7 = CSS-7 و121 = CSS-121 و45 = ZS-45. */
+   تأكيد المستخدم 2026-12-19: بئر 7 هو IS-7 وبئر 121 هو IS-121
+   (مش CSS-7 وCSS-121؛ ودول يفضلوا آبار CPF-3 في أقسامهم زي ما هم).
+   IS-7 وIS-121 آبار متابعة بس: مش داخلين آبار المحطة ولا جميع الآبار
+   ولا قوة المحطة ولا التحميل، وظاهرين في صفحة المتابعة والبحث وصفحة
+   البئر بس. لو data.json لسه مفيهوش البئرين (تصدير قديم)، السجلات
+   الاحتياطية دي ببيانات 17 ديسمبر 2026 بتتكمل محليًا في loadData؛
+   وأول ما التصدير يجيبهم بقيم متجددة، قيم data.json هي اللي تكسب. */
 const FOLLOW_NAMES = ["IS-155", "CS-18", "CS-25", "CS-24", "CS-30", "CS-34",
-  "CS-35", "CS-50", "CS-52", "CS-53", "IS-164", "IS-56", "IS-131", "CSS-7",
+  "CS-35", "CS-50", "CS-52", "CS-53", "IS-164", "IS-56", "IS-131", "IS-7",
   "IS-22", "IS-404", "IS-406", "IS-407", "IS-240", "IS-241", "IS-242",
   "IS-243", "IS-244", "IS-413", "IS-414", "IS-415", "ZS-45", "IS-412",
-  "CSS-121", "IS-120", "IS-99", "IS-293", "IS-152", "IS-369", "IS-373",
+  "IS-121", "IS-120", "IS-99", "IS-293", "IS-152", "IS-369", "IS-373",
   "IS-125", "IS-102", "IS-292", "IS-401", "IS-295", "IS-375"];
+const FOLLOW_ONLY_WELLS = [
+  { name: "IS-7", station: "CPF2", bfpd: 1057.1, bopd: 21.1,
+    water: 1036.0, wc: 98.0, status: "Producer", dfl: null,
+    comparison: "—", compared_bopd: null, top30: null, rank: null,
+    steam: null, temp: 47, groups: ["follow"], history: [],
+    transferred: false, transfer_direction: null, transferred_at: null,
+    tag: null },
+  { name: "IS-121", station: "CPF2", bfpd: 11.3, bopd: 6.4,
+    water: 4.9, wc: 43.6, status: "Producer", dfl: null,
+    comparison: "—", compared_bopd: null, top30: null, rank: null,
+    steam: null, temp: 38, groups: ["follow"], history: [],
+    transferred: false, transfer_direction: null, transferred_at: null,
+    tag: null },
+];
 function followListWells() {
   const seen = new Set();
   return FOLLOW_NAMES.map((n) => BY_NAME.get(n) || { name: n, station: "CPF2",
@@ -1960,6 +1981,16 @@ async function loadData() {
   const res = await fetch("data.json?v=" + Date.now(), { cache: "no-store" });
   if (!res.ok) throw new Error("data.json " + res.status);
   DATA = await res.json();
+  /* آبار المتابعة بس (IS-7 وIS-121): لو التصدير الحالي لسه مفيهوش
+     البئرين، كمّلهم بالسجلات الاحتياطية عشان يظهروا في صفحة المتابعة
+     والبحث وصفحة البئر. مجموعتهم "follow" بس ومش موجودين في أي قائمة
+     مجموعات في data.json، فمش داخلين آبار المحطة ولا جميع الآبار ولا
+     قوة المحطة ولا التحميل. لو data.json فيه البئر، قيمه تكسب ومفيش
+     تكرار. */
+  const present = new Set(DATA.wells.map((w) => w.name));
+  for (const w of FOLLOW_ONLY_WELLS) {
+    if (!present.has(w.name)) DATA.wells.push({ ...w, groups: [...w.groups] });
+  }
   BY_NAME = new Map(DATA.wells.map((w) => [w.name, w]));
   document.getElementById("data-date").textContent = "بيانات " + DATA.meta.data_date_ar;
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
