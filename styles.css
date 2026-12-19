@@ -751,6 +751,31 @@ h3.sub { color: var(--navy); }
 .current-power p { color: #e4f3e8; }
 .current-power-source { color: #bfe3cc; font-size: .88rem; }
 
+/* ملحوظات حمراء للآبار المطروحة من توتال محطة 2 */
+.home-deduction-notes {
+  background: #fff5f5;
+  border: 1px solid #f3b8b8;
+  border-inline-start: 6px solid #c62828;
+  border-radius: 18px;
+  color: #b71c1c;
+  padding: .85rem 1rem;
+  margin: -.25rem 0 1rem;
+  box-shadow: var(--shadow);
+}
+.home-deduction-notes p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 850;
+  line-height: 1.75;
+}
+.home-deduction-notes p + p {
+  margin-top: .55rem;
+  padding-top: .55rem;
+  border-top: 1px solid #f3caca;
+}
+.home-deduction-notes strong { font-weight: 950; }
+.well-name-ltr { direction: ltr; unicode-bidi: isolate; }
+
 /* بطاقات الأقسام الكبيرة (توزيع ج) */
 .section-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem;

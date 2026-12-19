@@ -487,6 +487,48 @@ function currentPowerBlock() {
   </section>`;
 }
 
+/* ملحوظات حمراء في الرئيسية للآبار المطروحة من توتال محطة 2.
+   بتتولد من الحالة الفعالة على الجهاز: East المتحولة على 3، وآبار
+   التنكات حسب اختيارها الحالي IS-140 أو ZS-35 أو لسه ما اخترتش،
+   فلو بئر رجع أو غيّر مجموعة التنك الملحوظة تتغير فورًا. */
+function homeDeductionNotes() {
+  const eastMoved = transferGroupWells("east").filter((w) => isTransferred(w.name));
+  const tt = tankTotals();
+  const tankNames = (choice) => TANK_WELLS.filter((name) => tt.choices[name] === choice);
+  const namesHtml = (names) => names
+    .map((name) => `<bdi class="well-name-ltr">${esc(name)}</bdi>`).join("، ");
+  const production = (t) => `جروس ${fmt(t.bfpd)} BFPD وصافي زيت ${fmt(t.bopd)} BOPD`;
+  const wellCount = (count) => count === 1 ? "بئر واحدة"
+    : count === 2 ? "بئران"
+      : count <= 10 ? `${fmtInt(count)} آبار` : `${fmtInt(count)} بئر`;
+  const notes = [];
+
+  if (eastMoved.length) {
+    const t = totalsFor(eastMoved);
+    notes.push(`<p><strong>${wellCount(t.count)} East متحولة على 3</strong> مش ظاهرة في جميع الآبار لحد ما ترجع على 2، وإنتاجها مطروح من توتال محطة 2 في حسابات التحويل (${production(t)}).</p>`);
+  }
+
+  const is140Names = tankNames("is140");
+  if (is140Names.length) {
+    notes.push(`<p><strong>${wellCount(is140Names.length)} متحولة على مجموعة تنكات IS-140:</strong> ${namesHtml(is140Names)}، وإنتاجها مطروح من توتال محطة 2 (${production(tt.is140)}).</p>`);
+  }
+
+  const zs35Names = tankNames("zs35");
+  if (zs35Names.length) {
+    notes.push(`<p><strong>${wellCount(zs35Names.length)} متحولة على مجموعة تنكات ZS-35:</strong> ${namesHtml(zs35Names)}، وإنتاجها مطروح من توتال محطة 2 (${production(tt.zs35)}).</p>`);
+  }
+
+  const unchosenNames = TANK_WELLS.filter((name) => !tt.choices[name]);
+  if (unchosenNames.length) {
+    notes.push(`<p><strong>${wellCount(unchosenNames.length)} لسه ما اتحولتش لتنكات:</strong> ${namesHtml(unchosenNames)}، ولسه داخلة في توتال محطة 2.</p>`);
+  }
+
+  if (!notes.length) return "";
+  return `<section class="home-deduction-notes" aria-label="ملحوظات الآبار المطروحة من محطة 2">
+    ${notes.join("")}
+  </section>`;
+}
+
 function summaryCard(title, t, tone) {
   return partitionBlock(title, t, tone);
 }
@@ -531,6 +573,7 @@ function viewOverview() {
     ? `${name} على 2`
     : st.active === 0 ? `${name} على 3` : `${name}: ${st.active} على 2 و${st.moved} على 3`;
   return `${currentPowerBlock()}
+  ${homeDeductionNotes()}
   <h3 class="sub home-sub">أقسام المحطة</h3>
   <div class="section-grid">
     ${sectionCard("#/all", "gold", "جميع الآبار",
