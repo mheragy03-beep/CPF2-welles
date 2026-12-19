@@ -578,7 +578,7 @@ function viewOverview() {
   <h3 class="sub home-sub">أقسام الآبار</h3>
   <div class="section-grid">
     ${sectionCard("#/all", "gold", "جميع الآبار",
-      `${fmtInt(g.before.count)} بئر بكامل القوة · المتبقي في الحساب ${fmtInt(t.all66.count)}`,
+      `${fmtInt(g.before.count)} بئر بكامل القوة · المتبقي على محطة 2 ${fmtInt(g.final.count)}`,
       fmt(g.before.bopd), "BOPD")}
     ${sectionCard("#/cpf3", "east", "East و West",
       `${dirSub(eastState, "East")} · ${dirSub(westState, "West")}`,
@@ -772,9 +772,10 @@ function viewAll() {
   const east = activeWells("east");
   const west = activeWells("west");
   const tankChosen = stationTankAccounting().chosen;
+  const g = generalAccounting();
   const is99 = groupWells("is99");
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر في الجدول</h2>
-  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي في الحساب ${eff.all66.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
+  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي النهائي على محطة 2 ${g.final.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المجموعات">
     <span class="legend-item legend-cpf2"><i></i>محطة 2 — 27 بئر</span>
     <span class="legend-item legend-east"><i></i>محطة 3 East — ${east.length} بئر</span>
@@ -791,7 +792,7 @@ function viewAll() {
   ${transferAccountingBlock()}
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", eff.station, "cpf2")}
   ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
-  ${partitionBlock("جميع الآبار على المحطة بعد خصم المتحول والتنكات", eff.all66, "all")}
+  ${partitionBlock("المتبقي النهائي على محطة 2 بعد خصم المتحول والتنكات", g.final, "all")}
   ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}`;
 }
 
@@ -914,6 +915,7 @@ function transferTable(dir) {
 function viewTransfer() {
   const dir = state.transferDir;
   const eff = effectiveTotals();
+  const g = generalAccounting();
   const moved = transferredWells();
   const local = loadLocalTransfer();
   const localCount = Object.keys(local.overrides).length;
@@ -938,7 +940,7 @@ function viewTransfer() {
   </div>
   <p class="note">الحالة الحالية: ${moved.length} بئر متحول (${eastMoved} East + ${westMoved} West)
     منهم ${sheetTransferred().length} من الشيت${localCount ? `، وتعديلات محلية على ${localCount} بئر على الجهاز ده` : ""}.
-    المتبقي في حساب جميع الآبار بعد خصم المتحول وآبار التنكات المختارة ${eff.all66.count} بئر — زيت ${fmt(eff.all66.bopd)} BOPD، جروس ${fmt(eff.all66.bfpd)} BFPD.</p>
+    المتبقي النهائي على محطة 2 بعد خصم المتحول وآبار التنكات المختارة ${g.final.count} بئر — زيت ${fmt(g.final.bopd)} BOPD، جروس ${fmt(g.final.bfpd)} BFPD.</p>
   <div class="transfer-actions">
     <button type="button" data-transfer-all="east" data-to="1" ${eastMoved === transferGroupWells("east").length ? "disabled" : ""}>تحويل East على 3</button>
     <button type="button" data-transfer-all="east" data-to="0" ${eastMoved === 0 ? "disabled" : ""}>رجوع East على 2</button>
@@ -958,7 +960,7 @@ function viewTransfer() {
   </div>
   ${transferAccountingBlock()}
   ${dirs.map(transferTable).join("")}
-  ${partitionBlock("جميع الآبار على المحطة بعد خصم المتحول والتنكات", eff.all66, "all")}
+  ${partitionBlock("المتبقي النهائي على محطة 2 بعد خصم المتحول والتنكات", g.final, "all")}
   ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}
   <h3 class="sub">سجل التحويل والرجوع</h3>
   ${log.length ? `<div class="table-wrap"><table>
