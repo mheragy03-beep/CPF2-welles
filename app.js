@@ -1113,7 +1113,9 @@ function viewTanks() {
 
 /* صفحة «توتال آبار المتابعة»: قائمة المستخدم 41 بئرًا تحت بعض ببرتشن
    (26 محطة + 3 على أحواض + 7 مجموعة تنكات IS-99 + IS-7 وآبار التستات 5)،
-   من غير تكرار. IS-151 برّه صفحة المتابعة بس، وباقي حساباته زي ما هي.
+   زائد 13 بئرًا مغلقًا حددهم المستخدم لقسم «الآبار المغلقة» بحالة متوقف
+   افتراضيًا، فالتوتال 54 من غير تكرار. IS-151 برّه صفحة المتابعة بس،
+   وباقي حساباته زي ما هي.
    الأسماء بأسماء البيانات: 7 = CSS-7 و121 = CSS-121 و45 = ZS-45. */
 const FOLLOW_SECTIONS = [
   { key: "station", title: "آبار المحطة", tone: "cpf2",
@@ -1139,8 +1141,21 @@ function followSections() {
     }),
   }));
 }
+/* الآبار المغلقة اللي حددها المستخدم: مش موجودة في بيانات المعدلات
+   الحالية، فبتظهر في قسم «الآبار المغلقة» بمعدلات صفر وحالة متوقف
+   افتراضيًا وزراير تشغيل/توقف، وداخلة في توتال المتابعة وعدد المتوقفة
+   من غير تكرار. لو دوس تشغيل تظهر في قسم الراجعة للتشغيل تحت عشان
+   يقدر يوقفها تاني. */
+const FOLLOW_CLOSED_NAMES = ["CS-22", "CS-20", "CS-21", "CS-17", "CS-19",
+  "CS-317", "CS-318", "CS-31", "CS-27", "CS-23", "CS-28", "CS-26", "CS-29"];
+function followClosedExtraWells() {
+  const inSections = new Set(followSections().flatMap((s) => s.wells.map((w) => w.name)));
+  return FOLLOW_CLOSED_NAMES.filter((n) => !inSections.has(n)).map((n) =>
+    BY_NAME.get(n) || { name: n, station: "CPF2", bfpd: 0, bopd: 0, water: 0,
+      wc: null, comparison: "—", status: "مغلق", groups: [] });
+}
 function followWells() {
-  return followSections().flatMap((s) => s.wells);
+  return [...followSections().flatMap((s) => s.wells), ...followClosedExtraWells()];
 }
 function followTotals() {
   return totalsFor(followWells());
@@ -1151,6 +1166,7 @@ function followTotals() {
 const FOLLOW_RUN_KEY = "cpf2-follow-run-local-v1";
 let FOLLOW_RUN_MEM = null;
 function followDefaultRunning(w) {
+  if (w && FOLLOW_CLOSED_NAMES.includes(w.name)) return false;
   return !!w && w.status === "Producer" && Number(w.bfpd || 0) > 0;
 }
 function loadFollowRunChoices() {
@@ -1216,7 +1232,7 @@ function followWellsTable(wells) {
 }
 function viewFollow() {
   const sections = followSections();
-  const all = sections.flatMap((s) => s.wells);
+  const all = followWells();
   const total = totalsFor(all);
   const runningWells = all.filter((w) => followIsRunning(w));
   const closedWells = all.filter((w) => !followIsRunning(w));
@@ -1234,15 +1250,19 @@ function viewFollow() {
       <span class="is-closed">عدد الآبار المتوقفة: <b>${fmtInt(t.count - runCount)}</b></span>
     </div>`;
   }).join("\n");
+  const runningClosedExtra = followClosedExtraWells().filter((w) => followIsRunning(w));
   const closedBlock = `<h3 class="sub follow-closed-title">الآبار المغلقة — ${fmtInt(closed.count)} بئر</h3>
     ${partitionBlock("إجمالي الآبار المغلقة", closed, "closed")}
     ${closedWells.length ? followWellsTable(closedWells)
-      : `<p class="empty follow-none-closed">مفيش آبار مغلقة دلوقتي — كل آبار المتابعة شغالة.</p>`}`;
+      : `<p class="empty follow-none-closed">مفيش آبار مغلقة دلوقتي — كل آبار المتابعة شغالة.</p>`}
+    ${runningClosedExtra.length ? `<h3 class="sub">آبار مغلقة أصلًا رجعت تشتغل — ${fmtInt(runningClosedExtra.length)} بئر</h3>
+    ${followWellsTable(runningClosedExtra)}` : ""}`;
   return `<h2 class="section">توتال آبار المتابعة</h2>
   <p class="note">صفحة واحدة مجمعة لآبار المتابعة اللي حددتها تحت بعض ببرتشن،
     وجنب كل بئر زرار <b class="follow-on-text">تشغيل أخضر</b> وزرار
     <b class="follow-off-text">توقف أحمر</b> يبينوا حالته ويحدثوا قسم الآبار
-    المغلقة والإجماليات فورًا. الحالة الافتراضية من بيانات البئر، وأي تغيير
+    المغلقة والإجماليات فورًا. الحالة الافتراضية من بيانات البئر، والـ13 بئرًا
+    المغلقين اللي حددتهم متوقفين افتراضيًا في قسم الآبار المغلقة، وأي تغيير
     محلي على جهاز اللي داس بس. <b>IS-151 برّه صفحة المتابعة بس</b> وباقي
     حساباته زي ما هي. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <div class="follow-state-summary">
