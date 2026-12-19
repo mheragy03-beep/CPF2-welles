@@ -1276,3 +1276,37 @@ tbody tr.clickable:active { background: var(--cream-2); }
   .basin-totals { grid-template-columns: 1fr; }
   .basin-choice-btn { min-height: 52px; font-size: 1.02rem; }
 }
+
+/* توتال آبار المتابعة: صفحة واحدة وزراير تشغيل أخضر/توقف أحمر */
+.follow-state-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+.follow-state-card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--line);border-radius:18px;padding:.85rem 1rem;box-shadow:var(--shadow)}
+.follow-state-card span{display:block;font-weight:900;color:var(--muted)}
+.follow-state-card b{display:block;font-size:1.55rem;line-height:1.25}
+.follow-state-card small{font-weight:800;color:var(--muted)}
+.follow-state-card.is-running{border-top-color:#159947}.follow-state-card.is-running b{color:#0d7a36}
+.follow-state-card.is-closed{border-top-color:#d92d20}.follow-state-card.is-closed b{color:#b42318}
+.follow-section-state{font-size:.82em;color:var(--muted);font-weight:800}
+.follow-table{min-width:980px}
+.follow-run-cell{min-width:190px;white-space:normal}
+.follow-run-choice{display:flex;gap:.45rem}
+.follow-run-btn{font:inherit;font-weight:900;cursor:pointer;flex:1;min-height:48px;padding:.5rem .75rem;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.follow-run-btn.follow-run-on{color:#0d7a36;border:2px solid #159947}
+.follow-run-btn.follow-run-off{color:#b42318;border:2px solid #d92d20}
+.follow-run-btn.follow-run-on.active{background:linear-gradient(135deg,#0d7a36,#20b558);border-color:#0d7a36;color:#fff}
+.follow-run-btn.follow-run-off.active{background:linear-gradient(135deg,#b42318,#e5483d);border-color:#b42318;color:#fff}
+.follow-run-btn:active{transform:translateY(1px)}
+.follow-run-status{margin-top:.35rem;font-size:.84rem;font-weight:800;color:var(--muted)}
+.follow-on-text{color:#0d7a36}.follow-off-text{color:#b42318}
+.badge-running{background:#159947;border-color:#159947;color:#fff}
+.badge-closed{background:#d92d20;border-color:#d92d20;color:#fff}
+.follow-closed-row{opacity:.72;background:#fff1f0}
+.follow-closed-title{color:#b42318}
+.partition-closed .partition-title{border-inline-start-color:#d92d20}
+.partition-running .partition-title{border-inline-start-color:#159947}
+.follow-none-closed{border:1px dashed #159947;border-radius:14px;padding:.8rem;background:#eaf8ef;font-weight:800}
+@media(max-width:640px){.follow-state-summary{grid-template-columns:1fr}.follow-table{min-width:940px}.follow-run-btn{min-height:54px;font-size:1.02rem}}
+.follow-under-counts{display:flex;flex-wrap:wrap;gap:.6rem;margin:.65rem 0 1rem;font-weight:900}
+.follow-under-counts span{flex:1 1 220px;border-radius:14px;padding:.7rem .9rem;border:2px solid var(--line);background:var(--card)}
+.follow-under-counts .is-running{color:#0d7a36;border-color:#159947;background:#eaf8ef}
+.follow-under-counts .is-closed{color:#b42318;border-color:#d92d20;background:#fff1f0}
+.follow-under-total{font-size:1.08rem}
