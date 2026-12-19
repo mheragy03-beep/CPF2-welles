@@ -149,7 +149,7 @@ function accountingWells(key) {
    وCPF-3 وEast/West، والمختار للتنكات برّه توتال محطة 2 وجميع الآبار. */
 function effectiveTotals() {
   return {
-    station: totalsFor(accountingWells("station")),
+    station: totalsFor([...accountingWells("station"), ...basinReturnedWells()]),
     cpf3: totalsFor(activeWells("cpf3")),
     cpf3_srp: totalsFor(activeWells("cpf3_srp")),
     east: totalsFor(activeWells("east")),
@@ -252,14 +252,28 @@ function tankChosenNames() {
 /* حساب آبار محطة 2 والتنكات: التوتال قبل الخصم، مجموعتا التنكات،
    اللي لسه ما اخترش (داخل محطة 2)، والمتبقي بعد خصم المختارين —
    الخصم شامل عدد الآبار والجروس وصافي الزيت. */
+function stationDisplayWells() {
+  const seen = new Set();
+  return [...groupWells("station"), ...basinWells()].filter((w) => {
+    if (seen.has(w.name)) return false;
+    seen.add(w.name);
+    return true;
+  });
+}
 function stationTankAccounting() {
   const tt = tankTotals();
   const station = groupWells("station");
+  const display = stationDisplayWells();
   return {
     tt,
-    before: totalsFor(station),
+    before: totalsFor(display),
     chosen: totalsFor(tankWells().filter((w) => tt.choices[w.name])),
-    remain: totalsFor(station.filter((w) => !tt.choices[w.name])),
+    basinOn: totalsFor(basinOnWells()),
+    basinReturned: totalsFor(basinReturnedWells()),
+    remain: totalsFor([
+      ...station.filter((w) => !tt.choices[w.name]),
+      ...basinReturnedWells(),
+    ]),
   };
 }
 /* الحساب العام بترتيب الخصم المعلن: كامل قوة المحطة قبل أي تحويل
@@ -316,11 +330,12 @@ function tankAccountingBlock() {
   const tt = a.tt;
   return `<section class="transfer-accounting tank-accounting" aria-label="حساب آبار محطة 2 والتنكات">
     <h3>حساب آبار محطة 2 بعد خصم التنكات</h3>
-    ${acctRow("1) توتال آبار محطة 2 قبل خصم التنكات", a.before, "acct-before")}
+    ${acctRow("1) إجمالي آبار المحطة في العرض 30 (27 محطة + 3 على أحواض)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
+    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
     ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
-    ${acctRow("3) المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", a.remain, "acct-remain")}
+    ${acctRow("3) المتبقي داخل حساب محطة 2 بعد خصم التنكات واللي على أحواض", a.remain, "acct-remain")}
     <p class="note">${esc(DEDUCTION_ORDER_NOTE)}</p>
   </section>`;
 }
@@ -368,6 +383,12 @@ function basinOnWells() {
 function basinReturnedWells() {
   const choices = loadBasinChoices();
   return basinWells().filter((w) => !choices[w.name]);
+}
+function basinBadge(w) {
+  if (!w || !BASIN_WELLS.includes(w.name)) return "";
+  return loadBasinChoices()[w.name]
+    ? ' <span class="badge badge-basin">على حوض</span>'
+    : ' <span class="badge badge-onstation">رجع للمحطة</span>';
 }
 
 function cmpClass(cmp) {
@@ -427,7 +448,7 @@ function wellsTable(wells, opts = {}) {
   const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
   const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}${wellHighlightClass(w)}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}${wellTagBadge(w)}${is99Badge(w)}${tankBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
+      <td class="well">${esc(w.name)}${wellTagBadge(w)}${is99Badge(w)}${tankBadge(w)}${basinBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
       ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
@@ -598,7 +619,7 @@ function viewOverview() {
   const eastState = directionTransferState("east");
   const westState = directionTransferState("west");
   const westExpanded = totalsFor(transferGroupWells("west"));
-  const stationBefore = totalsFor(groupWells("station"));
+  const stationBefore = totalsFor(stationDisplayWells());
   const tankAcct = stationTankAccounting();
   const tt = tankAcct.tt;
   const srpWells = groupWells("srp_panel");
@@ -634,7 +655,7 @@ function viewOverview() {
   <h3 class="sub home-sub">برتشن المجموعات</h3>
   <div class="group-grid">
     ${groupCard("#/cpf2", "cpf2:station", "station", "آبار المحطة",
-      `${fmtInt(stationBefore.count)} بئر · جروس ${fmt(stationBefore.bfpd)}${tankAcct.chosen.count ? ` · المتبقي بعد خصم التنكات ${fmtInt(tankAcct.remain.count)} بئر وزيت ${fmt(tankAcct.remain.bopd)}` : ""}`,
+      `${fmtInt(stationBefore.count)} بئر (27 محطة + 3 أحواض) · جروس ${fmt(stationBefore.bfpd)} · المتبقي داخل حساب المحطة ${fmtInt(tankAcct.remain.count)} بئر وزيت ${fmt(tankAcct.remain.bopd)}`,
       fmt(stationBefore.bopd))}
     ${groupCard("#/cpf3", "cpf3:cpf3", "cpf3", "آبار CPF-3",
       `${fmtInt(groupWells("cpf3").length)} بئر · ${dirSub(eastState, "East")} و${dirSub(westState, "West")}`,
@@ -790,11 +811,12 @@ function transferAccountingBlock() {
   return `<section class="transfer-accounting" aria-label="حسابات التحويل والتنكات">
     <h3>حسابات محطة 2 والتحويل والتنكات</h3>
     <h4 class="acct-subhead">أولًا: آبار محطة 2 والتنكات</h4>
-    ${acctRow("1) توتال آبار محطة 2 قبل خصم التنكات", a.before, "acct-before")}
+    ${acctRow("1) إجمالي آبار المحطة في العرض 30 (27 محطة + 3 على أحواض)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
+    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
     ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
-    ${acctRow("3) المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", a.remain, "acct-remain")}
+    ${acctRow("3) المتبقي داخل حساب محطة 2 بعد خصم التنكات واللي على أحواض", a.remain, "acct-remain")}
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
     ${acctRow(`كامل قوة المحطة قبل أي تحويل (جميع الآبار 67${basinReturnedWells().length ? ` + ${basinReturnedWells().length} رجعت من الأحواض` : "، واللي على أحواض مخصوم"})`, g.before, "acct-before")}
     ${acctRow("إنتاج East", g.east, "acct-east")}
@@ -812,30 +834,30 @@ function viewAll() {
   const wells = activeWells("all66");
   const eff = effectiveTotals();
   const moved = transferredWells();
-  const station = groupWells("station");
+  const station = stationDisplayWells();
   const east = activeWells("east");
   const west = activeWells("west");
   const tankChosen = stationTankAccounting().chosen;
   const g = generalAccounting();
   const is99 = groupWells("is99");
   return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر في الجدول</h2>
-  <p class="note">27 بئر محطة CPF2 الشغالة + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي النهائي على محطة 2 ${g.final.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
+  <p class="note">30 بئر محطة CPF2 في العرض (27 محطة + 3 على أحواض بعلامة واضحة وبرّه قوة المحطة طول ما هم على حوض) + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي النهائي على محطة 2 ${g.final.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المجموعات">
-    <span class="legend-item legend-cpf2"><i></i>محطة 2 — 27 بئر</span>
+    <span class="legend-item legend-cpf2"><i></i>محطة 2 — 30 بئر (27 + 3 أحواض)</span>
     <span class="legend-item legend-east"><i></i>محطة 3 East — ${east.length} بئر</span>
     <span class="legend-item legend-west"><i></i>محطة 3 West — ${west.length} بئر</span>
     <span class="legend-item legend-well151"><i></i>IS-151 مكتب 7</span>
     <span class="legend-item legend-is99"><i></i>مجموعة تنكات IS-99 — ${is99.length} بئر (منفصلة عن إجمالي 67)</span>
   </div>
-  ${wellGroupSection("آبار محطة 2 — قبل خصم التنكات", station, "cpf2", "محطة 2")}
+  ${wellGroupSection("آبار محطة 2 — 30 في العرض قبل خصم التنكات والأحواض", station, "cpf2", "محطة 2")}
   ${wellGroupSection("آبار محطة 3 — East", east, "east", "3 East")}
   ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
-  <p class="note">المجموعة اللي جاية قسم عرض منفصل: آبارها شغالة على مجموعة تنكات IS-99، ومش داخلة في عدد أو إجمالي «جميع الآبار 67» ولا حساب آبار المحطة 27، عشان ما يحصلش تكرار أو لخبطة مع East وWest ومجموعة IS-140.</p>
+  <p class="note">المجموعة اللي جاية قسم عرض منفصل: آبارها شغالة على مجموعة تنكات IS-99، ومش داخلة في عدد أو إجمالي «جميع الآبار 67» ولا حساب آبار المحطة 30، عشان ما يحصلش تكرار أو لخبطة مع East وWest ومجموعة IS-140.</p>
   ${wellGroupSection("مجموعة تنكات IS-99 — قسم منفصل", is99, "is99", "تنكات IS-99")}
-  <p class="note">آبار على أحواض IS-22 وIS-414 وIS-413 ليهم <a href="#/basins">صفحة آبار على أحواض</a> لوحدهم: اللي على حوض مخصوم من قوة المحطة وكامل القوة والتحميل، واللي رجع للمحطة داخل في الحساب.</p>
+  <p class="note">آبار على أحواض IS-22 وIS-414 وIS-413 ظاهرين فوق ضمن آبار محطة 2 الـ30 بعلامة «على حوض»، وليهم <a href="#/basins">صفحة آبار على أحواض</a> للتحويل: اللي على حوض برّه قوة المحطة وكامل القوة والتحميل، واللي رجع للمحطة داخل في الحساب.</p>
   ${transferButtonsBlock()}
   ${transferAccountingBlock()}
-  ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", eff.station, "cpf2")}
+  ${partitionBlock("المتبقي داخل حساب آبار محطة 2 بعد خصم التنكات واللي على أحواض", eff.station, "cpf2")}
   ${partitionBlock("آبار CPF-3 على CPF-2", eff.cpf3, "cpf3")}
   ${partitionBlock("المتبقي النهائي على محطة 2 بعد خصم المتحول والتنكات", g.final, "all")}
   ${moved.length ? partitionBlock("آبار متحولة برّه المحطة", eff.transferred, "cpf3") : ""}`;
@@ -882,21 +904,22 @@ function viewTop30() {
 
 function viewCpf2() {
   const tab = state.cpf2Tab;
-  const wells = groupWells(tab);
+  const wells = tab === "station" ? stationDisplayWells() : groupWells(tab);
   const notes = {
-    station: "الـ27 بئر الشغالة على المحطة، وهي حساب CPF2 قبل خصم التنكات؛ المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته والمتبقي بيبان تحت، واللي لسه ما اخترش يفضل داخل محطة 2.",
+    station: "آبار المحطة 30 في العرض والمعدل: 27 بئر محطة + IS-414 وIS-413 وIS-22 على أحواض بعلامة واضحة. اللي على حوض برّه قوة المحطة الحالية وكامل القوة والتحميل، ولو رجع للمحطة يدخل الحساب. المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته، والمتبقي داخل حساب المحطة بيبان تحت.",
     srp_panel: "جدول حصر لوح SRP — 11 بئرًا، قسم عرض منفصل لا يدخل حساب CPF2 مرتين.",
     is99: "مجموعة تنكات IS-99 — قسم عرض منفصل برّه حساب CPF2.",
-    basins: "آبار تعمل على الأحواض — قسم عرض منفصل برّه حساب CPF2 وقوة المحطة وكامل القوة وتوتال محطة 2 والتحميل. IS-414 وIS-413 وIS-22 على أحواض وظاهرين هنا بس.",
+    basins: "آبار تعمل على الأحواض — قسم عرض منفصل. IS-414 وIS-413 وIS-22 ظاهرين هنا وكمان ضمن آبار المحطة 30 بعلامة «على حوض»، وبرّه قوة المحطة وكامل القوة والتحميل طول ما هم على حوض.",
   };
   return `<h2 class="section">آبار CPF2</h2>
-  ${subtabs(tab, [["station", "آبار المحطة 27"], ["srp_panel", "لوح SRP 11"],
+  ${subtabs(tab, [["station", "آبار المحطة 30"], ["srp_panel", "لوح SRP 11"],
                   ["is99", "تنكات IS-99"], ["basins", "الأحواض"]], "cpf2tab")}
   <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${wells.length} بئر</h3>
   <p class="note">${esc(notes[tab])}</p>
   ${wellsTable(wells)}
-  ${tab === "station" ? tankAccountingBlock() +
-      partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات",
+  ${tab === "station" ? partitionBlock("إجمالي آبار المحطة 30 في العرض والمعدل (شامل اللي على أحواض)",
+                     totalsFor(wells), "cpf2") + tankAccountingBlock() +
+      partitionBlock("المتبقي داخل حساب آبار محطة 2 بعد خصم التنكات واللي على أحواض",
                      stationTankAccounting().remain, "cpf2")
     : partitionBlock(GROUP_LABELS[tab], totalsFor(wells), tab === "is99" ? "is99" : "cpf2")}`;
 }
@@ -1081,7 +1104,7 @@ function viewTanks() {
       <th class="num">الحرارة °C</th><th class="num">سيكل البخار</th>
       <th>وجهة التنك</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-  ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", acct.remain, "cpf2")}`;
+  ${partitionBlock("المتبقي داخل حساب آبار محطة 2 بعد خصم التنكات واللي على أحواض", acct.remain, "cpf2")}`;
 }
 
 /* صفحة «آبار على أحواض»: نفس أسلوب وأزرار صفحة تحويلات التنكات —
