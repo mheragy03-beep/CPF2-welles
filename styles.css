@@ -1083,3 +1083,43 @@ tbody tr.clickable:active { background: var(--cream-2); }
   .tank-fields h3 { grid-column: span 1; }
   .tank-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* صفحة مجموعات التنكات: جدول معدلات واضح على الموبايل */
+.tank-groups-wrap { margin-bottom: .8rem; }
+.tank-groups-table { min-width: 0; table-layout: fixed; }
+.tank-groups-table th:nth-child(1) { width: 27%; }
+.tank-groups-table th:nth-child(2),
+.tank-groups-table th:nth-child(3),
+.tank-groups-table th:nth-child(4) { width: 18%; }
+.tank-groups-table th:nth-child(5) { width: 19%; }
+.tank-groups-table td { padding: .55rem .45rem; }
+.tank-group-name { font-size: .95rem; overflow-wrap: anywhere; }
+.tank-group-input {
+  width: 100%; min-width: 0; font: inherit; font-weight: 900;
+  font-size: 1.05rem; text-align: center; direction: ltr;
+  color: var(--navy); background: var(--cream);
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: .55rem .25rem; font-variant-numeric: tabular-nums;
+}
+.tank-group-input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--cream-2); background: #fff;
+}
+.tank-group-bbl {
+  direction: ltr; text-align: center; font-size: 1.18rem;
+  font-weight: 950; color: var(--deep-2); background: #e4f3e8;
+}
+.tank-groups-table tfoot td {
+  border-top: 3px solid var(--gold); background: var(--cream-2);
+  font-weight: 950; color: var(--navy);
+}
+.tank-groups-table tfoot .tank-group-bbl { background: #d8e8c6; font-size: 1.3rem; }
+.tank-groups-clear { width: 100%; margin-bottom: 1rem; }
+@media (max-width: 640px) {
+  .tank-groups-table { font-size: .86rem; }
+  .tank-groups-table thead th { padding: .55rem .3rem; white-space: normal; }
+  .tank-groups-table td { padding: .45rem .3rem; }
+  .tank-group-name { font-size: .86rem; }
+  .tank-group-input { font-size: 1rem; padding: .5rem .15rem; }
+  .tank-group-bbl { font-size: 1.05rem; }
+}

@@ -545,6 +545,10 @@ function viewOverview() {
     ${sectionCard("#/loading", "green", "التحميل",
       "متر مكعب في 24 ساعة بعد التحويلات",
       fmt(currentM3), "م³")}
+    ${sectionCard("#/tank-groups", "teal", "مجموعات التنكات",
+      "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
+      tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
+      tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
     ${sectionCard("#/top30", "srp", "أفضل 30",
       "أعلى الآبار في تطبيق Scimitar",
       `${fmtInt(t.top30_cpf2 ? t.top30_cpf2.count : 0)} من المحطة`, "")}
@@ -1212,6 +1216,102 @@ function viewLoading() {
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
 }
 
+/* صفحة مجموعات التنكات: نفس جدول تقرير المحطة وصيغته بالظبط:
+   BBL = (معدل M3 × 24 × 6.2898 × Factor) ÷ عدد الساعات.
+   الإدخالات محلية على جهاز المستخدم بس (localStorage). */
+const TANK_GROUPS = [
+  { id: "group-7", name: "Group-7" },
+  { id: "group-102", name: "Group-102" },
+  { id: "group-zs-35", name: "Group-zs-35" },
+];
+const TANK_GROUPS_KEY = "cpf2-tank-groups-local-v1";
+let TANK_GROUPS_MEM = null;
+
+function loadTankGroupInputs() {
+  let raw = TANK_GROUPS_MEM;
+  try { raw = window.localStorage.getItem(TANK_GROUPS_KEY) || raw; } catch (e) { /* in-memory */ }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
+  const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
+  const out = {};
+  TANK_GROUPS.forEach((g) => {
+    const row = saved && typeof saved === "object" ? saved[g.id] : null;
+    out[g.id] = row && typeof row === "object"
+      ? { m3: clean(row.m3), hours: clean(row.hours),
+          factor: row.factor === undefined ? "1" : clean(row.factor) }
+      : { m3: "", hours: "", factor: "1" };
+  });
+  return out;
+}
+function saveTankGroupInputs(inputs) {
+  TANK_GROUPS_MEM = JSON.stringify(inputs);
+  try { window.localStorage.setItem(TANK_GROUPS_KEY, TANK_GROUPS_MEM); } catch (e) { /* in-memory */ }
+}
+function tankGroupBbl(row) {
+  const m3 = parseFloat(row.m3);
+  const hours = parseFloat(row.hours);
+  const factor = parseFloat(row.factor);
+  if (row.m3 === "" || row.hours === "" || row.factor === ""
+      || Number.isNaN(m3) || Number.isNaN(hours) || Number.isNaN(factor)
+      || m3 < 0 || hours <= 0 || factor < 0) return null;
+  return (m3 * 24 * 6.2898 * factor) / hours;
+}
+function tankGroupsTotalBbl(inputs) {
+  const rows = inputs || loadTankGroupInputs();
+  const values = TANK_GROUPS.map((g) => tankGroupBbl(rows[g.id]))
+    .filter((v) => v !== null);
+  return values.length ? values.reduce((sum, v) => sum + v, 0) : null;
+}
+function tankGroupResultHtml(row) {
+  const bbl = tankGroupBbl(row);
+  return bbl === null ? "—" : fmt(bbl);
+}
+function viewTankGroups() {
+  const inputs = loadTankGroupInputs();
+  const total = tankGroupsTotalBbl(inputs);
+  const rows = TANK_GROUPS.map((g) => {
+    const row = inputs[g.id];
+    const input = (field, label, placeholder) => `<input
+      class="tank-group-input" type="number" inputmode="decimal" min="0" step="any"
+      data-tank-group="${g.id}" data-tank-field="${field}"
+      aria-label="${esc(g.name)} ${esc(label)}" placeholder="${esc(placeholder)}"
+      value="${esc(row[field])}" autocomplete="off">`;
+    return `<tr>
+      <td class="well tank-group-name">${esc(g.name)}</td>
+      <td>${input("m3", "معدل M3", "M3")}</td>
+      <td>${input("hours", "عدد الساعات", "ساعة")}</td>
+      <td>${input("factor", "Factor", "1")}</td>
+      <td class="tank-group-bbl" id="tank-group-bbl-${g.id}">${tankGroupResultHtml(row)}</td>
+    </tr>`;
+  }).join("");
+  return `<h2 class="section">مجموعات التنكات</h2>
+  <p class="page-sub">معدلات Group-7 وGroup-102 وGroup-zs-35</p>
+  <form id="tank-groups-form">
+    <div class="table-wrap tank-groups-wrap">
+      <table class="tank-groups-table">
+        <thead><tr>
+          <th>البئر / المجموعة</th>
+          <th class="num">معدل M3</th>
+          <th class="num">عدد الساعات</th>
+          <th class="num">Factor</th>
+          <th class="num">BBL</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr>
+          <td colspan="4">إجمالي BBL</td>
+          <td class="tank-group-bbl" id="tank-groups-total">${total === null ? "—" : fmt(total)}</td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <button type="button" class="loading-clear tank-groups-clear" id="tank-groups-clear">مسح المعدلات</button>
+  </form>
+  <p class="note">اكتب معدل M3 وعدد الساعات، وFactor بيبدأ بـ1 وتقدر تغيّره.
+    BBL بيتحسب لوحده بنفس صيغة تقرير المحطة:
+    <b dir="ltr">BBL = (M3 × 24 × 6.2898 × Factor) ÷ hours</b>.
+    الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b> — مش بتتكتب في الشيت
+    ولا في البيانات ولا بتظهر عند حد تاني.</p>`;
+}
+
 function normalizeName(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
@@ -1327,7 +1427,8 @@ function viewWell(name) {
 
 const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks,
-                 loading: viewLoading, search: viewSearch };
+                 loading: viewLoading, "tank-groups": viewTankGroups,
+                 search: viewSearch };
 
 function render() {
   if (!DATA) return;
@@ -1424,6 +1525,33 @@ function bind() {
       sampleBeforeLoadingInput.value = "";
       update();
       trucksInput.focus();
+    });
+  }
+  const tgf = document.getElementById("tank-groups-form");
+  if (tgf) {
+    const fields = [...tgf.querySelectorAll(".tank-group-input")];
+    const update = () => {
+      const inputs = loadTankGroupInputs();
+      fields.forEach((field) => {
+        inputs[field.dataset.tankGroup][field.dataset.tankField] = field.value.trim();
+      });
+      saveTankGroupInputs(inputs);
+      TANK_GROUPS.forEach((g) => {
+        document.getElementById("tank-group-bbl-" + g.id).textContent =
+          tankGroupResultHtml(inputs[g.id]);
+      });
+      const total = tankGroupsTotalBbl(inputs);
+      document.getElementById("tank-groups-total").textContent =
+        total === null ? "—" : fmt(total);
+    };
+    tgf.addEventListener("submit", (e) => e.preventDefault());
+    fields.forEach((field) => field.addEventListener("input", update));
+    document.getElementById("tank-groups-clear").addEventListener("click", () => {
+      fields.forEach((field) => {
+        field.value = field.dataset.tankField === "factor" ? "1" : "";
+      });
+      update();
+      fields[0].focus();
     });
   }
   const sf = document.getElementById("search-form");
