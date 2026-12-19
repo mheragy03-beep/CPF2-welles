@@ -154,7 +154,7 @@ function effectiveTotals() {
     cpf3_srp: totalsFor(activeWells("cpf3_srp")),
     east: totalsFor(activeWells("east")),
     west: totalsFor(activeWells("west")),
-    all66: totalsFor(accountingWells("all66")),
+    all66: totalsFor([...accountingWells("all66"), ...basinReturnedWells()]),
     transferred: totalsFor(transferredWells()),
   };
 }
@@ -275,6 +275,11 @@ function generalAccounting() {
   for (const w of groupWells("all66")) {
     if (!beforeMap.has(w.name)) beforeMap.set(w.name, w);
   }
+  /* بئر الأحواض اللي رجع للمحطة يرجع لكامل القوة والقوة الحالية؛
+     واللي لسه على حوض يفضل مخصوم بعدده وجروسه وزيته. */
+  for (const w of basinReturnedWells()) {
+    if (!beforeMap.has(w.name)) beforeMap.set(w.name, w);
+  }
   const beforeWells = [...beforeMap.values()];
   const movedMap = new Map();
   for (const w of [...east, ...west]) {
@@ -322,6 +327,47 @@ function tankAccountingBlock() {
 function tankBadge(w) {
   const choice = w ? loadTankChoices()[w.name] : null;
   return choice ? ` <span class="badge badge-tank">${esc(TANKS[choice])}</span>` : "";
+}
+
+/* آبار على أحواض اللي حددها المستخدم: IS-22 وIS-414 وIS-413.
+   صفحة مستقلة بنفس أزرار تحويلات التنكات: «على حوض» أو «رجوع للمحطة».
+   الافتراضي للثلاثة على حوض، فمخصومين من قوة المحطة وكامل القوة
+   بعددهم وجروسهم وزيتهم؛ والرجوع للمحطة يرجّع البئر للحساب.
+   الاختيار محلي على جهاز اللي داس بس (localStorage). */
+const BASIN_WELLS = ["IS-22", "IS-414", "IS-413"];
+const BASIN_KEY = "cpf2-basin-local-v1";
+let BASIN_MEM = null;
+function basinWells() {
+  return BASIN_WELLS.map((n) => BY_NAME.get(n)).filter(Boolean);
+}
+function loadBasinChoices() {
+  let raw = BASIN_MEM;
+  try { raw = window.localStorage.getItem(BASIN_KEY) || raw; } catch (e) { /* in-memory */ }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
+  const choices = {};
+  for (const name of BASIN_WELLS) {
+    choices[name] = !(saved && saved.choices && saved.choices[name] === false);
+  }
+  return choices;
+}
+function saveBasinChoices(choices) {
+  BASIN_MEM = JSON.stringify({ choices });
+  try { window.localStorage.setItem(BASIN_KEY, BASIN_MEM); } catch (e) { /* in-memory */ }
+}
+function setBasinChoice(name, onBasin) {
+  if (!BASIN_WELLS.includes(name)) return;
+  const choices = loadBasinChoices();
+  choices[name] = !!onBasin;
+  saveBasinChoices(choices);
+}
+function basinOnWells() {
+  const choices = loadBasinChoices();
+  return basinWells().filter((w) => choices[w.name]);
+}
+function basinReturnedWells() {
+  const choices = loadBasinChoices();
+  return basinWells().filter((w) => !choices[w.name]);
 }
 
 function cmpClass(cmp) {
@@ -432,7 +478,9 @@ function currentPowerState() {
         : `West الموسعة الـ${west.total} على 2`,
     tt.is140.count ? `مجموعة تنكات IS-140: ${tt.is140.count} بئر مخصومة من محطة 2` : "مجموعة تنكات IS-140: صفر",
     tt.zs35.count ? `مجموعة تنكات ZS-35: ${tt.zs35.count} بئر مخصومة من محطة 2` : "مجموعة تنكات ZS-35: صفر",
-    "آبار الأحواض IS-414 وIS-413 وIS-22 برّه كامل القوة والقوة الحالية وتوتال محطة 2",
+    basinOnWells().length
+      ? `آبار على أحواض: ${basinOnWells().map((w) => w.name).join(" و")} مخصومة من قوة المحطة`
+      : "آبار الأحواض الثلاثة رجعت للمحطة وداخلة في قوة المحطة",
   ];
   if (tt.unchosen.count) reasons.push(`آبار التنكات اللي لسه ما اخترتش: ${tt.unchosen.count} وداخلة في محطة 2`);
   return { g, east, west, tt, isFull, deductedCount, source, reasons };
@@ -555,6 +603,8 @@ function viewOverview() {
   const tt = tankAcct.tt;
   const srpWells = groupWells("srp_panel");
   const srpInTop = srpWells.filter((w) => w.top30 === "نعم").length;
+  const basinTotals = totalsFor(basinOnWells());
+  const basinReturned = totalsFor(basinReturnedWells());
   const currentM3 = g.final.bopd * BARREL_M3;
   const top = [...activeWells("all66")].sort((a, b) => (b.bopd || 0) - (a.bopd || 0)).slice(0, 8);
   const changes = activeWells("all66")
@@ -601,9 +651,12 @@ function viewOverview() {
     ${groupCard("#/cpf2", "cpf2:srp_panel", "srp", "لوح SRP",
       `${fmtInt(srpWells.length)} بئر · داخل أفضل 30: ${fmtInt(srpInTop)}`,
       fmt(totalsFor(srpWells).bopd))}
+    ${groupCard("#/basins", "", "basins", "آبار على أحواض",
+      `${fmtInt(basinTotals.count)} على حوض · جروس ${fmt(basinTotals.bfpd)} · مخصومة من قوة المحطة${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
+      fmt(basinTotals.bopd))}
   </div>
   <div class="home-pills">
-    <a href="#/cpf2" data-goto-tab="cpf2:basins">الأحواض</a>
+    <a href="#/basins">آبار على أحواض</a>
     <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
     <a href="#/top30">أفضل 30</a>
   </div>
@@ -743,7 +796,7 @@ function transferAccountingBlock() {
     ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
     ${acctRow("3) المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", a.remain, "acct-remain")}
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
-    ${acctRow("كامل قوة المحطة قبل أي تحويل (جميع الآبار 67، من غير الأحواض)", g.before, "acct-before")}
+    ${acctRow(`كامل قوة المحطة قبل أي تحويل (جميع الآبار 67${basinReturnedWells().length ? ` + ${basinReturnedWells().length} رجعت من الأحواض` : "، واللي على أحواض مخصوم"})`, g.before, "acct-before")}
     ${acctRow("إنتاج East", g.east, "acct-east")}
     ${acctRow("إنتاج West (مجموعة التحويل الموسعة)", g.west, "acct-west")}
     ${acctRow("ناقص East/West المتحولة على 3", g.movedEW, "acct-moved")}
@@ -779,7 +832,7 @@ function viewAll() {
   ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
   <p class="note">المجموعة اللي جاية قسم عرض منفصل: آبارها شغالة على مجموعة تنكات IS-99، ومش داخلة في عدد أو إجمالي «جميع الآبار 67» ولا حساب آبار المحطة 27، عشان ما يحصلش تكرار أو لخبطة مع East وWest ومجموعة IS-140.</p>
   ${wellGroupSection("مجموعة تنكات IS-99 — قسم منفصل", is99, "is99", "تنكات IS-99")}
-  <p class="note">آبار الأحواض IS-414 وIS-413 وIS-22 قسم منفصل في <a href="#/cpf2" data-goto-tab="cpf2:basins">الأحواض</a> بس، ومش داخلة في جميع الآبار ولا كامل قوة المحطة ولا القوة الحالية ولا توتال محطة 2 ولا التحميل.</p>
+  <p class="note">آبار على أحواض IS-22 وIS-414 وIS-413 ليهم <a href="#/basins">صفحة آبار على أحواض</a> لوحدهم: اللي على حوض مخصوم من قوة المحطة وكامل القوة والتحميل، واللي رجع للمحطة داخل في الحساب.</p>
   ${transferButtonsBlock()}
   ${transferAccountingBlock()}
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", eff.station, "cpf2")}
@@ -1031,6 +1084,69 @@ function viewTanks() {
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", acct.remain, "cpf2")}`;
 }
 
+/* صفحة «آبار على أحواض»: نفس أسلوب وأزرار صفحة تحويلات التنكات —
+   تنبيه فوق، بطاقتا إجمالي، وبطاقة لكل بئر فيها مفتاح «على حوض» أو
+   «رجوع للمحطة». الافتراضي للثلاثة على حوض ومخصومين من قوة المحطة،
+   والرجوع يرجّع البئر لعدد المحطة وإنتاجها. الاختيار محلي على الجهاز. */
+function viewBasins() {
+  const wells = basinWells();
+  const choices = loadBasinChoices();
+  const onBasin = totalsFor(basinOnWells());
+  const returned = totalsFor(basinReturnedWells());
+  const g = generalAccounting();
+  const summaryCard = (title, t, cls) => `<div class="tank-summary-card ${cls}">
+      <div class="tank-summary-title">${esc(title)}</div>
+      <div class="tank-summary-count">${fmtInt(t.count)} بئر</div>
+      <div class="kv"><span>الجروس</span><b>${fmt(t.bfpd)} BFPD</b></div>
+      <div class="kv"><span>صافي الزيت</span><b>${fmt(t.bopd)} BOPD</b></div>
+      <div class="kv"><span>المياه</span><b>${fmt(t.water)} برميل/يوم</b></div>
+      <div class="kv"><span>الواتر كات</span><b>${t.wc === null ? "—" : fmt(t.wc) + "%"}</b></div>
+    </div>`;
+  const cards = wells.map((w) => {
+    const on = !!choices[w.name];
+    const btn = (value, label, cls) => `<button type="button" class="tank-choice-btn basin-choice-btn ${cls}${on === value ? " active" : ""}"
+        data-basin-well="${esc(w.name)}" data-basin-choice="${value ? "1" : "0"}"
+        aria-pressed="${on === value ? "true" : "false"}">${label}</button>`;
+    return `<article class="tank-summary-card basin-card${on ? " is-on-basin" : " is-returned"}">
+      <div class="tank-summary-title"><bdi class="well-name-ltr">${esc(w.name)}</bdi>
+        <span class="badge ${on ? "badge-basin" : "badge-onstation"}">${on ? "على حوض" : "رجع للمحطة"}</span></div>
+      <div class="tank-summary-count">الحالة: ${esc(w.status || "—")} — ${on ? "على حوض ومخصوم من قوة المحطة" : "على المحطة وداخل في قوتها"}</div>
+      <div class="kv"><span>الجروس</span><b>${fmt(w.bfpd)} BFPD</b></div>
+      <div class="kv"><span>صافي الزيت</span><b>${fmt(w.bopd)} BOPD</b></div>
+      <div class="kv"><span>المياه</span><b>${fmt(w.water)} برميل/يوم</b></div>
+      <div class="kv"><span>الواتر كات</span><b>${w.wc === null || w.wc === undefined ? "—" : fmt(w.wc) + "%"}</b></div>
+      <div class="kv"><span>الحرارة</span><b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°C"}</b></div>
+      <div class="kv"><span>سيكل البخار</span><b>${fmtInt(w.steam)}</b></div>
+      <div class="tank-choice basin-choice" role="group" aria-label="حالة ${esc(w.name)} على حوض أو المحطة">
+        ${btn(true, "على حوض", "basin-on")}${btn(false, "رجوع للمحطة", "basin-return")}
+      </div>
+      <div class="tank-choice-status">${on
+        ? "الوجهة: <b>على حوض</b> — مخصوم من قوة المحطة بعدده وجروسه وزيته"
+        : "الوجهة: <b>المحطة</b> — داخل في عدد قوة المحطة وإنتاجها"}</div>
+      <button type="button" class="basin-detail-btn" data-well-card="${esc(w.name)}">بيانات البئر كاملة ‹</button>
+    </article>`;
+  }).join("");
+  return `<h2 class="section">آبار على أحواض</h2>
+  <div class="transfer-notice">
+    <b>الخصم من قوة المحطة:</b> البئر اللي على حوض بي<b>تخصم من قوة المحطة</b>
+    بعدده وجروسه وصافي زيته، و«رجوع للمحطة» بيرجّعه للحساب فورًا.
+    قوة المحطة الحالية دلوقتي ${fmtInt(g.final.count)} بئر — جروس ${fmt(g.final.bfpd)} BFPD
+    وزيت ${fmt(g.final.bopd)} BOPD — وكامل القوة ${fmtInt(g.before.count)} بئر
+    وزيت ${fmt(g.before.bopd)} BOPD.
+  </div>
+  <p class="note">ثلاث آبار بس، وحالتهم الافتراضية على حوض، وتقدر ترجّع أي بئر
+    للمحطة أو تحوّله على حوض تاني في أي وقت. الاختيار بيتحفظ
+    <b>محليًا على جهاز اللي داس بس</b> (في متصفحه) — مش بيكتب في الشيت ولا في
+    البيانات ولا بيظهر عند حد تاني، زي أزرار تحويلات التنكات. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
+  <div class="tank-summary basin-totals">
+    ${summaryCard("على أحواض — مخصومة من قوة المحطة", onBasin, "basin-on-card")}
+    ${summaryCard("رجعت للمحطة — داخلة في قوتها", returned, "basin-returned-card")}
+  </div>
+  <div class="tank-summary basin-summary">${cards}</div>
+  ${partitionBlock("إجمالي اللي على أحواض", onBasin, "basins")}
+  ${returned.count ? partitionBlock("إجمالي اللي رجع للمحطة من الأحواض", returned, "cpf2") : ""}`;
+}
+
 /* صفحة التحميل: عدد سيارات التحميل + إجمالي التحميل بالمتر المكعب
    (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
@@ -1244,12 +1360,11 @@ function viewLoading() {
   <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
-    (${fmtInt(before.count)} بئر: جميع الآبار 67 بس، وآبار الأحواض
-    IS-414 وIS-413 وIS-22 برّه كامل القوة والتحميل، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
+    (${fmtInt(before.count)} بئر: جميع الآبار 67${basinReturnedWells().length ? ` + ${fmtInt(basinReturnedWells().length)} رجعت من الأحواض للمحطة` : "، واللي على أحواض مخصوم من كامل القوة والتحميل"}، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
     التحويلات الحالية</b> بعد خصم East/West المتحولة على 3 وآبار التنكات
     المختارة (IS-140 أو ZS-35) من غير خصم مزدوج.
     الحالة الحالية على الجهاز ده: ${movedCount ? `${fmtInt(movedCount)} بئر East/West متحول على 3` : "صفر East/West متحول على 3"}${tankCount ? ` و${fmtInt(tankCount)} بئر تنكات مختار مخصوم` : " وصفر آبار تنكات مختارة"} —
-    بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a>
+    بتتظبط من <a href="#/transfer">صفحة التحويل</a> و<a href="#/tanks">تحويلات التنكات</a> و<a href="#/basins">آبار على أحواض</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
@@ -1468,6 +1583,7 @@ function viewWell(name) {
 
 const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks,
+                 basins: viewBasins,
                  loading: viewLoading, "tank-groups": viewTankGroups,
                  search: viewSearch };
 
@@ -1479,7 +1595,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["top30", "cpf2", "cpf3", "transfer", "tanks", "tank-groups"].includes(route));
+    ["top30", "cpf2", "cpf3", "transfer", "tanks", "basins", "tank-groups"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
@@ -1495,6 +1611,15 @@ function bind() {
     tr.addEventListener("click", () => {
       location.hash = "#/well/" + encodeURIComponent(tr.dataset.well);
     }));
+  $app.querySelectorAll("[data-well-card]").forEach((card) => {
+    const open = () => {
+      location.hash = "#/well/" + encodeURIComponent(card.dataset.wellCard);
+    };
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+  });
   $app.querySelectorAll("[data-goto-tab]").forEach((a) =>
     a.addEventListener("click", () => {
       const [page, tab] = a.dataset.gotoTab.split(":");
@@ -1536,6 +1661,12 @@ function bind() {
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       setTankChoice(b.dataset.tankWell, b.dataset.tankChoice || null);
+      render();
+    }));
+  $app.querySelectorAll("[data-basin-well]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setBasinChoice(b.dataset.basinWell, b.dataset.basinChoice === "1");
       render();
     }));
   const tf = document.getElementById("transfer-form");

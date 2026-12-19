@@ -1248,3 +1248,31 @@ tbody tr.clickable:active { background: var(--cream-2); }
   #refresh { padding: .4rem .55rem; font-size: .85rem; }
   .section-card { min-height: 136px; }
 }
+
+/* آبار على أحواض: نفس بطاقات وأزرار تحويلات التنكات */
+:root { --basin: #1677a8; --basin-bg: #e3f2f9; }
+.basin-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tank-summary-card.basin-on-card, .basin-card.is-on-basin { border-top-color: var(--basin); }
+.tank-summary-card.basin-returned-card, .basin-card.is-returned { border-top-color: var(--deep-2); }
+.basin-on-card .tank-summary-title, .basin-card.is-on-basin .tank-summary-title { color: #0d5b82; }
+.badge-basin { background: var(--basin); border-color: var(--basin); color: #fff; }
+.basin-choice { margin-top: .7rem; }
+.basin-choice-btn.basin-on.active {
+  background: linear-gradient(135deg, #0d5b82, var(--basin));
+  border-color: var(--basin); color: #fff;
+}
+.basin-choice-btn.basin-return.active {
+  background: linear-gradient(135deg, var(--deep), var(--deep-2));
+  border-color: var(--deep); color: #fff;
+}
+.basin-detail-btn {
+  font: inherit; font-weight: 900; cursor: pointer; width: 100%;
+  margin-top: .65rem; min-height: 44px; border-radius: 12px;
+  background: var(--cream-2); color: var(--teal); border: 1px solid var(--line);
+}
+.group-card.tone-basins::before, .group-card.tone-basins .group-dot { background: var(--basin); }
+.partition-basins .partition-title { border-inline-start-color: var(--basin); }
+@media (max-width: 640px) {
+  .basin-totals { grid-template-columns: 1fr; }
+  .basin-choice-btn { min-height: 52px; font-size: 1.02rem; }
+}
