@@ -675,8 +675,12 @@ function viewOverview() {
     ${groupCard("#/basins", "", "basins", "آبار على أحواض",
       `${fmtInt(basinTotals.count)} على حوض · جروس ${fmt(basinTotals.bfpd)} · مخصومة من قوة المحطة${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
       fmt(basinTotals.bopd))}
+    ${groupCard("#/follow", "", "station", "توتال آبار المتابعة",
+      `${fmtInt(followTotals().count)} بئر تحت بعض ببرتشن · جروس ${fmt(followTotals().bfpd)} · IS-151 برّه المتابعة`,
+      fmt(followTotals().bopd))}
   </div>
   <div class="home-pills">
+    <a href="#/follow">توتال آبار المتابعة</a>
     <a href="#/basins">آبار على أحواض</a>
     <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
     <a href="#/top30">أفضل 30</a>
@@ -1105,6 +1109,58 @@ function viewTanks() {
       <th>وجهة التنك</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
   ${partitionBlock("المتبقي داخل حساب آبار محطة 2 بعد خصم التنكات واللي على أحواض", acct.remain, "cpf2")}`;
+}
+
+/* صفحة «توتال آبار المتابعة»: قائمة المستخدم 41 بئرًا تحت بعض ببرتشن
+   (26 محطة + 3 على أحواض + 7 مجموعة تنكات IS-99 + IS-7 وآبار التستات 5)،
+   من غير تكرار. IS-151 برّه صفحة المتابعة بس، وباقي حساباته زي ما هي.
+   الأسماء بأسماء البيانات: 7 = CSS-7 و121 = CSS-121 و45 = ZS-45. */
+const FOLLOW_SECTIONS = [
+  { key: "station", title: "آبار المحطة", tone: "cpf2",
+    names: ["IS-155", "CS-18", "CS-25", "CS-24", "CS-30", "CS-34", "CS-35",
+      "CS-50", "CS-52", "CS-53", "IS-164", "IS-56", "IS-131", "IS-404",
+      "IS-406", "IS-407", "IS-240", "IS-241", "IS-242", "IS-243", "IS-244",
+      "IS-415", "IS-152", "IS-369", "IS-373", "IS-375"] },
+  { key: "basins", title: "آبار على أحواض", tone: "basins",
+    names: ["IS-22", "IS-413", "IS-414"] },
+  { key: "is99", title: "مجموعة تنكات IS-99", tone: "is99",
+    names: ["IS-412", "IS-120", "IS-99", "IS-102", "IS-292", "IS-401", "IS-295"] },
+  { key: "tests", title: "IS-7 وآبار التستات", tone: "all",
+    names: ["CSS-7", "CSS-121", "ZS-45", "IS-293", "IS-125"] },
+];
+function followSections() {
+  const seen = new Set();
+  return FOLLOW_SECTIONS.map((s) => ({
+    ...s,
+    wells: s.names.map((n) => BY_NAME.get(n)).filter((w) => {
+      if (!w || seen.has(w.name)) return false;
+      seen.add(w.name);
+      return true;
+    }),
+  }));
+}
+function followWells() {
+  return followSections().flatMap((s) => s.wells);
+}
+function followTotals() {
+  return totalsFor(followWells());
+}
+function viewFollow() {
+  const sections = followSections();
+  const total = totalsFor(sections.flatMap((s) => s.wells));
+  const blocks = sections.map((s) => {
+    const t = totalsFor(s.wells);
+    return `<h3 class="sub">${esc(s.title)} — ${fmtInt(t.count)} بئر</h3>
+    ${partitionBlock(`إجمالي ${s.title}`, t, s.tone)}
+    ${wellsTable(s.wells, { station: true })}`;
+  }).join("\n");
+  return `<h2 class="section">توتال آبار المتابعة</h2>
+  <p class="note">آبار المتابعة اللي حددتها تحت بعض ببرتشن، من غير تكرار أي بئر،
+    و<b>IS-151 برّه صفحة المتابعة بس</b> وباقي حساباته زي ما هي.
+    بيانات ${esc(DATA.meta.data_date_ar)}.</p>
+  ${partitionBlock("توتال آبار المتابعة", total, "cpf2")}
+  ${blocks}
+  ${partitionBlock("توتال آبار المتابعة — الإجمالي النهائي", total, "all")}`;
 }
 
 /* صفحة «آبار على أحواض»: نفس أسلوب وأزرار صفحة تحويلات التنكات —
@@ -1606,7 +1662,7 @@ function viewWell(name) {
 
 const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  cpf3: viewCpf3, transfer: viewTransfer, tanks: viewTanks,
-                 basins: viewBasins,
+                 basins: viewBasins, follow: viewFollow,
                  loading: viewLoading, "tank-groups": viewTankGroups,
                  search: viewSearch };
 
@@ -1618,7 +1674,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["top30", "cpf2", "cpf3", "transfer", "tanks", "basins", "tank-groups"].includes(route));
+    ["top30", "cpf2", "cpf3", "transfer", "tanks", "basins", "tank-groups", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
