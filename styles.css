@@ -1234,3 +1234,17 @@ tbody tr.clickable:active { background: var(--cream-2); }
 @media (min-width: 641px) {
   .more-panel { inset-inline: auto; inset-inline-end: 1rem; width: 420px; bottom: 1rem; }
 }
+
+/* هيدر الموبايل: رجوع وبحث وتحديث من غير زحمة */
+.section-card-open { align-self: flex-start; }
+@media (max-width: 640px) {
+  .topbar { padding: .65rem .7rem; gap: .5rem; }
+  .brand img { display: none; }
+  .brand p { display: none; }
+  .brand h1 { font-size: 1rem; }
+  .top-actions { gap: .35rem; }
+  .top-btn { padding: .4rem .55rem; font-size: .85rem; gap: .25rem; }
+  .top-btn svg { width: 17px; height: 17px; }
+  #refresh { padding: .4rem .55rem; font-size: .85rem; }
+  .section-card { min-height: 136px; }
+}
