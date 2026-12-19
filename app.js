@@ -78,21 +78,12 @@ function clearLocalTransfer() {
   try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
 }
 /* مجموعة تحويل West موسعة بطلب المستخدم 2026-12-18: آبار West الحالية
-   (28) + 18 بئر زيادة. الزيادة للتحويل بس ومش بتغيّر إجماليات المحطة
-   أو East/West أو جميع الآبار في الحالة الافتراضية. بيانات IS-414
-   وIS-413 وIS-377 من تطبيق Scimitar قراءة فقط ببيانات 17 ديسمبر 2026
-   لأنها مش في أقسام التطبيق الحالية. */
+   (28) + آبار زيادة للتحويل. تصحيح 2026-12-19: IS-414 وIS-413 وIS-22
+   على أحواض منفصلة، فمش داخلين West ولا قوة المحطة ولا كامل القوة
+   ولا توتال محطة 2، وظاهرين في قسم الأحواض بس. */
 const WEST_TRANSFER_EXTRA = ["IS-151", "IS-373", "IS-369", "IS-152", "IS-240",
-  "IS-241", "IS-242", "IS-243", "IS-244", "IS-414", "IS-415", "IS-413",
-  "IS-404", "IS-406", "IS-407", "IS-377", "IS-375", "IS-22"];
-const WEST_TRANSFER_EXTRA_DATA = {
-  "IS-414": { name: "IS-414", bfpd: 13.8, bopd: 9.7, water: 4.1, wc: 30.0,
-              status: "Producer", dfl: 21, steam: 38169, temp: 41,
-              station: "CPF2", groups: [], comparison: "▲ صعود +0.3", tag: null },
-  "IS-413": { name: "IS-413", bfpd: 25.8, bopd: 12.4, water: 13.4, wc: 52.0,
-              status: "Producer", dfl: 52, steam: 35859, temp: 40,
-              station: "CPF2", groups: [], comparison: "▼ نزول -0.5", tag: null },
-};
+  "IS-241", "IS-242", "IS-243", "IS-244", "IS-415",
+  "IS-404", "IS-406", "IS-407", "IS-377", "IS-375"];
 function transferGroupWells(dir) {
   if (dir === "east") return groupWells("east");
   const base = groupWells("west");
@@ -101,7 +92,7 @@ function transferGroupWells(dir) {
   const alias = { "IS-377": "ISS-377" };
   const extra = WEST_TRANSFER_EXTRA
     .map((n) => alias[n] || n).filter((n) => !seen.has(n))
-    .map((n) => BY_NAME.get(n) || WEST_TRANSFER_EXTRA_DATA[n]).filter(Boolean);
+    .map((n) => BY_NAME.get(n)).filter(Boolean);
   return [...base, ...extra];
 }
 function wellDirection(w) {
@@ -271,18 +262,17 @@ function stationTankAccounting() {
     remain: totalsFor(station.filter((w) => !tt.choices[w.name])),
   };
 }
-/* الحساب العام بترتيب الخصم المعلن: إجمالي اللي على محطة 2 قبل أي
-   تحويل (جميع الآبار + آبار التحويل الزيادة برّاها)، ناقص East/West
+/* الحساب العام بترتيب الخصم المعلن: كامل قوة المحطة قبل أي تحويل
+   (جميع الآبار 67 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
+   ناقص East/West
    المتحولة على 3، ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش في
    خطوة East/West — اتحاد مجموعات فمفيش خصم مزدوج (الأربعة ضمن West
    الموسعة، فلو West اتحولت ما يتخصموش مرتين). */
 function generalAccounting() {
   const east = transferGroupWells("east");
   const west = transferGroupWells("west");
-  const outside = ["IS-414", "IS-413", "IS-22"]
-    .map((n) => WEST_TRANSFER_EXTRA_DATA[n] || BY_NAME.get(n)).filter(Boolean);
   const beforeMap = new Map();
-  for (const w of [...groupWells("all66"), ...outside]) {
+  for (const w of groupWells("all66")) {
     if (!beforeMap.has(w.name)) beforeMap.set(w.name, w);
   }
   const beforeWells = [...beforeMap.values()];
@@ -442,6 +432,7 @@ function currentPowerState() {
         : `West الموسعة الـ${west.total} على 2`,
     tt.is140.count ? `مجموعة تنكات IS-140: ${tt.is140.count} بئر مخصومة من محطة 2` : "مجموعة تنكات IS-140: صفر",
     tt.zs35.count ? `مجموعة تنكات ZS-35: ${tt.zs35.count} بئر مخصومة من محطة 2` : "مجموعة تنكات ZS-35: صفر",
+    "آبار الأحواض IS-414 وIS-413 وIS-22 برّه كامل القوة والقوة الحالية وتوتال محطة 2",
   ];
   if (tt.unchosen.count) reasons.push(`آبار التنكات اللي لسه ما اخترتش: ${tt.unchosen.count} وداخلة في محطة 2`);
   return { g, east, west, tt, isFull, deductedCount, source, reasons };
@@ -733,8 +724,8 @@ function wellGroupSection(title, wells, groupKey, badgeLabel) {
 /* برتشن حسابات التحويل والتنكات بترتيب الخصم المعلن: حساب آبار
    محطة 2 والتنكات الأول (التوتال قبل الخصم، مجموعتا IS-140 وZS-35،
    اللي لسه ما اخترش داخل محطة 2، والمتبقي بعد الخصم)، وبعده الحساب
-   العام: إجمالي اللي على محطة 2 قبل أي تحويل شامل آبار التحويل الزيادة
-   التلاتة برّه جميع الآبار 67 (IS-414 وIS-413 وIS-22)، ناقص East/West
+   العام: كامل قوة المحطة قبل أي تحويل (جميع الآبار 67 بس؛ آبار الأحواض
+   IS-414 وIS-413 وIS-22 برّه الحساب)، ناقص East/West
    المتحولة على 3، ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش في
    خطوة East/West — اتحاد مجموعات فمفيش خصم مزدوج. الخصم شامل عدد
    الآبار والجروس وصافي الزيت، والرجوع على 2 أو إلغاء اختيار التنك
@@ -752,7 +743,7 @@ function transferAccountingBlock() {
     ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
     ${acctRow("3) المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات", a.remain, "acct-remain")}
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
-    ${acctRow("إجمالي اللي على محطة 2 قبل أي تحويل (شامل آبار التحويل الزيادة)", g.before, "acct-before")}
+    ${acctRow("كامل قوة المحطة قبل أي تحويل (جميع الآبار 67، من غير الأحواض)", g.before, "acct-before")}
     ${acctRow("إنتاج East", g.east, "acct-east")}
     ${acctRow("إنتاج West (مجموعة التحويل الموسعة)", g.west, "acct-west")}
     ${acctRow("ناقص East/West المتحولة على 3", g.movedEW, "acct-moved")}
@@ -788,6 +779,7 @@ function viewAll() {
   ${wellGroupSection("آبار محطة 3 — West", west, "west", "3 West")}
   <p class="note">المجموعة اللي جاية قسم عرض منفصل: آبارها شغالة على مجموعة تنكات IS-99، ومش داخلة في عدد أو إجمالي «جميع الآبار 67» ولا حساب آبار المحطة 27، عشان ما يحصلش تكرار أو لخبطة مع East وWest ومجموعة IS-140.</p>
   ${wellGroupSection("مجموعة تنكات IS-99 — قسم منفصل", is99, "is99", "تنكات IS-99")}
+  <p class="note">آبار الأحواض IS-414 وIS-413 وIS-22 قسم منفصل في <a href="#/cpf2" data-goto-tab="cpf2:basins">الأحواض</a> بس، ومش داخلة في جميع الآبار ولا كامل قوة المحطة ولا القوة الحالية ولا توتال محطة 2 ولا التحميل.</p>
   ${transferButtonsBlock()}
   ${transferAccountingBlock()}
   ${partitionBlock("المتبقي من آبار محطة 2 بعد خصم المتحول والمختارين للتنكات", eff.station, "cpf2")}
@@ -842,7 +834,7 @@ function viewCpf2() {
     station: "الـ27 بئر الشغالة على المحطة، وهي حساب CPF2 قبل خصم التنكات؛ المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته والمتبقي بيبان تحت، واللي لسه ما اخترش يفضل داخل محطة 2.",
     srp_panel: "جدول حصر لوح SRP — 11 بئرًا، قسم عرض منفصل لا يدخل حساب CPF2 مرتين.",
     is99: "مجموعة تنكات IS-99 — قسم عرض منفصل برّه حساب CPF2.",
-    basins: "آبار تعمل على الأحواض — قسم عرض منفصل برّه حساب CPF2.",
+    basins: "آبار تعمل على الأحواض — قسم عرض منفصل برّه حساب CPF2 وقوة المحطة وكامل القوة وتوتال محطة 2 والتحميل. IS-414 وIS-413 وIS-22 على أحواض وظاهرين هنا بس.",
   };
   return `<h2 class="section">آبار CPF2</h2>
   ${subtabs(tab, [["station", "آبار المحطة 27"], ["srp_panel", "لوح SRP 11"],
@@ -853,7 +845,7 @@ function viewCpf2() {
   ${tab === "station" ? tankAccountingBlock() +
       partitionBlock("المتبقي من آبار محطة 2 بعد خصم المختارين للتنكات",
                      stationTankAccounting().remain, "cpf2")
-    : partitionBlock(GROUP_LABELS[tab], DATA.totals[tab], tab === "is99" ? "is99" : "cpf2")}`;
+    : partitionBlock(GROUP_LABELS[tab], totalsFor(wells), tab === "is99" ? "is99" : "cpf2")}`;
 }
 
 function viewCpf3() {
@@ -1043,7 +1035,7 @@ function viewTanks() {
    (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
    تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
-   جميع الآبار 67 + آبار التحويل الزيادة IS-414 وIS-413 وIS-22 = 70 بئر)،
+   جميع الآبار 67 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
    فبيتحدث تلقائيًا مع كل مزامنة بيانات ومش رقم ثابت. الإدخالات بتتحفظ
    محليًا على جهاز اللي كتب بس (localStorage) — ممنوع أي كتابة في الشيت
    أو data.json أو التأثير على أي حد تاني. */
@@ -1252,8 +1244,8 @@ function viewLoading() {
   <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
-    (${fmtInt(before.count)} بئر: جميع الآبار 67 + آبار التحويل الزيادة
-    IS-414 وIS-413 وIS-22، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
+    (${fmtInt(before.count)} بئر: جميع الآبار 67 بس، وآبار الأحواض
+    IS-414 وIS-413 وIS-22 برّه كامل القوة والتحميل، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
     التحويلات الحالية</b> بعد خصم East/West المتحولة على 3 وآبار التنكات
     المختارة (IS-140 أو ZS-35) من غير خصم مزدوج.
     الحالة الحالية على الجهاز ده: ${movedCount ? `${fmtInt(movedCount)} بئر East/West متحول على 3` : "صفر East/West متحول على 3"}${tankCount ? ` و${fmtInt(tankCount)} بئر تنكات مختار مخصوم` : " وصفر آبار تنكات مختارة"} —

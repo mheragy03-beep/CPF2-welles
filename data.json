@@ -6,7 +6,7 @@
   "generated_at": "2026-12-18T18:51:03+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر من تطبيق Scimitar الأصلي",
   "top30_date": "2026-12-17",
-  "counting_note": "حساب CPF2 على آبار المحطة الـ27 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 67 = 27 محطة CPF2 + 40 CPF-3، والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع.",
+  "counting_note": "حساب CPF2 على آبار المحطة الـ27 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 67 = 27 محطة CPF2 + 40 CPF-3، وهي كامل قوة المحطة. آبار الأحواض IS-414 وIS-413 وIS-22 ظاهرين في قسم الأحواض بس ومش داخلين في قوة المحطة ولا كامل القوة ولا توتال محطة 2 ولا التحميل. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع.",
   "transferred_count": 0
  },
  "groups": {
@@ -52,7 +52,9 @@
    "ZS-45",
    "IS-125",
    "IS-293",
-   "IS-22"
+   "IS-22",
+   "IS-414",
+   "IS-413"
   ],
   "srp_panel": [
    "IS-373",
@@ -294,13 +296,13 @@
    "bopd_m3h": 0.52
   },
   "basins": {
-   "count": 4,
-   "bfpd": 74.5,
-   "bopd": 17.6,
-   "water": 56.9,
-   "wc": 76.4,
-   "bfpd_m3h": 0.49,
-   "bopd_m3h": 0.12
+   "count": 6,
+   "bfpd": 114.1,
+   "bopd": 39.7,
+   "water": 74.4,
+   "wc": 65.2,
+   "bfpd_m3h": 0.76,
+   "bopd_m3h": 0.26
   },
   "cpf3": {
    "count": 40,
@@ -357,13 +359,13 @@
    "bopd_m3h": 0.0
   },
   "cpf2_all": {
-   "count": 38,
-   "bfpd": 4477.2,
-   "bopd": 1213.1,
-   "water": 3264.1,
-   "wc": 72.9,
-   "bfpd_m3h": 29.66,
-   "bopd_m3h": 8.04
+   "count": 40,
+   "bfpd": 4516.8,
+   "bopd": 1235.2,
+   "water": 3281.6,
+   "wc": 72.7,
+   "bfpd_m3h": 29.92,
+   "bopd_m3h": 8.18
   },
   "top30": {
    "count": 30,
@@ -9812,6 +9814,54 @@
      "wc": 98.0
     }
    ],
+   "transferred": false,
+   "transfer_direction": null,
+   "transferred_at": null,
+   "tag": null
+  },
+  {
+   "name": "IS-414",
+   "bfpd": 13.8,
+   "bopd": 9.7,
+   "water": 4.1,
+   "wc": 30.0,
+   "status": "Producer",
+   "dfl": 21,
+   "comparison": "▲ صعود +0.3",
+   "compared_bopd": null,
+   "top30": "لا",
+   "rank": null,
+   "steam": 38169,
+   "temp": 41,
+   "station": "CPF2",
+   "groups": [
+    "basins"
+   ],
+   "history": [],
+   "transferred": false,
+   "transfer_direction": null,
+   "transferred_at": null,
+   "tag": null
+  },
+  {
+   "name": "IS-413",
+   "bfpd": 25.8,
+   "bopd": 12.4,
+   "water": 13.4,
+   "wc": 52.0,
+   "status": "Producer",
+   "dfl": 52,
+   "comparison": "▼ نزول -0.5",
+   "compared_bopd": null,
+   "top30": "لا",
+   "rank": null,
+   "steam": 35859,
+   "temp": 40,
+   "station": "CPF2",
+   "groups": [
+    "basins"
+   ],
+   "history": [],
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
