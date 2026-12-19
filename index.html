@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
 <header class="topbar">
@@ -24,7 +24,15 @@
       <p id="data-date">جارٍ تحميل البيانات…</p>
     </div>
   </div>
-  <button id="refresh" type="button" title="تحديث البيانات">تحديث</button>
+  <div class="top-actions">
+    <button id="back-btn" type="button" class="top-btn" hidden aria-label="رجوع للصفحة اللي قبلها">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><span>رجوع</span>
+    </button>
+    <a href="#/search" class="top-btn" aria-label="بحث عن بئر">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span>بحث بئر</span>
+    </a>
+    <button id="refresh" type="button" title="تحديث البيانات">تحديث</button>
+  </div>
 </header>
 
 <nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
@@ -44,11 +52,37 @@
   <p class="loading">جارٍ تحميل البيانات…</p>
 </main>
 
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="التنقل السريع">
+  <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>الرئيسية</span></a>
+  <a href="#/all" data-route="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>الآبار</span></a>
+  <a href="#/loading" data-route="loading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span>التحميل</span></a>
+  <a href="#/search" data-route="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span>بحث</span></a>
+  <button type="button" id="more-btn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>المزيد</span></button>
+</nav>
+
+<div class="more-sheet" id="more-sheet" hidden>
+  <div class="more-backdrop" id="more-backdrop"></div>
+  <div class="more-panel" role="dialog" aria-label="باقي أقسام التطبيق">
+    <div class="more-head"><b>باقي الأقسام</b>
+      <button type="button" id="more-close" aria-label="اقفل">✕</button></div>
+    <div class="more-grid">
+      <a href="#/top30" data-route="top30">أفضل 30</a>
+      <a href="#/cpf2" data-route="cpf2">آبار CPF2</a>
+      <a href="#/cpf3" data-route="cpf3">آبار CPF-3</a>
+      <a href="#/transfer" data-route="transfer">التحويل</a>
+      <a href="#/tanks" data-route="tanks">تحويلات التنكات</a>
+      <a href="#/tank-groups" data-route="tank-groups">مجموعات التنكات</a>
+      <a href="files/">ملفات الشغل</a>
+    </div>
+  </div>
+</div>
+
 <footer>
   <p id="source-note"></p>
   <p id="counting-note"></p>
 </footer>
 
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

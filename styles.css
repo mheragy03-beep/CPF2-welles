@@ -1148,3 +1148,89 @@ tbody tr.clickable:active { background: var(--cream-2); }
   .tank-group-input { font-size: 1rem; padding: .5rem .15rem; }
   .tank-group-bbl { font-size: 1.05rem; }
 }
+
+/* ===== تنقل مبسط: رجوع وبحث فوق، شريط سفلي كبير على الموبايل ===== */
+.top-actions { display: flex; align-items: center; gap: .45rem; flex: none; }
+.top-btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(255,255,255,.14); color: #fff; text-decoration: none;
+  border: 1px solid rgba(255,255,255,.45); border-radius: 999px;
+  padding: .45rem .85rem; font: inherit; font-size: .92rem; font-weight: 800;
+  cursor: pointer; min-height: 44px;
+}
+.top-btn svg { width: 19px; height: 19px; flex: none; }
+.top-btn:active { background: rgba(255,255,255,.32); }
+.top-btn[hidden] { display: none; }
+#refresh { min-height: 44px; }
+
+.bottom-nav { display: none; }
+.more-sheet[hidden] { display: none; }
+.more-sheet { position: fixed; inset: 0; z-index: 60; }
+.more-backdrop { position: absolute; inset: 0; background: rgba(4, 32, 22, .45); }
+.more-panel {
+  position: absolute; inset-inline: .7rem; bottom: calc(5.6rem + env(safe-area-inset-bottom));
+  background: var(--card, #fff); border-radius: 22px; padding: 1rem;
+  box-shadow: 0 18px 44px rgba(4, 32, 22, .28);
+}
+.more-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
+.more-head b { font-size: 1.1rem; color: var(--navy); }
+.more-head button {
+  font: inherit; font-weight: 900; cursor: pointer; width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--cream, #f6f1e2); color: var(--navy);
+}
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.more-grid a {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 58px; padding: .7rem .5rem; border-radius: 16px;
+  background: var(--cream, #f6f1e2); border: 1px solid var(--line);
+  color: var(--navy); text-decoration: none; font-weight: 900; font-size: 1.02rem;
+}
+.more-grid a.active { background: var(--deep, #0a5c33); color: #fff; border-color: var(--deep, #0a5c33); }
+.more-grid a:active { filter: brightness(.96); }
+
+.section-card-open {
+  flex: none; align-self: center; font-weight: 900; font-size: .92rem;
+  color: var(--deep-2, #0a5c33); background: rgba(10, 92, 51, .09);
+  border-radius: 999px; padding: .4rem .8rem; white-space: nowrap;
+}
+.home-sub {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: 1.18rem !important; margin-top: 1.6rem !important;
+}
+.home-sub::after { content: ""; flex: 1; height: 2px; background: var(--line); border-radius: 2px; }
+
+@media (max-width: 640px) {
+  /* الشريط العلوي المزدحم بيختفي، والسفلي 5 أزرار كبيرة بس */
+  .tabs { display: none !important; }
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
+    background: rgba(255,255,255,.98);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 22px rgba(10, 77, 46, .14);
+    padding: .4rem .4rem calc(.4rem + env(safe-area-inset-bottom));
+  }
+  .bottom-nav a, .bottom-nav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .15rem; min-height: 62px; border-radius: 16px;
+    color: var(--muted); text-decoration: none;
+    font: inherit; font-size: .88rem; font-weight: 900;
+    background: transparent; border: none; cursor: pointer; padding: .3rem 0;
+  }
+  .bottom-nav svg { width: 26px; height: 26px; flex: none; }
+  .bottom-nav a.active, .bottom-nav button.active {
+    background: var(--deep, #0a5c33); color: #fff;
+  }
+  main { padding-bottom: 7.5rem; }
+  footer { padding-bottom: 7.5rem; }
+  .top-btn { padding: .45rem .65rem; font-size: .88rem; }
+  .top-btn span { white-space: nowrap; }
+  #refresh { padding: .45rem .65rem; }
+  .brand h1 { font-size: 1.05rem; }
+  .brand p { font-size: .78rem; }
+  .section-card { min-height: 104px; }
+  .section-card-text b { font-size: 1.18rem; }
+}
+@media (min-width: 641px) {
+  .more-panel { inset-inline: auto; inset-inline-end: 1rem; width: 420px; bottom: 1rem; }
+}

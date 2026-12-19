@@ -541,6 +541,7 @@ function sectionCard(href, tone, title, sub, value, unit) {
   return `<a class="section-card tone-${tone}" href="${href}">
       <span class="section-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
       <span class="section-card-value">${esc(value)}${unit ? ` <small>${esc(unit)}</small>` : ""}</span>
+      <span class="section-card-open" aria-hidden="true">افتح ‹</span>
     </a>`;
 }
 function groupCard(href, gotoTab, tone, title, sub, value) {
@@ -574,7 +575,7 @@ function viewOverview() {
     : st.active === 0 ? `${name} على 3` : `${name}: ${st.active} على 2 و${st.moved} على 3`;
   return `${currentPowerBlock()}
   ${homeDeductionNotes()}
-  <h3 class="sub home-sub">أقسام المحطة</h3>
+  <h3 class="sub home-sub">أقسام الآبار</h3>
   <div class="section-grid">
     ${sectionCard("#/all", "gold", "جميع الآبار",
       `${fmtInt(g.before.count)} بئر بكامل القوة · المتبقي في الحساب ${fmtInt(t.all66.count)}`,
@@ -582,27 +583,12 @@ function viewOverview() {
     ${sectionCard("#/cpf3", "east", "East و West",
       `${dirSub(eastState, "East")} · ${dirSub(westState, "West")}`,
       fmtInt(eastState.total + westState.total), "بئر")}
-    ${sectionCard("#/transfer", "west", "التحويل",
-      moved ? `${fmtInt(moved)} بئر متحول على 3 حاليًا` : "تحويل East أو West ورجوعها",
-      fmtInt(g.final.count), "بئر على محطة 2")}
-    ${sectionCard("#/loading", "green", "التحميل",
-      "متر مكعب في 24 ساعة بعد التحويلات",
-      fmt(currentM3), "م³")}
-    ${sectionCard("#/tank-groups", "teal", "مجموعات التنكات",
-      "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
-      tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
-      tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
     ${sectionCard("#/top30", "srp", "أفضل 30",
       "أعلى الآبار في تطبيق Scimitar",
       `${fmtInt(t.top30_cpf2 ? t.top30_cpf2.count : 0)} من المحطة`, "")}
     ${sectionCard("#/search", "teal", "البحث",
       "اسم البئر أو رقمه",
       "ابحث", "")}
-    <a class="section-card section-card-wide tone-files" href="files/">
-      <span class="section-card-text"><b>ملفات الشغل</b>
-        <small>شيتات وتقارير المحطة في بطاقة لوحدها</small></span>
-      <span class="section-card-chev" aria-hidden="true">‹</span>
-    </a>
   </div>
   <h3 class="sub home-sub">برتشن المجموعات</h3>
   <div class="group-grid">
@@ -626,15 +612,33 @@ function viewOverview() {
       fmt(totalsFor(srpWells).bopd))}
   </div>
   <div class="home-pills">
-    <a href="#/top30">أفضل 30</a>
-    <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
     <a href="#/cpf2" data-goto-tab="cpf2:basins">الأحواض</a>
-    <a href="#/transfer">التحويلات</a>
-    <a href="#/tanks">التنكات${tt.unchosen.count ? ` · لسه ما اخترتش ${fmtInt(tt.unchosen.count)}` : ""}</a>
+    <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
+    <a href="#/top30">أفضل 30</a>
+  </div>
+  <h3 class="sub home-sub">التحميل والتنكات والتحويلات</h3>
+  <div class="section-grid">
+    ${sectionCard("#/loading", "green", "التحميل",
+      "متر مكعب في 24 ساعة بعد التحويلات",
+      fmt(currentM3), "م³")}
+    ${sectionCard("#/tank-groups", "teal", "مجموعات التنكات",
+      "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
+      tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
+      tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
+    ${sectionCard("#/transfer", "west", "التحويل",
+      moved ? `${fmtInt(moved)} بئر متحول على 3 حاليًا` : "تحويل East أو West ورجوعها",
+      fmtInt(g.final.count), "بئر على محطة 2")}
+    ${sectionCard("#/tanks", "east", "تحويلات التنكات",
+      `اختيار IS-140 أو ZS-35 لكل بئر${tt.unchosen.count ? ` · لسه ما اخترتش ${fmtInt(tt.unchosen.count)}` : ""}`,
+      fmtInt(tankAcct.chosen.count), "بئر مختارة")}
+    <a class="section-card section-card-wide tone-files" href="files/">
+      <span class="section-card-text"><b>ملفات الشغل</b>
+        <small>شيتات وتقارير المحطة في بطاقة لوحدها</small></span>
+      <span class="section-card-chev" aria-hidden="true">‹</span>
+    </a>
   </div>
   <p class="note home-note">الدوس على أي بطاقة يفتح قسمها. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   ${tankAccountingBlock()}
-  <p class="note"><a href="#/tanks">افتح صفحة تحويلات التنكات</a> لاختيار IS-140 أو ZS-35 لكل بئر أو إلغاء الاختيار.</p>
   <p class="note">${esc(DATA.meta.counting_note)}</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}
@@ -1477,8 +1481,14 @@ function render() {
   if (!DATA) return;
   const hash = location.hash.replace(/^#\/?/, "") || "overview";
   const [route, arg] = hash.split("/");
-  document.querySelectorAll("#tabs a").forEach((a) =>
+  document.querySelectorAll("#tabs a, #bottom-nav a, .more-grid a[data-route]").forEach((a) =>
     a.classList.toggle("active", a.dataset.route === route));
+  const moreBtn = document.getElementById("more-btn");
+  if (moreBtn) moreBtn.classList.toggle("active",
+    ["top30", "cpf2", "cpf3", "transfer", "tanks", "tank-groups"].includes(route));
+  const backBtn = document.getElementById("back-btn");
+  if (backBtn) backBtn.hidden = route === "overview";
+  closeMore();
   $app.innerHTML = route === "well"
     ? viewWell(decodeURIComponent(arg || ""))
     : (ROUTES[route] || viewOverview)();
@@ -1627,6 +1637,38 @@ async function loadData() {
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +
     " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، واللي لسه ما اخترش يفضل داخل محطة 2.";
 }
+
+/* تنقل مبسط: رجوع واضح + قائمة «المزيد» لباقي الأقسام.
+   الرجوع بيرجع للصفحة اللي قبلها جوه التطبيق، ولو فتحت على صفحة
+   داخلية على طول بيرجعك للرئيسية. */
+let navDepth = 0;
+window.addEventListener("hashchange", () => { navDepth += 1; });
+function closeMore() {
+  const sheet = document.getElementById("more-sheet");
+  const btn = document.getElementById("more-btn");
+  if (sheet) sheet.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+(function bindNav() {
+  const backBtn = document.getElementById("back-btn");
+  if (backBtn) backBtn.addEventListener("click", () => {
+    if (navDepth > 0) { navDepth -= 2; history.back(); }
+    else location.hash = "#/overview";
+  });
+  const moreBtn = document.getElementById("more-btn");
+  const sheet = document.getElementById("more-sheet");
+  if (moreBtn && sheet) {
+    moreBtn.addEventListener("click", () => {
+      const open = sheet.hidden;
+      sheet.hidden = !open;
+      moreBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.getElementById("more-close").addEventListener("click", closeMore);
+    document.getElementById("more-backdrop").addEventListener("click", closeMore);
+    sheet.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMore));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMore(); });
+  }
+})();
 
 document.getElementById("refresh").addEventListener("click", async () => {
   try { await loadData(); render(); } catch (e) { /* keep current data */ }
