@@ -448,7 +448,7 @@ function wellsTable(wells, opts = {}) {
   const stationKey = (w) => (w.station === "CPF-3" ? "cpf3" : "cpf2");
   const rows = wells.map((w, i) => `<tr class="clickable${opts.colorStation ? " station-" + stationKey(w) : ""}${wellHighlightClass(w)}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}${wellTagBadge(w)}${is99Badge(w)}${tankBadge(w)}${basinBadge(w)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
+      <td class="well">${esc(w.name)}${isTransferred(w.name) ? ' <span class="badge badge-transferred">متحول</span>' : ""}</td>
       ${opts.station ? `<td><span class="badge${opts.colorStation ? " badge-" + stationKey(w) : ""}">${esc(w.station)}</span></td>` : ""}
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
@@ -676,7 +676,7 @@ function viewOverview() {
       `${fmtInt(basinTotals.count)} على حوض · جروس ${fmt(basinTotals.bfpd)} · مخصومة من قوة المحطة${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
       fmt(basinTotals.bopd))}
     ${groupCard("#/follow", "", "station", "توتال آبار المتابعة",
-      `${fmtInt(followTotals().count)} بئر في صفحة واحدة · شغال ${fmtInt(followRunningWells().length)} · مغلق ${fmtInt(followClosedWells().length)} · IS-151 برّه المتابعة`,
+      `${fmtInt(followListWells().length)} بئر متابعة في قائمة واحدة · تعمل ${fmtInt(followListWells().filter((w) => followIsRunning(w)).length)} · مغلق ${fmtInt(followClosedWells().length)} · IS-151 برّه المتابعة`,
       fmt(followTotals().bopd))}
   </div>
   <div class="home-pills">
@@ -1111,35 +1111,27 @@ function viewTanks() {
   ${partitionBlock("المتبقي داخل حساب آبار محطة 2 بعد خصم التنكات واللي على أحواض", acct.remain, "cpf2")}`;
 }
 
-/* صفحة «توتال آبار المتابعة»: قائمة المستخدم 41 بئرًا تحت بعض ببرتشن
-   (26 محطة + 3 على أحواض + 7 مجموعة تنكات IS-99 + IS-7 وآبار التستات 5)،
-   زائد 54 بئرًا مغلقًا حددهم المستخدم لقسم «الآبار المغلقة» بحالة متوقف
-   افتراضيًا، فالتوتال 95 من غير تكرار. IS-151 برّه صفحة المتابعة بس،
-   وباقي حساباته زي ما هي.
+/* صفحة «توتال آبار المتابعة»: آبار المتابعة الـ41 اللي حددها المستخدم
+   في قائمة واحدة تحت بعض من غير تصنيف تنكات ولا أحواض ولا أقسام،
+   زائد 54 بئرًا مغلقًا حددهم المستخدم بعدهم في قسم «الآبار المغلقة»
+   بحالة متوقف افتراضيًا، فالتوتال 95 من غير تكرار. IS-151 برّه صفحة
+   المتابعة بس، وباقي حساباته زي ما هي.
    الأسماء بأسماء البيانات: 7 = CSS-7 و121 = CSS-121 و45 = ZS-45. */
-const FOLLOW_SECTIONS = [
-  { key: "station", title: "آبار المحطة", tone: "cpf2",
-    names: ["IS-155", "CS-18", "CS-25", "CS-24", "CS-30", "CS-34", "CS-35",
-      "CS-50", "CS-52", "CS-53", "IS-164", "IS-56", "IS-131", "IS-404",
-      "IS-406", "IS-407", "IS-240", "IS-241", "IS-242", "IS-243", "IS-244",
-      "IS-415", "IS-152", "IS-369", "IS-373", "IS-375"] },
-  { key: "basins", title: "آبار على أحواض", tone: "basins",
-    names: ["IS-22", "IS-413", "IS-414"] },
-  { key: "is99", title: "مجموعة تنكات IS-99", tone: "is99",
-    names: ["IS-412", "IS-120", "IS-99", "IS-102", "IS-292", "IS-401", "IS-295"] },
-  { key: "tests", title: "IS-7 وآبار التستات", tone: "all",
-    names: ["CSS-7", "CSS-121", "ZS-45", "IS-293", "IS-125"] },
-];
-function followSections() {
+const FOLLOW_NAMES = ["IS-155", "CS-18", "CS-25", "CS-24", "CS-30", "CS-34",
+  "CS-35", "CS-50", "CS-52", "CS-53", "IS-164", "IS-56", "IS-131", "CSS-7",
+  "IS-22", "IS-404", "IS-406", "IS-407", "IS-240", "IS-241", "IS-242",
+  "IS-243", "IS-244", "IS-413", "IS-414", "IS-415", "ZS-45", "IS-412",
+  "CSS-121", "IS-120", "IS-99", "IS-293", "IS-152", "IS-369", "IS-373",
+  "IS-125", "IS-102", "IS-292", "IS-401", "IS-295", "IS-375"];
+function followListWells() {
   const seen = new Set();
-  return FOLLOW_SECTIONS.map((s) => ({
-    ...s,
-    wells: s.names.map((n) => BY_NAME.get(n)).filter((w) => {
-      if (!w || seen.has(w.name)) return false;
+  return FOLLOW_NAMES.map((n) => BY_NAME.get(n) || { name: n, station: "CPF2",
+    bfpd: 0, bopd: 0, water: 0, wc: null, comparison: "—", status: "—",
+    groups: [] }).filter((w) => {
+      if (seen.has(w.name)) return false;
       seen.add(w.name);
       return true;
-    }),
-  }));
+    });
 }
 /* الآبار المغلقة اللي حددها المستخدم: مش موجودة في بيانات المعدلات
    الحالية، فبتظهر في قسم «الآبار المغلقة» بمعدلات صفر وحالة متوقف
@@ -1155,13 +1147,13 @@ const FOLLOW_CLOSED_NAMES = ["CS-22", "CS-20", "CS-21", "CS-17", "CS-19",
   "IS-158", "IS-133", "IS-84", "IS-57", "IS-85", "IS-55",
   "ZS-43", "ZS-47", "ZS-34", "ZS-32", "ZS-33", "ZS-36"];
 function followClosedExtraWells() {
-  const inSections = new Set(followSections().flatMap((s) => s.wells.map((w) => w.name)));
+  const inSections = new Set(followListWells().map((w) => w.name));
   return FOLLOW_CLOSED_NAMES.filter((n) => !inSections.has(n)).map((n) =>
     BY_NAME.get(n) || { name: n, station: "CPF2", bfpd: 0, bopd: 0, water: 0,
       wc: null, comparison: "—", status: "مغلق", groups: [] });
 }
 function followWells() {
-  return [...followSections().flatMap((s) => s.wells), ...followClosedExtraWells()];
+  return [...followListWells(), ...followClosedExtraWells()];
 }
 function followTotals() {
   return totalsFor(followWells());
@@ -1169,7 +1161,7 @@ function followTotals() {
 /* تشغيل/توقف آبار المتابعة في نفس الصفحة الواحدة: الحالة الافتراضية من
    بيانات البئر (Producer وشغال بمعدل = تشغيل، غير كده = توقف/مغلق)،
    وأي دوس على الأخضر أو الأحمر اختيار محلي على جهاز اللي داس بس. */
-const FOLLOW_RUN_KEY = "cpf2-follow-run-local-v1";
+const FOLLOW_RUN_KEY = "cpf2-follow-run-local-v2";
 let FOLLOW_RUN_MEM = null;
 function followDefaultRunning(w) {
   if (w && FOLLOW_CLOSED_NAMES.includes(w.name)) return false;
@@ -1217,7 +1209,7 @@ function followWellsTable(wells) {
     const running = followIsRunning(w);
     return `<tr class="clickable${wellHighlightClass(w)}${running ? "" : " follow-closed-row"}" data-well="${esc(w.name)}">
       <td>${i + 1}</td>
-      <td class="well">${esc(w.name)}${wellTagBadge(w)}${is99Badge(w)}${tankBadge(w)}${basinBadge(w)}
+      <td class="well">${esc(w.name)}
         <span class="badge ${running ? "badge-running" : "badge-closed"}">${running ? "شغال" : "مغلق"}</span></td>
       <td><span class="badge">${esc(w.station)}</span></td>
       <td class="num">${fmt(w.bfpd)}</td>
@@ -1237,25 +1229,17 @@ function followWellsTable(wells) {
     </tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function viewFollow() {
-  const sections = followSections();
+  const list = followListWells();
+  const listTotals = totalsFor(list);
   const all = followWells();
   const total = totalsFor(all);
   const runningWells = all.filter((w) => followIsRunning(w));
   const closedWells = all.filter((w) => !followIsRunning(w));
   const running = totalsFor(runningWells);
   const closed = totalsFor(closedWells);
-  const blocks = sections.map((s) => {
-    const t = totalsFor(s.wells);
-    const runCount = s.wells.filter((w) => followIsRunning(w)).length;
-    return `<h3 class="sub">${esc(s.title)} — ${fmtInt(t.count)} بئر
-      <span class="follow-section-state">شغال ${fmtInt(runCount)} · مغلق ${fmtInt(t.count - runCount)}</span></h3>
-    ${partitionBlock(`إجمالي ${s.title}`, t, s.tone)}
-    ${followWellsTable(s.wells)}
-    <div class="follow-under-counts" aria-live="polite">
-      <span class="is-running">عدد الآبار اللي تعمل: <b>${fmtInt(runCount)}</b></span>
-      <span class="is-closed">عدد الآبار المتوقفة: <b>${fmtInt(t.count - runCount)}</b></span>
-    </div>`;
-  }).join("\n");
+  const listRunning = list.filter((w) => followIsRunning(w)).length;
+  const listStopped = list.length - listRunning;
+  const stoppedNames = list.filter((w) => !followIsRunning(w)).map((w) => w.name);
   const runningClosedExtra = followClosedExtraWells().filter((w) => followIsRunning(w));
   const closedBlock = `<h3 class="sub follow-closed-title">الآبار المغلقة — ${fmtInt(closed.count)} بئر</h3>
     ${partitionBlock("إجمالي الآبار المغلقة", closed, "closed")}
@@ -1264,25 +1248,33 @@ function viewFollow() {
     ${runningClosedExtra.length ? `<h3 class="sub">آبار مغلقة أصلًا رجعت تشتغل — ${fmtInt(runningClosedExtra.length)} بئر</h3>
     ${followWellsTable(runningClosedExtra)}` : ""}`;
   return `<h2 class="section">توتال آبار المتابعة</h2>
-  <p class="note">صفحة واحدة مجمعة لآبار المتابعة اللي حددتها تحت بعض ببرتشن،
-    وجنب كل بئر زرار <b class="follow-on-text">تشغيل أخضر</b> وزرار
-    <b class="follow-off-text">توقف أحمر</b> يبينوا حالته ويحدثوا قسم الآبار
-    المغلقة والإجماليات فورًا. الحالة الافتراضية من بيانات البئر، والـ54 بئرًا
-    المغلقين اللي حددتهم متوقفين افتراضيًا في قسم الآبار المغلقة، وأي تغيير
-    محلي على جهاز اللي داس بس. <b>IS-151 برّه صفحة المتابعة بس</b> وباقي
-    حساباته زي ما هي. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
+  <p class="note">آبار المتابعة الـ<b>${fmtInt(list.length)}</b> كلهم في قائمة واحدة
+    تحت بعض من غير تصنيف تنكات ولا أحواض، وجنب كل بئر زرار
+    <b class="follow-on-text">تشغيل أخضر</b> وزرار
+    <b class="follow-off-text">توقف أحمر</b>. اللي تعمل فعليًا من الـ${fmtInt(list.length)}
+    دلوقتي <b>${fmtInt(listRunning)}</b> والمتوقف منهم <b>${fmtInt(listStopped)}</b>${stoppedNames.length ? ` (${stoppedNames.map(esc).join("، ")})` : ""}،
+    وبعدهم الآبار المغلقة. أي تغيير محلي على جهاز اللي داس بس.
+    <b>IS-151 برّه صفحة المتابعة بس</b> وباقي حساباته زي ما هي.
+    بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <div class="follow-state-summary">
-    <div class="follow-state-card is-running"><span>شغال</span><b>${fmtInt(running.count)} بئر</b>
-      <small>جروس ${fmt(running.bfpd)} · زيت ${fmt(running.bopd)} BOPD</small></div>
-    <div class="follow-state-card is-closed"><span>مغلق</span><b>${fmtInt(closed.count)} بئر</b>
+    <div class="follow-state-card is-running"><span>آبار المتابعة في القائمة</span><b>${fmtInt(list.length)} بئر</b>
+      <small>تعمل ${fmtInt(listRunning)} · متوقفة ${fmtInt(listStopped)}</small></div>
+    <div class="follow-state-card is-closed"><span>الآبار المغلقة</span><b>${fmtInt(closed.count)} بئر</b>
       <small>جروس ${fmt(closed.bfpd)} · زيت ${fmt(closed.bopd)} BOPD</small></div>
   </div>
   ${partitionBlock("توتال آبار المتابعة", total, "cpf2")}
   ${partitionBlock("آبار المتابعة الشغالة", running, "running")}
-  ${blocks}
+  <h3 class="sub">آبار المتابعة — ${fmtInt(list.length)} بئر
+    <span class="follow-section-state">تعمل ${fmtInt(listRunning)} · متوقفة ${fmtInt(listStopped)}</span></h3>
+  ${partitionBlock("إجمالي آبار المتابعة الـ" + fmtInt(list.length), listTotals, "cpf2")}
+  ${followWellsTable(list)}
+  <div class="follow-under-counts" aria-live="polite">
+    <span class="is-running">عدد الآبار اللي تعمل: <b>${fmtInt(listRunning)}</b></span>
+    <span class="is-closed">عدد الآبار المتوقفة: <b>${fmtInt(listStopped)}</b></span>
+  </div>
   <div class="follow-under-counts follow-under-total" aria-live="polite">
-    <span class="is-running">عدد الآبار اللي تعمل: <b>${fmtInt(running.count)}</b></span>
-    <span class="is-closed">عدد الآبار المتوقفة: <b>${fmtInt(closed.count)}</b></span>
+    <span class="is-running">عدد الآبار اللي تعمل في التوتال: <b>${fmtInt(running.count)}</b></span>
+    <span class="is-closed">عدد الآبار المتوقفة في التوتال: <b>${fmtInt(closed.count)}</b></span>
   </div>
   ${closedBlock}
   ${partitionBlock("توتال آبار المتابعة — الإجمالي النهائي", total, "all")}`;
