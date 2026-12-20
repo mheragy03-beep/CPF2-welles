@@ -26,7 +26,7 @@ const ICON_TANK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 let DATA = null;
 let BY_NAME = new Map();
-const state = { cpf2Tab: "station", cpf3Tab: "cpf3", transferDir: null, searchQ: "", allFilter: "working" };
+const state = { cpf2Tab: "station", cpf3Tab: "cpf3", transferDir: null, searchQ: "", allFilter: "working", blocksQ: "", blocksFilter: "all", blocksSort: "bopd" };
 
 const $app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
@@ -912,7 +912,7 @@ function viewOverview() {
   <h3 class="sub home-sub">وجهات التحويل</h3>
   ${destinationCards()}
   ${unifiedPartition()}
-  <h3 class="sub home-sub">أقسام الآبار</h3>
+  <h3 class="sub home-sub">برتشن آبار المحطة والمتابعة</h3>
   <div class="section-grid">
     ${sectionCard("#/cpf2", "green", "آبار CPF2",
       "آبار المحطة 31 في العرض ولوح SRP ومجموعة IS-99 والأحواض",
@@ -926,13 +926,18 @@ function viewOverview() {
     ${sectionCard("#/basins", "teal", "آبار على أحواض",
       `${fmtInt(basinTotals.count)} على حوض${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
       fmt(basinTotals.bopd), "BOPD")}
-    ${sectionCard("#/loading", "green", "التحميل",
-      "متر مكعب في 24 ساعة بعد التحويلات",
-      fmt(currentM3), "م³")}
-    ${sectionCard("#/tank-groups", "teal", "مجموعات التنكات",
+  </div>
+  <h3 class="sub home-sub">برتشن البلوكات والتنكات</h3>
+  <div class="section-grid">
+    ${blocksHomeCard()}
+    ${namedTankGroupsHomeCard()}
+    ${sectionCard("#/tank-groups", "teal", "مجموع التنكات",
       "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
       tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
       tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
+    ${sectionCard("#/loading", "green", "التحميل",
+      "متر مكعب في 24 ساعة بعد التحويلات",
+      fmt(currentM3), "م³")}
   </div>
   <p class="note home-note">الدوس على أي بطاقة يفتح قسمها، وأي دوس في التطبيق محلي على جهاز اللي داس بس. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
@@ -1911,6 +1916,291 @@ function viewTankGroups() {
     ولا في البيانات ولا بتظهر عند حد تاني.</p>`;
 }
 
+
+/* برتشن البلوكات + مجموعات التنكات المسماة زي الداخلي، أقسام عرض
+   منفصلة برّه قوة المحطة والتحميل. بياناتهم في data.json من Scimitar
+   قراءة فقط وبتتحدث مع التصدير/المزامنة. أي إدخال معدل في مجموعات
+   التنكات محلي على جهاز اللي كتب بس (localStorage). */
+const BLOCK_ORDER = ["A","B","C","D","E","F","G","I","J","K","L","M","ZSB1","ZSB2"];
+function blocksData() {
+  return DATA.blocks || { date: DATA.meta.data_date, date_ar: DATA.meta.data_date_ar,
+    sourceTotal: 0, headerRows: 0, wells: [] };
+}
+function blockWellsAll() { return blocksData().wells || []; }
+function blockStatusKey(w) { return String(w.status || "").toLowerCase(); }
+function blockStatusLabel(w) {
+  const k = blockStatusKey(w);
+  return k === "producer" ? "شغالة" : k === "steaming" ? "حقن بخار"
+    : k === "soaking" ? "نقع" : k === "venting" ? "تنفيس"
+    : k === "troubleshooting" ? "أعطال" : (w.status || "—");
+}
+function blockCategory(w) {
+  if (w.recordDate !== blocksData().date) return "old";
+  return blockStatusKey(w) === "producer" ? "current" : "today";
+}
+function blockTotals(wells) {
+  const current = wells.filter((w) => blockCategory(w) === "current");
+  const sum = (key) => current.reduce((a, w) => a + (Number(w[key]) || 0), 0);
+  const bfpd = sum("bfpd"), bopd = sum("bopd");
+  return { count: wells.length, current: current.length,
+    today: wells.filter((w) => blockCategory(w) === "today").length,
+    old: wells.filter((w) => blockCategory(w) === "old").length,
+    bfpd, bopd, water: bfpd - bopd,
+    wc: bfpd > 0 ? (bfpd - bopd) / bfpd * 100 : null };
+}
+function blocksHomeCard() {
+  const wells = blockWellsAll(), t = blockTotals(wells);
+  const blocks = new Set(wells.map((w) => w.block)).size;
+  return sectionCard("#/blocks", "gold", "برتشن البلوكات",
+    `${fmtInt(blocks)} بلوك · ${fmtInt(t.count)} بئر · شغالة حاليًا ${fmtInt(t.current)} · سجل قديم ${fmtInt(t.old)}`,
+    fmt(t.bopd), "BOPD");
+}
+function blockFilterCounts(wells) {
+  const by = (fn) => wells.filter(fn).length;
+  return { all: wells.length,
+    current: by((w) => blockCategory(w) === "current"),
+    today: by((w) => blockCategory(w) === "today"),
+    old: by((w) => blockCategory(w) === "old"),
+    steaming: by((w) => blockStatusKey(w) === "steaming"),
+    soaking: by((w) => blockStatusKey(w) === "soaking"),
+    venting: by((w) => blockStatusKey(w) === "venting"),
+    troubleshooting: by((w) => blockStatusKey(w) === "troubleshooting") };
+}
+function filteredBlockWells(wells) {
+  const q = normalizeName(state.blocksQ), raw = String(state.blocksQ || "").trim();
+  const f = state.blocksFilter || "all";
+  let out = wells.filter((w) => {
+    if (f === "current" || f === "today" || f === "old") {
+      if (blockCategory(w) !== f) return false;
+    } else if (f !== "all" && blockStatusKey(w) !== f) return false;
+    if (!q && !raw) return true;
+    return normalizeName(w.name).includes(q) || normalizeName(w.block) === q
+      || blockStatusLabel(w).includes(raw);
+  });
+  const num = (w, k) => Number(w[k]) || 0;
+  out = [...out].sort((a, b) =>
+    state.blocksSort === "bfpd" ? num(b, "bfpd") - num(a, "bfpd")
+    : state.blocksSort === "name" ? a.name.localeCompare(b.name, "en", { numeric: true })
+    : state.blocksSort === "recordDate"
+      ? String(b.recordDate).localeCompare(String(a.recordDate)) || num(b, "bopd") - num(a, "bopd")
+      : num(b, "bopd") - num(a, "bopd"));
+  return out;
+}
+function blocksControls(wells) {
+  const c = blockFilterCounts(wells), f = state.blocksFilter || "all";
+  const chip = (key, label) => `<button type="button" class="unified-chip${f === key ? " active" : ""}"
+    data-blocks-filter="${key}" aria-pressed="${f === key}">${label} ${fmtInt(c[key])}</button>`;
+  const opt = (key, label) => `<option value="${key}"${state.blocksSort === key ? " selected" : ""}>${label}</option>`;
+  return `<form class="search-box blocks-search" id="blocks-search-form">
+      <input id="blocks-search-input" type="search" autocomplete="off"
+        placeholder="ابحث باسم البئر أو البلوك أو الحالة…" value="${esc(state.blocksQ)}">
+      <button type="submit">بحث</button></form>
+    <div class="unified-chips" role="group" aria-label="فلتر حالة آبار البلوكات">
+      ${chip("all", "الكل")}${chip("current", "شغالة حاليًا")}${chip("today", "مش شغالة اليوم")}
+      ${chip("old", "سجل قديم")}${chip("steaming", "حقن بخار")}${chip("soaking", "نقع")}
+      ${chip("venting", "تنفيس")}${chip("troubleshooting", "أعطال")}</div>
+    <label class="blocks-sort">ترتيب حسب
+      <select id="blocks-sort">${opt("bopd", "صافي الزيت")}${opt("bfpd", "الجروس")}
+      ${opt("name", "اسم البئر")}${opt("recordDate", "آخر سجل")}</select></label>`;
+}
+function blockWellCard(w, i) {
+  const cat = blockCategory(w);
+  const water = w.bwpd !== null && w.bwpd !== undefined ? w.bwpd
+    : (w.bfpd !== null && w.bopd !== null && w.bfpd !== undefined && w.bopd !== undefined
+       ? w.bfpd - w.bopd : null);
+  const catBadge = cat === "current"
+    ? `<span class="badge badge-running">شغالة حاليًا</span>`
+    : cat === "old" ? `<span class="badge badge-block-old">سجل قديم</span>`
+    : `<span class="badge badge-block-today">مش شغالة اليوم</span>`;
+  return `<article class="unified-well block-well is-${cat}">
+    <div class="unified-well-head">
+      <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
+      <span class="unified-well-name">${esc(w.name)}</span>
+      ${catBadge}
+      <span class="unified-badges"><span class="badge badge-block">بلوك ${esc(w.block)}</span>
+      <span class="badge badge-block-status status-${esc(blockStatusKey(w))}">${esc(blockStatusLabel(w))}</span></span>
+    </div>
+    <div class="unified-rates">
+      <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
+      <span>صافي الزيت <b>${fmt(w.bopd)}</b> BOPD</span>
+      <span>المياه <b>${fmt(water)}</b></span>
+      <span>الواتر كات <b>${w.wc === null || w.wc === undefined ? "—" : fmt(w.wc) + "%"}</b></span>
+      <span>الحرارة <b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</b></span>
+      <span>سيكل البخار <b>${fmtInt(w.steam)}</b></span>
+      <span>ضغط رأس البئر WHP <b>${w.whp === null || w.whp === undefined || w.whp === "" ? "—" : esc(w.whp)} PSI</b></span>
+      <span>ضغط الحقن InjP <b>${w.injP === null || w.injP === undefined ? "—" : fmtInt(w.injP)} PSI</b></span>
+      <span>آخر سجل <b>${esc(w.recordDate || "—")}</b></span>
+    </div>
+    ${cat === "old" ? `<p class="note block-old-note">سجل قديم — آخر حالة ${esc(blockStatusLabel(w))} بتاريخ ${esc(w.recordDate)}، ومعدلاته برّه الإنتاج الحالي.</p>` : ""}
+    ${blockStatusKey(w) === "troubleshooting" ? `<p class="note">سبب العطل مش مسجل في Scimitar؛ المسجل حالة أعطال بس.</p>` : ""}
+  </article>`;
+}
+function blockSummaryTiles(t, totalLabel) {
+  return `<div class="blocks-summary">
+    <div class="blocks-tile is-current"><span>شغالة حاليًا</span><b>${fmtInt(t.current)} بئر</b>
+      <small>جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} · واتر كات ${t.wc === null ? "—" : fmt(t.wc) + "%"}</small></div>
+    <div class="blocks-tile is-today"><span>مش شغالة في بيانات اليوم</span><b>${fmtInt(t.today)} بئر</b>
+      <small>حقن ونقع وتنفيس وأعطال بتاريخ البيانات</small></div>
+    <div class="blocks-tile is-old"><span>سجل قديم</span><b>${fmtInt(t.old)} بئر</b>
+      <small>آخر سجلها أقدم من تاريخ البيانات ومعدلاتها برّه الإنتاج الحالي</small></div>
+    <div class="blocks-tile"><span>${esc(totalLabel)}</span><b>${fmtInt(t.count)} بئر</b>
+      <small>بيانات ${esc(blocksData().date_ar || blocksData().date)}</small></div>
+  </div>`;
+}
+function viewBlocks() {
+  const wells = blockWellsAll(), t = blockTotals(wells), bd = blocksData();
+  const searching = !!(state.blocksQ || (state.blocksFilter && state.blocksFilter !== "all"));
+  const shown = filteredBlockWells(wells);
+  const cards = BLOCK_ORDER.filter((b) => wells.some((w) => w.block === b)).map((b) => {
+    const arr = wells.filter((w) => w.block === b), bt = blockTotals(arr);
+    return `<a class="block-card" href="#/block/${encodeURIComponent(b)}">
+      <span class="block-card-head"><b>بلوك ${esc(b)}</b><span>افتح ‹</span></span>
+      <span class="block-card-counts">${fmtInt(bt.count)} بئر · شغالة حاليًا ${fmtInt(bt.current)} · مش شغالة اليوم ${fmtInt(bt.today)} · سجل قديم ${fmtInt(bt.old)}</span>
+      <span class="block-card-rates">جروس حالي ${fmt(bt.bfpd)} BFPD · صافي زيت ${fmt(bt.bopd)} BOPD</span></a>`;
+  }).join("");
+  return `<h2 class="section">برتشن البلوكات</h2>
+  <p class="note">كل بلوك في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)})؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(wells.length)}.</p>
+  ${blockSummaryTiles(t, "كل آبار البلوكات")}
+  ${blocksControls(wells)}
+  ${searching ? `<h3 class="sub">نتيجة البحث والفلتر — ${fmtInt(shown.length)} بئر</h3>
+      ${shown.length ? `<div class="unified-list">${shown.map(blockWellCard).join("")}</div>`
+        : `<p class="empty">مفيش آبار مطابقة للبحث أو الفلتر.</p>`}`
+    : `<h3 class="sub">البلوكات</h3><div class="block-grid">${cards}</div>`}`;
+}
+function viewBlock(block) {
+  const wells = blockWellsAll().filter((w) => w.block === block);
+  if (!wells.length) return `<p class="empty">البلوك ده مش موجود في البيانات.</p>
+    <p><a class="back" href="#/blocks">← رجوع لبرتشن البلوكات</a></p>`;
+  const t = blockTotals(wells);
+  const searching = !!(state.blocksQ || (state.blocksFilter && state.blocksFilter !== "all"));
+  const shown = filteredBlockWells(wells);
+  let body;
+  if (searching) {
+    body = shown.length ? `<div class="unified-list">${shown.map(blockWellCard).join("")}</div>`
+      : `<p class="empty">مفيش آبار مطابقة للبحث أو الفلتر في البلوك ده.</p>`;
+  } else {
+    let offset = 0;
+    const group = (title, cat) => {
+      const arr = filteredBlockWells(wells.filter((w) => blockCategory(w) === cat));
+      if (!arr.length) return "";
+      const html = `<h3 class="sub">${title} — ${fmtInt(arr.length)} بئر</h3>
+        <div class="unified-list">${arr.map((w, i) => blockWellCard(w, offset + i)).join("")}</div>`;
+      offset += arr.length; return html;
+    };
+    body = group("الشغالة حاليًا", "current")
+      + group("اللي مش شغالة في بيانات اليوم", "today")
+      + group("السجل القديم", "old");
+  }
+  return `<p><a class="back" href="#/blocks">← برتشن البلوكات</a></p>
+  <h2 class="section">بلوك ${esc(block)}</h2>
+  <p class="note">إجمالي البلوك محسوب من الشغالة حاليًا بس. ضغط رأس البئر WHP وضغط الحقن InjP ظاهرين في كارت كل بئر بكل الحالات، والشرطة معناها مش مسجل.</p>
+  ${blockSummaryTiles(t, "كل آبار البلوك")}
+  ${blocksControls(wells)}
+  ${body}`;
+}
+
+const NAMED_TANK_GROUPS_KEY = "cpf2-named-tank-groups-local-v1";
+function tankGroupsData() {
+  return DATA.tankGroups || { date: DATA.meta.data_date, date_ar: DATA.meta.data_date_ar, groups: [], wells: [] };
+}
+function namedTankGroupWells(group) {
+  const byName = new Map((tankGroupsData().wells || []).map((w) => [w.name, w]));
+  return (group.wells || []).map((n) => byName.get(n)).filter(Boolean);
+}
+function namedTankGroupTotals(group) {
+  const wells = namedTankGroupWells(group);
+  const sum = (k) => wells.reduce((a, w) => a + (Number(w[k]) || 0), 0);
+  const bfpd = sum("bfpd"), bopd = sum("bopd");
+  return { count: wells.length, bfpd, bopd, water: bfpd - bopd,
+    wc: bfpd > 0 ? (bfpd - bopd) / bfpd * 100 : null };
+}
+function loadNamedTankInputs() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(NAMED_TANK_GROUPS_KEY) || "{}") || {}; }
+  catch (e) { saved = {}; }
+  const out = {};
+  for (const g of tankGroupsData().groups || []) {
+    const s = saved[g.id] || {};
+    out[g.id] = { m3: s.m3 ?? "", hours: s.hours ?? "", factor: s.factor ?? "1" };
+  }
+  return out;
+}
+function saveNamedTankInputs(inputs) {
+  try { localStorage.setItem(NAMED_TANK_GROUPS_KEY, JSON.stringify(inputs)); } catch (e) {}
+}
+function namedTankBbl(row) {
+  const m3 = parseFloat(row.m3), hours = parseFloat(row.hours), factor = parseFloat(row.factor);
+  if ([m3, hours, factor].some((v) => Number.isNaN(v)) || hours <= 0) return null;
+  return m3 * 24 * 6.2898 * factor / hours;
+}
+function namedTankTotalBbl(inputs) {
+  const vals = Object.values(inputs || loadNamedTankInputs()).map(namedTankBbl).filter((v) => v !== null);
+  return vals.length ? vals.reduce((a, v) => a + v, 0) : null;
+}
+function namedTankGroupsHomeCard() {
+  const groups = tankGroupsData().groups || [];
+  const total = namedTankTotalBbl();
+  return sectionCard("#/named-tank-groups", "teal", "مجموعات التنكات",
+    `${fmtInt(groups.length)} مجموعة · كل مجموعة صفحة لوحدها بالمعدل وآبارها`,
+    total === null ? fmtInt(groups.length) : fmt(total),
+    total === null ? "مجموعات" : "BBL");
+}
+function viewNamedTankGroups() {
+  const groups = tankGroupsData().groups || [], inputs = loadNamedTankInputs();
+  const total = namedTankTotalBbl(inputs);
+  const cards = groups.map((g) => {
+    const t = namedTankGroupTotals(g), bbl = namedTankBbl(inputs[g.id]);
+    return `<a class="block-card tank-group-card" href="#/tank-group/${encodeURIComponent(g.id)}">
+      <span class="block-card-head"><b>${esc(g.name)}</b><span>افتح ‹</span></span>
+      <span class="block-card-counts">${g.wells.length ? `${fmtInt(t.count)} بئر · جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD` : "صفحة حساب المعدل بس"}</span>
+      <span class="block-card-rates">${esc(g.note || "")}${bbl === null ? "" : ` · BBL ${fmt(bbl)}`}</span></a>`;
+  }).join("");
+  return `<h2 class="section">مجموعات التنكات</h2>
+  <p class="note">كل مجموعة في صفحة لوحدها: معدل M3 وعدد الساعات وFactor بيبدأ بـ1، وBBL بيتحسب بصيغة معدل M3 × 24 × 6.2898 × Factor ÷ عدد الساعات. إدخالاتك محلية على جهازك بس ومش بتظهر عند حد تاني. بيانات الآبار ${esc(tankGroupsData().date_ar || tankGroupsData().date)} من Scimitar قراءة فقط. دي غير «مجموع التنكات» Group-7 وGroup-102 وGroup-zs-35.</p>
+  <div class="blocks-summary"><div class="blocks-tile is-current"><span>إجمالي BBL لكل المجموعات</span>
+    <b id="named-tank-total">${total === null ? "—" : fmt(total)} BBL</b>
+    <small>بيتحسب من إدخالاتك المحلية على الجهاز ده بس</small></div></div>
+  <div class="block-grid">${cards}</div>
+  <button type="button" class="loading-clear" id="named-tank-clear-all">مسح كل إدخالات المجموعات</button>`;
+}
+function viewNamedTankGroup(id) {
+  const group = (tankGroupsData().groups || []).find((g) => g.id === id);
+  if (!group) return `<p class="empty">المجموعة دي مش موجودة.</p>
+    <p><a class="back" href="#/named-tank-groups">← رجوع لمجموعات التنكات</a></p>`;
+  const wells = namedTankGroupWells(group), t = namedTankGroupTotals(group);
+  const row = loadNamedTankInputs()[group.id], bbl = namedTankBbl(row);
+  const field = (key, label, step) => `<label class="named-tank-field"><span>${label}</span>
+    <input class="named-tank-input" data-named-tank-field="${key}" type="number" inputmode="decimal"
+      min="0" step="${step}" value="${esc(row[key])}"></label>`;
+  const wellCards = wells.map((w, i) => `<article class="unified-well">
+    <div class="unified-well-head"><span class="well-serial">${i + 1}</span>
+      <span class="unified-well-name">${esc(w.name)}</span>
+      <span class="unified-badges"><span class="badge badge-block">${esc(group.name)}</span></span></div>
+    <div class="unified-rates">
+      <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
+      <span>صافي الزيت <b>${fmt(w.bopd)}</b> BOPD</span>
+      <span>المياه <b>${fmt(w.water)}</b></span>
+      <span>الواتر كات <b>${w.wc === null || w.wc === undefined ? "—" : fmt(w.wc) + "%"}</b></span>
+      <span>الحرارة <b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</b></span>
+      <span>سيكل البخار <b>${fmtInt(w.steam)}</b></span>
+    </div></article>`).join("");
+  return `<p><a class="back" href="#/named-tank-groups">← مجموعات التنكات</a></p>
+  <h2 class="section">${esc(group.name)}</h2>
+  <p class="note">${esc(group.note || "")} بيانات ${esc(tankGroupsData().date_ar || tankGroupsData().date)}.</p>
+  <form id="named-tank-form" data-named-tank-group="${esc(group.id)}">
+    <div class="named-tank-fields">
+      ${field("m3", "معدل M3", "0.01")}${field("hours", "عدد الساعات", "0.01")}${field("factor", "Factor", "0.01")}
+      <div class="named-tank-result"><span>BBL</span><b id="named-tank-bbl">${bbl === null ? "—" : fmt(bbl)}</b></div>
+    </div>
+    <button type="button" class="loading-clear" id="named-tank-clear">مسح إدخالات المجموعة</button>
+  </form>
+  <p class="note">الإدخالات بتتحفظ محليًا على جهاز اللي كتب بس — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
+  ${wells.length ? `<h3 class="sub">آبار المجموعة — ${fmtInt(t.count)} بئر</h3>
+    <p class="note">إجمالي الآبار: جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} برميل/يوم · واتر كات ${t.wc === null ? "—" : fmt(t.wc) + "%"}.</p>
+    <div class="unified-list">${wellCards}</div>`
+    : `<p class="empty">قائمة آبار المجموعة لسه ما اتبعتتش، فالصفحة دي لحساب المعدل بس ومش مخترعين آبارها.</p>`}`;
+}
+
 function normalizeName(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
@@ -1931,15 +2221,28 @@ function searchWells(q) {
 function viewSearch() {
   const q = state.searchQ;
   const results = searchWells(q);
+  const needle = normalizeName(q);
+  const blockResults = needle ? blockWellsAll().filter((w) =>
+    normalizeName(w.name).includes(needle)) : [];
+  const tankResults = needle ? (tankGroupsData().groups || []).flatMap((g) =>
+    namedTankGroupWells(g).filter((w) => normalizeName(w.name).includes(needle))
+      .map((w) => ({ group: g, well: w }))) : [];
   return `<h2 class="section">بحث عن بئر</h2>
   <form class="search-box" id="search-form">
     <input id="search-input" type="search" autocomplete="off"
       placeholder="اسم البئر أو رقمه… مثال: IS-415 أو 415" value="${esc(q)}">
     <button type="submit">بحث</button>
   </form>
-  ${q ? (results.length
-      ? `<p class="note">لقينا ${results.length} بئر. دوس على البئر لعرض بياناته كاملة.</p>
-         ${wellsTable(results, { station: true })}`
+  ${q ? ((results.length || blockResults.length || tankResults.length)
+      ? `${results.length ? `<p class="note">لقينا ${results.length} بئر في آبار المحطة وCPF-3. دوس على البئر لعرض بياناته كاملة.</p>
+         ${wellsTable(results, { station: true })}` : ""}
+         ${blockResults.length ? `<h3 class="sub">من برتشن البلوكات — ${fmtInt(blockResults.length)} بئر</h3>
+           <div class="unified-list">${blockResults.map(blockWellCard).join("")}</div>` : ""}
+         ${tankResults.length ? `<h3 class="sub">من مجموعات التنكات — ${fmtInt(tankResults.length)} بئر</h3>
+           <div class="block-grid">${tankResults.map(({ group, well }) =>
+             `<a class="block-card" href="#/tank-group/${encodeURIComponent(group.id)}">
+               <span class="block-card-head"><b>${esc(well.name)}</b><span>افتح ‹</span></span>
+               <span class="block-card-counts">${esc(group.name)} · جروس ${fmt(well.bfpd)} BFPD · صافي زيت ${fmt(well.bopd)} BOPD</span></a>`).join("")}</div>` : ""}`
       : `<p class="empty">مفيش بئر بالاسم أو الرقم ده.</p>`)
     : `<p class="empty">اكتب اسم البئر أو رقمه وهتظهر بياناته.</p>`}`;
 }
@@ -2030,6 +2333,7 @@ const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: v
                  cpf3: viewStation3, transfer: viewAll, tanks: viewAll,
                  basins: viewBasins, follow: viewFollow,
                  loading: viewLoading, "tank-groups": viewTankGroups,
+                 blocks: viewBlocks, "named-tank-groups": viewNamedTankGroups,
                  search: viewSearch };
 
 function render() {
@@ -2040,12 +2344,14 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["top30", "cpf2", "station3", "tank-is140", "tank-zs35", "basins", "tank-groups", "follow"].includes(route));
+    ["top30", "cpf2", "station3", "tank-is140", "tank-zs35", "basins", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
   $app.innerHTML = route === "well"
     ? viewWell(decodeURIComponent(arg || ""))
+    : route === "block" ? viewBlock(decodeURIComponent(arg || ""))
+    : route === "tank-group" ? viewNamedTankGroup(decodeURIComponent(arg || ""))
     : (ROUTES[route] || viewOverview)();
   bind();
   window.scrollTo({ top: 0 });
@@ -2205,6 +2511,46 @@ function bind() {
       fields[0].focus();
     });
   }
+  const bf = document.getElementById("blocks-search-form");
+  if (bf) {
+    const input = document.getElementById("blocks-search-input");
+    bf.addEventListener("submit", (e) => { e.preventDefault(); state.blocksQ = input.value; render(); });
+    input.addEventListener("input", () => {
+      state.blocksQ = input.value;
+      const keep = input.value;
+      render();
+      const again = document.getElementById("blocks-search-input");
+      if (again) { again.focus(); again.value = keep; again.setSelectionRange(keep.length, keep.length); }
+    });
+  }
+  $app.querySelectorAll("[data-blocks-filter]").forEach((b) =>
+    b.addEventListener("click", () => { state.blocksFilter = b.dataset.blocksFilter; render(); }));
+  const bs = document.getElementById("blocks-sort");
+  if (bs) bs.addEventListener("change", () => { state.blocksSort = bs.value; render(); });
+  const ntf = document.getElementById("named-tank-form");
+  if (ntf) {
+    const gid = ntf.dataset.namedTankGroup;
+    const fields = [...ntf.querySelectorAll(".named-tank-input")];
+    const update = () => {
+      const inputs = loadNamedTankInputs();
+      fields.forEach((f) => { inputs[gid][f.dataset.namedTankField] = f.value.trim(); });
+      saveNamedTankInputs(inputs);
+      const bbl = namedTankBbl(inputs[gid]);
+      document.getElementById("named-tank-bbl").textContent = bbl === null ? "—" : fmt(bbl);
+    };
+    ntf.addEventListener("submit", (e) => e.preventDefault());
+    fields.forEach((f) => f.addEventListener("input", update));
+    document.getElementById("named-tank-clear").addEventListener("click", () => {
+      fields.forEach((f) => { f.value = f.dataset.namedTankField === "factor" ? "1" : ""; });
+      update(); fields[0].focus();
+    });
+  }
+  const ntClearAll = document.getElementById("named-tank-clear-all");
+  if (ntClearAll) ntClearAll.addEventListener("click", () => {
+    const inputs = loadNamedTankInputs();
+    Object.keys(inputs).forEach((id) => { inputs[id] = { m3: "", hours: "", factor: "1" }; });
+    saveNamedTankInputs(inputs); render();
+  });
   const sf = document.getElementById("search-form");
   if (sf) {
     const input = document.getElementById("search-input");

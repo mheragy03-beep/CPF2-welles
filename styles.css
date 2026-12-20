@@ -1448,3 +1448,40 @@ tbody tr.clickable:active { background: var(--cream-2); }
   .top-actions .top-btn span{display:none}
   .top-actions .top-btn{padding:.45rem .55rem}
 }
+
+
+/* برتشن البلوكات + مجموعات التنكات المسماة + تنظيم البرتشنات */
+.more-group-title{grid-column:1/-1;font-weight:950;color:var(--navy);margin-top:.35rem}
+.blocks-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+.blocks-tile{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--line);border-radius:18px;padding:.85rem 1rem;box-shadow:var(--shadow)}
+.blocks-tile span{display:block;font-weight:900;color:var(--muted)}
+.blocks-tile b{display:block;font-size:1.45rem;line-height:1.3;color:var(--navy)}
+.blocks-tile small{font-weight:800;color:var(--muted);line-height:1.6}
+.blocks-tile.is-current{border-top-color:#159947}.blocks-tile.is-current b{color:#0d7a36}
+.blocks-tile.is-today{border-top-color:#d9a441}.blocks-tile.is-old{border-top-color:#b42318}.blocks-tile.is-old b{color:#b42318}
+.block-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.8rem 0 1rem}
+.block-card{display:flex;flex-direction:column;gap:.3rem;padding:1rem;border-radius:18px;background:var(--card);border:2px solid var(--line);text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.block-card:active{filter:brightness(.97)}
+.block-card-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.block-card-head b{font-size:1.2rem;color:var(--navy);direction:ltr;unicode-bidi:isolate}
+.tank-group-card .block-card-head b{direction:rtl}
+.block-card-head span{font-weight:900;color:var(--teal)}
+.block-card-counts{font-weight:900;color:var(--ink);line-height:1.6}
+.block-card-rates{font-weight:750;color:var(--muted);line-height:1.6}
+.blocks-search{margin-top:.8rem}
+.blocks-sort{display:flex;align-items:center;gap:.6rem;font-weight:900;color:var(--navy);margin:.4rem 0 1rem}
+.blocks-sort select{font:inherit;font-weight:900;min-height:48px;border-radius:14px;border:2px solid var(--teal);background:var(--card);color:var(--ink);padding:.45rem .8rem}
+.badge-block{background:#6a4bb5;border-color:#6a4bb5;color:#fff;direction:ltr;unicode-bidi:isolate}
+.badge-block-old{background:#b42318;border-color:#b42318;color:#fff}
+.badge-block-today{background:#d9a441;border-color:#d9a441;color:#3d2a00}
+.badge-block-status{background:var(--cream,#f6f1e2);border-color:var(--line);color:var(--navy)}
+.badge-block-status.status-troubleshooting{background:#fdecea;border-color:#f3b8b2;color:#b42318}
+.badge-block-status.status-steaming{background:#fff3d6;border-color:#e5c15c;color:#7a5200}
+.badge-block-status.status-venting{background:#e8f0fe;border-color:#9db9ec;color:#174a8b}
+.block-well.is-old{opacity:.78;border-color:#f0c7c2}
+.block-old-note{color:#b42318;font-weight:800}
+.named-tank-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+.named-tank-field,.named-tank-result{display:flex;flex-direction:column;gap:.35rem;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:.85rem 1rem;box-shadow:var(--shadow);font-weight:900;color:var(--muted)}
+.named-tank-field input{font:inherit;font-size:1.2rem;font-weight:900;min-height:52px;border-radius:14px;border:2px solid var(--teal);padding:.45rem .7rem;color:var(--ink);background:#fff;width:100%}
+.named-tank-result b{font-size:1.55rem;color:var(--deep,#0a5c33);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.blocks-summary,.block-grid{grid-template-columns:1fr}.named-tank-fields{grid-template-columns:1fr 1fr}.blocks-sort select{flex:1}}
