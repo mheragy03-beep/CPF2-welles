@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="styles.css?v=46">
 </head>
 <body>
 <header class="topbar">
@@ -40,9 +40,6 @@
   <a href="#/all" data-route="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>الآبار</span></a>
   <a href="#/top30" data-route="top30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg><span>أفضل 30</span></a>
   <a href="#/cpf2" data-route="cpf2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg><span>CPF2</span></a>
-  <a href="#/cpf3" data-route="cpf3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>CPF-3</span></a>
-  <a href="#/transfer" data-route="transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="M14 3l4 4-4 4"/><path d="M20 17H7"/><path d="M10 13l-4 4 4 4"/></svg><span>تحويل</span></a>
-  <a href="#/tanks" data-route="tanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span>التنكات</span></a>
   <a href="#/basins" data-route="basins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2.5 0 2.5 1.6 5 1.6S10.5 18 13 18s2.5 1.6 5 1.6 2.5-1.6 3-1.6"/><path d="M3 12c2.5 0 2.5 1.6 5 1.6S10.5 12 13 12s2.5 1.6 5 1.6 2.5-1.6 3-1.6"/><path d="M5 8V5h14v3"/></svg><span>آبار على أحواض</span></a>
   <a href="#/follow" data-route="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>توتال المتابعة</span></a>
   <a href="#/tank-groups" data-route="tank-groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9"/><path d="M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3v11"/><path d="M4 20c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 14.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>مجموعات التنكات</span></a>
@@ -71,13 +68,12 @@
     <div class="more-grid">
       <a href="#/top30" data-route="top30">أفضل 30</a>
       <a href="#/cpf2" data-route="cpf2">آبار CPF2</a>
-      <a href="#/cpf3" data-route="cpf3">آبار CPF-3</a>
-      <a href="#/transfer" data-route="transfer">التحويل</a>
-      <a href="#/tanks" data-route="tanks">تحويلات التنكات</a>
+      <a href="#/station3" data-route="station3">صفحة محطة 3</a>
+      <a href="#/tank-is140" data-route="tank-is140">صفحة تنكات IS-140</a>
+      <a href="#/tank-zs35" data-route="tank-zs35">صفحة تنكات ZS-35</a>
       <a href="#/basins" data-route="basins">آبار على أحواض</a>
       <a href="#/follow" data-route="follow">توتال آبار المتابعة</a>
       <a href="#/tank-groups" data-route="tank-groups">مجموعات التنكات</a>
-      <a href="files/">ملفات الشغل</a>
     </div>
   </div>
 </div>
@@ -87,6 +83,6 @@
   <p id="counting-note"></p>
 </footer>
 
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>
