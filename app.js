@@ -376,15 +376,23 @@ function tankBadge(w) {
 }
 
 /* آبار على أحواض اللي حددها المستخدم افتراضيًا: IS-22 وIS-414 وIS-413
-   وIS-375 وIS-293. جنب كل بئر في برتشن جميع الآبار زرار حوض: طول ما
-   مضيء البئر على حوض وبرّه قوة المحطة وكامل القوة والتحميل بعدده
-   وجروسه وزيته، ودوسة تانية تطفيه وترجّعه للمحطة فيدخل الحساب لو
-   شغال ومش متحول. الاختيار محلي على جهاز اللي داس بس (localStorage). */
+   وIS-375 وIS-293. زرار «على حوض» جنب كل آبار محطة 2 بس في برتشن
+   جميع الآبار (مش جنب آبار CPF-3): الدوس يخفي البئر من جميع الآبار
+   ويظهرها في برتشن الأحواض، ويخصم عددها وجروسها وصافي زيتها من توتال
+   المحطة وقوتها الحالية وكامل قوتها والتحميل. «رجوع للمحطة» من برتشن
+   الأحواض يرجّعها لجميع الآبار والحسابات. الاختيار محلي على جهاز اللي
+   داس بس (localStorage) — مفيش كتابة في الشيت أو data.json. */
 const BASIN_WELLS = ["IS-22", "IS-414", "IS-413", "IS-375", "IS-293"];
 const BASIN_KEY = "cpf2-basin-local-v1";
 let BASIN_MEM = null;
 function basinWells() {
   return BASIN_WELLS.map((n) => BY_NAME.get(n)).filter(Boolean);
+}
+/* آبار محطة 2 اللي ليها زرار حوض: آبار المحطة الـ27 + آبار الأحواض
+   الافتراضية اللي برّه مجموعة المحطة (IS-22 وIS-414 وIS-413 وIS-293).
+   آبار CPF-3 وIS-99 والمتابعة ملهاش زرار حوض. */
+function isStation2Well(w) {
+  return !!w && ((w.groups || []).includes("station") || BASIN_WELLS.includes(w.name));
 }
 function loadBasinChoices() {
   let raw = BASIN_MEM;
@@ -398,7 +406,9 @@ function loadBasinChoices() {
     choices[name] = savedChoices[name] === undefined ? true : !!savedChoices[name];
   }
   for (const [name, value] of Object.entries(savedChoices)) {
-    if (BY_NAME.has(name)) choices[name] = !!value;
+    /* اختيارات حوض قديمة لآبار CPF-3 (قبل قصر الزرار على محطة 2)
+       ما تتطبقش، عشان ما تخصمش بئر ملهاش زرار رجوع في البرتشن. */
+    if (isStation2Well(BY_NAME.get(name))) choices[name] = !!value;
   }
   return choices;
 }
@@ -407,17 +417,23 @@ function saveBasinChoices(choices) {
   try { window.localStorage.setItem(BASIN_KEY, BASIN_MEM); } catch (e) { /* in-memory */ }
 }
 function setBasinChoice(name, onBasin) {
-  if (!BY_NAME.has(name)) return;
+  if (!isStation2Well(BY_NAME.get(name))) return;
   const choices = loadBasinChoices();
   choices[name] = !!onBasin;
   saveBasinChoices(choices);
+  if (!onBasin) {
+    /* «رجوع للمحطة» رجوع كامل: لو البئر كانت متحولة على محطة 3 أو
+       مختارة لتنكات IS-140/ZS-35 ترجع لمحطة 2 وتظهر في جميع الآبار. */
+    if (isTransferred(name)) applyTransfer([name], false);
+    if (TANK_WELLS.includes(name)) setTankChoice(name, "station2");
+  }
 }
 function isOnBasin(w) {
   return !!w && !!loadBasinChoices()[w.name];
 }
 function basinOnWells() {
   const choices = loadBasinChoices();
-  return [...BY_NAME.values()].filter((w) => choices[w.name]);
+  return [...BY_NAME.values()].filter((w) => choices[w.name] && isStation2Well(w));
 }
 function basinReturnedWells() {
   const choices = loadBasinChoices();
@@ -430,9 +446,10 @@ function basinBadge(w) {
     ? ' <span class="badge badge-onstation">رجع للمحطة</span>' : "";
 }
 function basinButton(w) {
+  if (!isStation2Well(w)) return "";
   const onBasin = isOnBasin(w);
   return `<button type="button" class="well-ctl-btn ctl-basin${onBasin && alarmOn() ? " is-lit" : ""}${onBasin ? " active" : ""}"
-      data-basin-well="${esc(w.name)}" data-basin-choice="${onBasin ? "0" : "1"}" aria-pressed="${onBasin}">${onBasin ? "حوض مضيء — رجوع للمحطة" : "حوض مطفي — تحويل على حوض"}</button>`;
+      data-basin-well="${esc(w.name)}" data-basin-choice="${onBasin ? "0" : "1"}" aria-pressed="${onBasin}">${onBasin ? "رجوع للمحطة" : "على حوض"}</button>`;
 }
 
 
@@ -712,16 +729,18 @@ function sectionCard(href, tone, title, sub, value, unit) {
 }
 
 /* التنظيم الجديد زي الداخلي: برتشن واحد يضم جميع الآبار الظاهرة على
-   محطة 2 (59 ببيانات 18 ديسمبر: 48 قوة شغالة + 5 على أحواض + 6 واقفة)،
-   وجنب كل بئر تسلسل وأزرار التحويل والتنك والحوض والتشغيل/الإيقاف.
+   محطة 2 (54 ببيانات 18 ديسمبر بعد إخفاء الـ5 اللي على أحواض من
+   البرتشن وظهورهم في برتشن الأحواض)، وجنب كل بئر تسلسل وأزرار
+   التحويل والتنك والتشغيل/الإيقاف، وزرار «على حوض» لآبار محطة 2 بس.
    اللي يتحول على
    محطة 3 أو تنكات IS-140 أو ZS-35 يختفي من هنا ويبان بكل بياناته
    في صفحة وجهته، وبرتشن الوجهة يضيء طول ما عليه آبار ويطفي لو فاضي.
    آبار 3 بالدهبي وكلمة East بالبرتقالي وWest بالأزرق. كل دوس محلي. */
 function destinationWells(dest) {
-  if (dest === "station3") return transferredWells();
+  /* اللي على حوض يبان في برتشن الأحواض بس، مش في صفحة وجهة تانية. */
+  if (dest === "station3") return transferredWells().filter((w) => !isOnBasin(w));
   const choices = loadTankChoices();
-  return tankWells().filter((w) => choices[w.name] === dest);
+  return tankWells().filter((w) => choices[w.name] === dest && !isOnBasin(w));
 }
 const DESTINATIONS = [
   { key: "station3", route: "station3", title: "صفحة محطة 3", tone: "dest-station3" },
@@ -749,7 +768,8 @@ function unifiedWells() {
   return [...groupWells("all66"), ...basinWells()].filter((w) => {
     if (seen.has(w.name)) return false;
     seen.add(w.name);
-    return !isTransferred(w.name) && !tankChosen.has(w.name);
+    /* اللي على حوض مخفي من جميع الآبار وبيبان في برتشن الأحواض. */
+    return !isTransferred(w.name) && !tankChosen.has(w.name) && !isOnBasin(w);
   }).sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
 }
 function wellSourceBadge(w) {
@@ -801,13 +821,14 @@ function unifiedPartition() {
   const filter = state.allFilter || "working";
   const shown = filter === "stopped" ? stopped : filter === "all" ? all : running;
   const g = generalAccounting();
-  const basinOn = basinOnWells().filter((w) => shown.some((x) => x.name === w.name)).length;
+  const basinOn = basinOnWells();
+  const basinTotals = totalsFor(basinOn);
   const chip = (key, label, count) => `<button type="button" class="unified-chip${filter === key ? " active" : ""}"
       data-all-filter="${key}" aria-pressed="${filter === key}">${label} ${fmtInt(count)}</button>`;
   return `<section class="unified-partition" aria-label="برتشن جميع الآبار">
     <div class="unified-head">
       <div><h3>جميع الآبار</h3>
-      <p>الظاهر ${fmtInt(shown.length)} · الشغالة ${fmtInt(running.length)} · الواقفة ${fmtInt(stopped.length)} · قوة المحطة الشغالة ${fmtInt(g.final.count)} بئر وزيت ${fmt(g.final.bopd)} BOPD${basinOn ? ` · منهم ${fmtInt(basinOn)} على حوض برّه الحساب` : ""}</p></div>
+      <p>الظاهر ${fmtInt(shown.length)} · الشغالة ${fmtInt(running.length)} · الواقفة ${fmtInt(stopped.length)} · قوة المحطة الشغالة ${fmtInt(g.final.count)} بئر وزيت ${fmt(g.final.bopd)} BOPD${basinOn.length ? ` · و${fmtInt(basinOn.length)} على أحواض مخفية من هنا وبرّه الحساب` : ""}</p></div>
       ${alarmSwitchHtml()}
     </div>
     <div class="unified-chips" role="group" aria-label="فلتر الآبار الشغالة والواقفة">
@@ -815,7 +836,12 @@ function unifiedPartition() {
       ${chip("all", "الكل", all.length)}
       ${chip("stopped", "الواقفة", stopped.length)}
     </div>
-    <p class="note">تشغيل أخضر يظهر البئر في الآبار الشغالة، وإيقاف أحمر يخفيه منها ويخصمه من القوة بجروسه وزيته على جهازك بس؛ واللي جروسه صفر في البيانات واقف ومخصوم من نفسه. هتلاقي الواقفة في «الواقفة» عشان ترجّعها بـ«تشغيل». جنب كل بئر زرار حوض: مضيء يعني على حوض وبرّه حساب المحطة، ودوسة تانية ترجّعه للمحطة. اللي يتحول يختفي من هنا ويبان في صفحة وجهته بكل بياناته.</p>
+    <p class="note">تشغيل أخضر يظهر البئر في الآبار الشغالة، وإيقاف أحمر يخفيه منها ويخصمه من القوة بجروسه وزيته على جهازك بس؛ واللي جروسه صفر في البيانات واقف ومخصوم من نفسه. هتلاقي الواقفة في «الواقفة» عشان ترجّعها بـ«تشغيل». زرار «على حوض» جنب كل آبار محطة 2 بس: الدوس يخفي البئر من هنا ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. اللي يتحول يختفي من هنا ويبان في صفحة وجهته بكل بياناته.</p>
+    <a class="destination-card dest-basins ${basinOn.length ? "is-lit" : "is-dim"}${basinOn.length && alarmOn() ? " alarm-lit" : ""}" href="#/basins">
+      <span class="destination-lamp" aria-hidden="true"></span>
+      <span class="destination-text"><b>برتشن الأحواض</b>
+      <small>${basinOn.length ? `${fmtInt(basinOn.length)} بئر على حوض · جروس ${fmt(basinTotals.bfpd)} BFPD · صافي زيت ${fmt(basinTotals.bopd)} BOPD · مخصومة من توتال المحطة` : "فاضي — مفيش بئر على حوض"}</small></span>
+      <span class="destination-open" aria-hidden="true">افتح ‹</span></a>
     ${shown.length ? `<div class="unified-list">${shown.map(unifiedWellCard).join("")}</div>`
       : `<p class="empty">${filter === "stopped" ? "مفيش آبار واقفة." : "لا توجد آبار للعرض."}</p>`}
   </section>`;
@@ -1479,8 +1505,9 @@ function viewFollow() {
 /* صفحة «آبار على أحواض»: نفس أسلوب وأزرار صفحة تحويلات التنكات —
    تنبيه فوق، بطاقتا إجمالي، وبطاقة لكل بئر فيها مفتاح «على حوض» أو
    «رجوع للمحطة». الافتراضي للخمسة IS-22 وIS-414 وIS-413 وIS-375
-   وIS-293 على حوض ومخصومين من قوة المحطة، وأي بئر تانية تتحول على
-   حوض من زرارها في جميع الآبار تبان هنا كمان. الاختيار محلي. */
+   وIS-293 على حوض ومخصومين من قوة المحطة، وأي بئر محطة 2 تانية
+   تتحول على حوض من زرار «على حوض» جنبها في جميع الآبار تختفي من
+   هناك وتبان هنا. الاختيار محلي على جهاز اللي داس بس. */
 function viewBasins() {
   const wells = uniqueWells([...basinWells(), ...basinOnWells()]);
   const choices = loadBasinChoices();
@@ -1528,8 +1555,10 @@ function viewBasins() {
     وزيت ${fmt(g.before.bopd)} BOPD.
   </div>
   <p class="note">خمس آبار افتراضيًا على أحواض (IS-22 وIS-414 وIS-413 وIS-375 وIS-293)،
-    وجنب كل بئر في جميع الآبار زرار حوض تقدر تحوّل بيه أي بئر على حوض
-    أو ترجّعها للمحطة في أي وقت. الاختيار بيتحفظ
+    وزرار «على حوض» جنب كل آبار محطة 2 بس في جميع الآبار: الدوس يخفي
+    البئر من جميع الآبار ويظهرها هنا ويخصم عددها وجروسها وصافي زيتها
+    من توتال المحطة، و«رجوع للمحطة» يرجّعها لجميع الآبار والحسابات.
+    الاختيار بيتحفظ
     <b>محليًا على جهاز اللي داس بس</b> (في متصفحه) — مش بيكتب في الشيت ولا في
     البيانات ولا بيظهر عند حد تاني، زي أزرار تحويلات التنكات. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <div class="tank-summary basin-totals">

@@ -1366,6 +1366,8 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .destination-card.dest-station3.is-lit{border-color:#d9a441;background:linear-gradient(135deg,#fff8e6,#fff)}
 .destination-card.dest-is140.is-lit{border-color:#0a5c33;background:linear-gradient(135deg,#e7f6ec,#fff)}
 .destination-card.dest-zs35.is-lit{border-color:#2563eb;background:linear-gradient(135deg,#e8f0fe,#fff)}
+.destination-card.dest-basins.is-lit{border-color:#1677a8;background:linear-gradient(135deg,#e3f2f9,#fff)}
+.unified-partition .destination-card.dest-basins{margin:.6rem 0}
 .destination-card.alarm-lit{box-shadow:0 0 0 3px rgba(32,181,88,.25),0 0 22px rgba(32,181,88,.45)}
 .destination-lamp{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:#9aa7ad;border:2px solid #fff;box-shadow:0 0 0 2px #cbd5d1}
 .destination-card.is-lit .destination-lamp{background:#20b558;box-shadow:0 0 0 2px #0d7a36,0 0 14px #20b558}
