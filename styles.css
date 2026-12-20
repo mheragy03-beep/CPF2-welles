@@ -1417,3 +1417,12 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .stopped-lamp.is-lit i{background:#e5483d;box-shadow:0 0 10px #e5483d;animation:lampPulse 1.1s ease-in-out infinite}
 @keyframes lampPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.65}}
 @media(max-width:760px){.destination-grid{grid-template-columns:1fr}.unified-partition{padding:.8rem}.well-run-btn,.well-ctl-btn{flex:1 1 auto;min-height:54px}.return-station2-btn{margin-inline-start:0;width:100%}}
+
+/* جروس المحطة وصافي الزيت في الساعة على الرئيسية */
+.power-hourly{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.95rem}
+.power-hourly-tile{background:#fff;color:var(--ink);border-radius:18px;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.15rem;box-shadow:var(--shadow)}
+.power-hourly-tile span{color:var(--muted);font-weight:900}
+.power-hourly-tile b{color:var(--deep);font-size:1.55rem;font-weight:950;font-variant-numeric:tabular-nums}
+.power-hourly-tile small{color:var(--muted);font-weight:800}
+.power-stopped-line{margin-top:.7rem!important;background:rgba(180,35,24,.28);border:1px solid rgba(255,180,160,.65);border-radius:14px;padding:.6rem .8rem;color:#fff!important;font-weight:850;line-height:1.7}
+@media(max-width:640px){.power-hourly{grid-template-columns:1fr 1fr;gap:.5rem}.power-hourly-tile{padding:.7rem}.power-hourly-tile b{font-size:1.25rem}}
