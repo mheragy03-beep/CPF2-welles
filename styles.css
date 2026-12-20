@@ -977,6 +977,29 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .load-remain.is-under b { color: #075c2e; }
 .load-remain.is-equal { background: #fff4d6; }
 .load-remain.is-equal b { color: #6b4300; }
+/* خانة «المحطة تحمّل كام عربية من صافي الزيت؟» أول برتشن التحميل */
+.trucks-box {
+  background: var(--card); border: 2px solid var(--deep-2); border-radius: 22px;
+  padding: 1rem 1.05rem; box-shadow: var(--shadow); margin-bottom: .9rem;
+}
+.trucks-row {
+  background: var(--cream); border-radius: 14px;
+  padding: .65rem .85rem; margin-bottom: .55rem;
+}
+.trucks-row.trucks-current { background: #e4f3e8; border: 1px solid #2e7d4f; }
+.trucks-row-head {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: .3rem 1rem;
+}
+.trucks-row-head span { font-weight: 850; color: var(--navy); }
+.trucks-row-head b {
+  font-size: 1.45rem; font-weight: 950; color: var(--deep-2);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.trucks-row p { margin: .25rem 0 0; font-weight: 800; color: var(--muted); }
+@media (max-width: 640px) {
+  .trucks-row-head b { font-size: 1.25rem; }
+}
 .loading-alerts {
   background: #fff; border: 3px solid var(--deep); border-radius: 22px;
   padding: .9rem; margin-bottom: 1rem;

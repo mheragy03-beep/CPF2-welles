@@ -1727,6 +1727,38 @@ function sampleHtml(inputs) {
   </section>`;
 }
 
+/* خانة «المحطة تحمّل كام عربية من صافي الزيت؟» في أول برتشن التحميل
+   (طلب المستخدم 2026-12-20، زي الداخلي): العربية 55 لـ60 متر، والحساب
+   من صافي الزيت بالمتر في 24 ساعة بس مش الجروس، فبيتغير لوحده مع
+   تغير معدلات صافي الزيت والتحويلات والتشغيل والإيقاف. عرض وحساب
+   بس — خانة كتابة العربيات ما رجعتش، والإدخال فضل بالمتر. */
+function trucksRowHtml(label, calc, cls) {
+  const m3 = calc.production_m3;
+  const part = (size) => {
+    const full = Math.floor(m3 / size);
+    const rest = m3 - full * size;
+    return `عربية ${size} متر: ${fmtInt(full)} كاملة${rest < 0.05 ? " بالظبط" : ` و${fmt(rest)} م³ في اللي بعدها`}`;
+  };
+  return `<div class="trucks-row ${cls}">
+    <div class="trucks-row-head">
+      <span>${esc(label)} — ${fmtInt(calc.production_count)} بئر، صافي ${fmt(calc.production_bopd)} BOPD = ${fmt(m3)} م³/24 ساعة</span>
+      <b>${fmt(m3 / 60)} لـ${fmt(m3 / 55)} عربية في اليوم</b>
+    </div>
+    <p>${part(60)} · ${part(55)}</p>
+  </div>`;
+}
+function trucksBoxHtml(fullCalc, afterCalc) {
+  return `<section class="trucks-box" aria-label="المحطة تحمّل كام عربية من صافي الزيت">
+    <div class="load-scenario-head">
+      <h3>المحطة تحمّل كام عربية من صافي الزيت؟</h3>
+      <span>العربية 55 لـ60 متر</span>
+    </div>
+    ${trucksRowHtml("الوضع الحالي", afterCalc, "trucks-current")}
+    ${trucksRowHtml("بكامل قوتها", fullCalc, "trucks-full")}
+    <p class="tank-meta">الحساب من صافي الزيت في 24 ساعة، وبيتغير مع تغير معدلات صافي الزيت والتحويلات والتشغيل والإيقاف.</p>
+  </section>`;
+}
+
 function loadingResultsHtml(fullCalc, afterCalc, inputs) {
   return `${loadingAlertsHtml(fullCalc, afterCalc)}
   ${loadingScenarioHtml("المحطة بكامل قوتها", fullCalc, "loading-full")}
@@ -1751,6 +1783,7 @@ function viewLoading() {
   const tankCount = calcs.accounting.tankExtra.count;
   return `<h2 class="section">صفحة التحميل</h2>
   <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
+  ${trucksBoxHtml(calcs.full, calcs.after)}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
       <span>إجمالي التحميل</span>
