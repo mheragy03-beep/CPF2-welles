@@ -161,10 +161,10 @@
    "CSS-115",
    "CSS-323",
    "CSS-324",
-   "CSS-340"
+   "CSS-340",
+   "CSS-327"
   ],
   "west": [
-   "CSS-327",
    "CSS-7",
    "CSS-47",
    "CSS-14",
@@ -510,22 +510,22 @@
    "bopd_m3h": 4.25
   },
   "east": {
-   "count": 0,
-   "bfpd": 0,
-   "bopd": 0,
-   "water": 0,
-   "wc": null,
-   "bfpd_m3h": 0.0,
-   "bopd_m3h": 0.0
+   "count": 1,
+   "bfpd": 1011.3,
+   "bopd": 20.2,
+   "water": 991.1,
+   "wc": 98.0,
+   "bfpd_m3h": 6.7,
+   "bopd_m3h": 0.13
   },
   "west": {
-   "count": 28,
-   "bfpd": 4369.9,
-   "bopd": 929.7,
-   "water": 3440.2,
-   "wc": 78.7,
-   "bfpd_m3h": 28.95,
-   "bopd_m3h": 6.16
+   "count": 27,
+   "bfpd": 3358.6,
+   "bopd": 909.5,
+   "water": 2449.1,
+   "wc": 72.9,
+   "bfpd_m3h": 22.25,
+   "bopd_m3h": 6.02
   },
   "all66": {
    "count": 55,
@@ -6495,7 +6495,7 @@
    "groups": [
     "cpf3",
     "cpf3_srp",
-    "west"
+    "east"
    ],
    "history": [
     {
@@ -6518,7 +6518,7 @@
     }
    ],
    "transferred": false,
-   "transfer_direction": "west",
+   "transfer_direction": "east",
    "transferred_at": null,
    "tag": null
   },

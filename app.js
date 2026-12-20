@@ -78,8 +78,37 @@ function clearLocalTransfer() {
   LOCAL_MEM = null;
   try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
 }
+/* تصحيح المستخدم 2026-12-20: CSS-327 East مش West (زي الداخلي بالظبط).
+   التصحيح بيتنفذ على القراءة حتى لو الشيت/التصدير فضل حاططها West،
+   وبيغيّر الاتجاه بس — حالة التحويل ما بتتلمسش، فالبئر تفضل على
+   محطة 2 وداخلة قوة المحطة لحد ما تتحول بزرار East. CS-322 مش في
+   تطبيق آبار 2 أصلًا فمش بتتضاف هنا. */
+const DIRECTION_CORRECTIONS = { "CSS-327": "east" };
+function applyDirectionCorrections() {
+  if (!DATA || !DATA.groups) return;
+  for (const [name, dir] of Object.entries(DIRECTION_CORRECTIONS)) {
+    const other = dir === "east" ? "west" : "east";
+    if (Array.isArray(DATA.groups[other])) {
+      DATA.groups[other] = DATA.groups[other].filter((n) => n !== name);
+    }
+    const well = (DATA.wells || []).find((w) => w.name === name);
+    if (!well) continue;
+    if (Array.isArray(DATA.groups[dir]) && !DATA.groups[dir].includes(name)) {
+      DATA.groups[dir].push(name);
+    }
+    well.groups = (well.groups || []).filter((g) => g !== other);
+    if (!well.groups.includes(dir)) well.groups.push(dir);
+    well.transfer_direction = dir;
+    for (const t of ((DATA.transfer && DATA.transfer.transferred) || [])) {
+      if (t.name === name) t.direction = dir;
+    }
+    for (const e of ((DATA.transfer && DATA.transfer.log) || [])) {
+      if (e.name === name) e.direction = dir;
+    }
+  }
+}
 /* مجموعة تحويل West موسعة بطلب المستخدم 2026-12-18: آبار West الحالية
-   (28) + آبار زيادة للتحويل. تصحيح 2026-12-19: IS-414 وIS-413 وIS-22
+   (27 بعد نقل CSS-327 إلى East) + آبار زيادة للتحويل. تصحيح 2026-12-19: IS-414 وIS-413 وIS-22
    على أحواض منفصلة، و2026-12-20 IS-375 وIS-293 على أحواض كمان،
    فمش داخلين West ولا قوة المحطة ولا كامل القوة ولا توتال محطة 2
    طول ما زرار الحوض مضيء. */
@@ -99,6 +128,7 @@ function transferGroupWells(dir) {
 }
 function wellDirection(w) {
   if (!w) return null;
+  if (DIRECTION_CORRECTIONS[w.name]) return DIRECTION_CORRECTIONS[w.name];
   if ((w.groups || []).includes("east")) return "east";
   if ((w.groups || []).includes("west")) return "west";
   if (WEST_TRANSFER_EXTRA.includes(w.name)) return "west";
@@ -613,15 +643,16 @@ function currentPowerState() {
   const isFull = deductedCount === 0;
   const source = (localOverrides || tankChosen)
     ? "تعديلات محلية على الجهاز ده فوق الحالة الافتراضية"
-    : "الحالة الافتراضية: East على 3، والأربعة على محطة 2، وIS-375 وIS-293 على أحواض";
+    : "الحالة الافتراضية: East الـ12 الأصلية على 3 وCSS-327 East على محطة 2، والأربعة على محطة 2، وIS-375 وIS-293 على أحواض";
   return { g, east, west, tt, isFull, deductedCount, source };
 }
 /* بطاقة القوة مفنطة زي الداخلي: فوق جروس المحطة وصافي زيتها في
    الساعة، وآبار محطة 2 الشغالة بعددها ومعدلاتها، وآبار محطة 3
-   متقسمة West على محطة 2 وEast تحويل على محطة 3، وتحت قوة المحطة
-   الحالية والواقفة المخصومة بأسمائها. الأعداد والمعدلات حية من
-   الحالة الفعالة: الافتراضي ببيانات 18 ديسمبر 48 بئر شغالة بعد
-   East على 3 وIS-375 على حوض وخصم الواقفة، وأي دوس محلي بس. */
+   متقسمة West على محطة 2 وEast (الـ12 الأصلية تحويل على محطة 3
+   وCSS-327 East على محطة 2)، وتحت قوة المحطة الحالية والواقفة
+   المخصومة بأسمائها. الأعداد والمعدلات حية من الحالة الفعالة:
+   الافتراضي ببيانات 18 ديسمبر 48 بئر شغالة بعد East الـ12 على 3
+   وIS-375 على حوض وخصم الواقفة، وأي دوس محلي بس. */
 function currentPowerBlock() {
   const s = currentPowerState();
   const g = s.g;
@@ -702,7 +733,7 @@ function currentPowerBlock() {
         <span class="power-row-rates">${esc(rates(cpf3All))}</span>
       </div>
       ${row(westLabel, s.west.active ? westActive : westAll, "power-row-west")}
-      ${row(eastLabel, s.east.moved ? eastMovedTotals : eastAll, "power-row-east")}
+      ${row(eastLabel, eastAll, "power-row-east")}
       <div class="power-row power-row-total">
         <span class="power-row-label">قوة المحطة الشغالة = ${fmtInt(current.count)} بئر</span>
         <span class="power-row-rates">جروس ${fmt(current.bfpd)} BFPD · صافي زيت ${fmt(current.bopd)} BOPD · ${fmt(currentM3)} م³ في 24 ساعة</span>
@@ -773,8 +804,7 @@ function unifiedWells() {
   }).sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
 }
 function wellSourceBadge(w) {
-  const dir = (w.groups || []).includes("east") ? "east"
-    : (w.groups || []).includes("west") ? "west" : null;
+  const dir = wellDirection(w);
   if (w.station === "CPF-3" || dir) {
     return `<span class="badge badge-cpf3-gold">آبار 3</span>${dir ? ` <span class="badge badge-dir-${dir}">${dir === "east" ? "East" : "West"}</span>` : ""}`;
   }
@@ -2575,6 +2605,7 @@ async function loadData() {
   const res = await fetch("data.json?v=" + Date.now(), { cache: "no-store" });
   if (!res.ok) throw new Error("data.json " + res.status);
   DATA = await res.json();
+  applyDirectionCorrections();
   /* آبار المتابعة بس (IS-7 وIS-121): لو التصدير الحالي لسه مفيهوش
      البئرين، كمّلهم بالسجلات الاحتياطية عشان يظهروا في صفحة المتابعة
      والبحث وصفحة البئر. مجموعتهم "follow" بس ومش موجودين في أي قائمة
