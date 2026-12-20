@@ -1816,12 +1816,15 @@ function loadLoadingInputs() {
   let saved = null;
   try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
   const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
-  /* قيمة متر محفوظة من قبل إلغاء خانة العربيات بتفضل زي ما هي،
-     وأي trucks قديمة في التخزين بتتجاهل وتتمسح مع أول حفظ جديد. */
+  /* قيمة متر محفوظة بتفضل زي ما هي (حتى لو فاضية بعد المسح)، وأي
+     trucks قديمة في التخزين بتتجاهل. أول فتح من غير إدخال محفوظ:
+     إجمالي التحميل بيبدأ 670 م³ (12 عربية: عربيتين 120 + عشر
+     عربيات 550 بطلب المستخدم 2026-12-21) وقابل للتعديل، والعينة
+     فاضية افتراضيًا. الإدخالات محلية على جهاز اللي كتب بس. */
   return saved && typeof saved === "object"
     ? { loaded_m3: clean(saved.loaded_m3),
         sample_before_loading: clean(saved.sample_before_loading) }
-    : { loaded_m3: "", sample_before_loading: "" };
+    : { loaded_m3: "670", sample_before_loading: "" };
 }
 function saveLoadingInputs(inputs) {
   LOADING_MEM = JSON.stringify(inputs);
@@ -2001,6 +2004,36 @@ function loadingCalcs(loadedM3) {
     accounting: g,
   };
 }
+/* عربيات التحميل الفعلية بطلب المستخدم 2026-12-21: بنطلع 12 عربية،
+   عربيتين مجموعهم 120 م³ وعشر عربيات مجموعهم 550 م³، فالإجمالي
+   670 م³. خانة المتر قابلة للتعديل وخانة جنبها تحسب البراميل
+   تلقائيًا ×6.2898 (670 = 4,214.2 برميل تقريبًا) وتتحدث فورًا،
+   وخانة العينة بالنسبة المئوية فاضية افتراضيًا. كلها إدخالات محلية
+   على جهاز اللي كتب بس (localStorage). */
+const M3_TO_BARRELS = 6.2898;
+function loadingBarrels(m3) {
+  const v = parseFloat(m3);
+  return m3 === "" || m3 === null || m3 === undefined || Number.isNaN(v) || v < 0
+    ? null : v * M3_TO_BARRELS;
+}
+function loadingBarrelsText(m3) {
+  const bbl = loadingBarrels(m3);
+  return bbl === null ? "—" : fmt(bbl);
+}
+function loadingCarsHtml() {
+  return `<section class="trucks-box loading-cars" aria-label="عربيات التحميل الفعلية 12 عربية">
+    <div class="load-scenario-head">
+      <h3>عربيات التحميل اللي بنطلعها: 12 عربية</h3>
+      <span>الإجمالي 670 م³</span>
+    </div>
+    <div class="loading-cars-grid">
+      <div class="loading-car-tile"><span>عربيتين</span><b>120 م³</b><small>عربيتين × 60 م³</small></div>
+      <div class="loading-car-tile"><span>عشر عربيات</span><b>550 م³</b><small>10 عربيات × 55 م³</small></div>
+      <div class="loading-car-tile is-total"><span>إجمالي 12 عربية</span><b>670 م³</b><small>= ${fmt(670 * M3_TO_BARRELS)} برميل (×6.2898)</small></div>
+    </div>
+    <p class="tank-meta">خانة إجمالي التحميل بالمتر تحت بتبدأ 670 وقابلة للتعديل، وخانة البراميل جنبها بتتحسب لوحدها ×6.2898 وتتحدث فورًا، وخانة العينة بالنسبة المئوية فاضية واكتبها بنفسك. الإدخالات محلية على جهاز اللي كتب بس.</p>
+  </section>`;
+}
 function viewLoading() {
   const inputs = loadLoadingInputs();
   const calcs = loadingCalcs(
@@ -2011,24 +2044,30 @@ function viewLoading() {
   return `<h2 class="section">صفحة التحميل</h2>
   <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
   ${trucksBoxHtml(calcs.full, calcs.after)}
+  ${loadingCarsHtml()}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
-      <span>إجمالي التحميل</span>
+      <span>إجمالي التحميل بالمتر</span>
       <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
-        placeholder="مثال: 230" value="${esc(inputs.loaded_m3)}" autocomplete="off">
-      <small>متر مكعب</small>
+        placeholder="670" value="${esc(inputs.loaded_m3)}" autocomplete="off">
+      <small>متر مكعب م³ — قابل للتعديل</small>
+    </label>
+    <label class="loading-field loading-barrels-field">
+      <span>إجمالي التحميل بالبراميل</span>
+      <output id="loading-barrels" class="loading-barrels-output" aria-live="polite">${esc(loadingBarrelsText(inputs.loaded_m3))}</output>
+      <small>برميل — بيتحسب لوحده ×6.2898</small>
     </label>
     <label class="loading-field">
       <span>العينة قبل التحميل</span>
       <input id="sample-before-loading" type="number" inputmode="decimal" min="0" step="any"
         placeholder="مثال: 2٪" value="${esc(inputs.sample_before_loading)}" autocomplete="off">
-      <small>بالنسبة المئوية ٪</small>
+      <small>بالنسبة المئوية ٪ — فاضية افتراضيًا</small>
     </label>
     <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
   </form>
   <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after, inputs)}</div>
   ${currentPowerBlock()}
-  <p class="note">اكتب إجمالي التحميل بالمتر المكعب بس،
+  <p class="note">إجمالي التحميل بالمتر بيبدأ 670 م³ (12 عربية: عربيتين 120 + عشر عربيات 550) وقابل للتعديل، وخانة البراميل جنبه بتتحسب ×6.2898 فورًا، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
     (${fmtInt(before.count)} بئر شغالة: الواقفة واللي على حوض مخصومة من كامل القوة والتحميل${basinReturnedWells().length ? `، و${fmtInt(basinReturnedWells().length)} رجعت من الأحواض للمحطة داخلة` : ""}، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
@@ -2039,7 +2078,7 @@ function viewLoading() {
     فوق الحالة الافتراضية المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر.
-    التحويل: البرميل = ${BARREL_M3} م³.</p>`;
+    التحويل: المتر المكعب ×6.2898 = برميل، والبرميل = ${BARREL_M3} م³.</p>`;
 }
 
 /* صفحة مجموعات التنكات: نفس جدول تقرير المحطة وصيغته بالظبط:
@@ -2737,12 +2776,14 @@ function bind() {
   const lf = document.getElementById("loading-form");
   if (lf) {
     const m3Input = document.getElementById("loading-m3");
+    const barrelsOutput = document.getElementById("loading-barrels");
     const sampleBeforeLoadingInput = document.getElementById("sample-before-loading");
     const results = document.getElementById("loading-results");
     const update = () => {
       const inputs = { loaded_m3: m3Input.value.trim(),
         sample_before_loading: sampleBeforeLoadingInput.value.trim() };
       saveLoadingInputs(inputs);
+      if (barrelsOutput) barrelsOutput.textContent = loadingBarrelsText(inputs.loaded_m3);
       const num = (v) => {
         const n = parseFloat(v);
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;

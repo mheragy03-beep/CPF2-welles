@@ -1511,3 +1511,15 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .unified-well.is-east-returned{border-color:#9fd8b4}
 .unified-well.alarm-lit,.well-hero.alarm-lit{box-shadow:0 0 0 3px rgba(32,181,88,.25),0 0 22px rgba(32,181,88,.45)}
 @media(max-width:760px){.east-linkage{padding:.8rem}.east-station-btn{flex:1 1 auto;min-height:56px}.east-station-choice{flex:1}.east-link-state{flex-basis:100%;order:3}}
+
+/* عربيات التحميل الفعلية 12 عربية = 670 م³ + خانة براميل جنب المتر */
+.loading-cars-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.7rem 0}
+.loading-car-tile{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:.85rem 1rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.15rem}
+.loading-car-tile span{font-weight:900;color:var(--muted)}
+.loading-car-tile b{font-size:1.55rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.loading-car-tile small{font-weight:800;color:var(--teal-2);line-height:1.6}
+.loading-car-tile.is-total{border-color:#159947;background:linear-gradient(135deg,#e7f6ec,#fff)}
+.loading-car-tile.is-total b{color:#0d7a36}
+.loading-barrels-output{font-size:2rem;font-weight:950;color:#0d7a36;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25;padding:.15rem 0 0}
+.loading-form .loading-field:nth-child(3){grid-column:span 2}
+@media(max-width:760px){.loading-cars-grid{grid-template-columns:1fr 1fr}.loading-car-tile.is-total{grid-column:span 2}.loading-barrels-output{font-size:1.7rem}}
