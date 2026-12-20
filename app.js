@@ -209,6 +209,96 @@ function isTransferred(name) {
   const e = effectiveTransfer().get(name);
   return !!(e && e.transferred);
 }
+/* ربط آبار East بين CPF2 وCPF3 زي الداخلي: الافتراضي المنشور إن
+   الـ14 على CPF3، فبياناتهم مخفية خالص من تطبيق آبار CPF2 هنا —
+   القوائم والبحث وصفحة البئر وأفضل 30 والعدد والإجماليات والقوة
+   الحالية والتحميل بعد التحويلات — وظاهرة رسالة نصية بعددهم
+   وأسمائهم بس، مع زراير CPF2 وCPF3 للمجموعة ولكل بئر: اللي البئر
+   عليه أخضر منور والتاني أحمر. دوس CPF2 يرجّعها محليًا بكل
+   بياناتها والألارم ويدخلها الحسابات المحلية ويبدل الإضاءة، ودوس
+   CPF3 يحوّلها تاني فتختفي بياناتها وتظهر الرسالة. أي دوس محلي
+   على جهاز اللي داس بس (localStorage فوق الحالة الافتراضية) —
+   ممنوع يكتب في الشيت أو data.json أو حالة أي حد تاني، والافتراضي
+   المنشور يفضل الـ14 على CPF3. */
+function eastWells() { return transferGroupWells("east"); }
+function isEastName(name) {
+  return eastWells().some((w) => w.name === name);
+}
+function eastHiddenWells() {
+  return eastWells().filter((w) => isTransferred(w.name));
+}
+function eastReturnedWells() {
+  return eastWells().filter((w) => !isTransferred(w.name));
+}
+function isEastHidden(name) {
+  return isEastName(name) && isTransferred(name);
+}
+function eastStationButtons(name) {
+  const onCpf3 = isTransferred(name);
+  const btn = (station, lit) => `<button type="button"
+      class="east-station-btn is-${station.toLowerCase()}${lit ? " is-lit-green" : " is-red"}"
+      data-east-well="${esc(name)}" data-east-station="${station}"
+      aria-pressed="${lit}" aria-label="${esc(name)} على ${station}">${station}</button>`;
+  return `<span class="east-station-choice" role="group"
+    aria-label="ربط ${esc(name)} بين CPF2 وCPF3">${btn("CPF2", !onCpf3)}${btn("CPF3", onCpf3)}</span>`;
+}
+function eastGroupButtons() {
+  const hidden = eastHiddenWells().length;
+  const total = eastWells().length;
+  const partial = hidden > 0 && hidden < total;
+  const btn = (station, lit) => `<button type="button"
+      class="east-station-btn east-group-btn is-${station.toLowerCase()}${partial ? " is-partial" : lit ? " is-lit-green" : " is-red"}"
+      data-east-group="${station}" aria-pressed="${lit}"
+      aria-label="مجموعة East كلها على ${station}">${station}</button>`;
+  return `<span class="east-station-choice east-group-choice" role="group"
+    aria-label="ربط مجموعة East كلها بين CPF2 وCPF3">${btn("CPF2", hidden === 0)}${btn("CPF3", hidden === total)}</span>`;
+}
+function eastLinkageBlock(opts = {}) {
+  const all = eastWells();
+  const only = opts.onlyNames ? new Set(opts.onlyNames) : null;
+  const shown = only ? all.filter((w) => only.has(w.name)) : all;
+  const hidden = eastHiddenWells();
+  const returned = eastReturnedWells();
+  const names = (wells) => wells.map((w) => esc(w.name)).join("، ");
+  const message = hidden.length && returned.length
+    ? `آبار East المتحولة على CPF3: <b>${fmtInt(hidden.length)} بئر</b> — ${names(hidden)}.
+       بياناتهم مخفية خالص من تطبيق آبار CPF2 هنا ومش داخلة حساب محطة 2.
+       واللي على CPF2 دلوقتي: <b>${fmtInt(returned.length)} بئر</b> — ${names(returned)} —
+       بياناتهم ظاهرة وداخلة الحسابات على الجهاز ده.`
+    : hidden.length
+      ? `آبار East الـ<b>${fmtInt(hidden.length)}</b> متحولة على <b>CPF3</b>: ${names(hidden)}.
+         بياناتهم مخفية خالص من تطبيق آبار CPF2 هنا — القوائم والبحث وصفحة البئر
+         وأفضل 30 والعدد والإجماليات والقوة الحالية والتحميل بعد التحويلات —
+         ومش داخلة حساب محطة 2، وظاهر عددهم وأسمائهم بس.`
+      : `آبار East الـ<b>${fmtInt(returned.length)}</b> على <b>CPF2</b> دلوقتي على الجهاز ده:
+         ${names(returned)}. بياناتهم ظاهرة بكل حاجة والألارم وداخلة الحسابات المحلية.`;
+  const rows = shown.map((w) => {
+    const onCpf3 = isTransferred(w.name);
+    return `<div class="east-link-row${onCpf3 ? " is-on-cpf3" : " is-on-cpf2"}">
+      <span class="east-link-name">${esc(w.name)}</span>
+      <span class="east-link-state">${onCpf3 ? "متحولة على CPF3 — بياناتها مخفية" : "على CPF2 — بياناتها ظاهرة"}</span>
+      ${eastStationButtons(w.name)}
+    </div>`;
+  }).join("");
+  return `<section class="east-linkage" id="east-linkage" aria-label="ربط آبار East بين CPF2 وCPF3">
+    <div class="east-linkage-head">
+      <h3>ربط آبار East بين CPF2 وCPF3</h3>
+      <span class="east-linkage-count">${fmtInt(hidden.length)} على CPF3 · ${fmtInt(returned.length)} على CPF2</span>
+    </div>
+    <p class="east-linkage-message">${message}</p>
+    <div class="east-linkage-group">
+      <span>المجموعة كلها (${fmtInt(all.length)} بئر)</span>
+      ${eastGroupButtons()}
+    </div>
+    <div class="east-link-list">${rows}</div>
+    <p class="note">الأخضر المنور هو المحطة اللي البئر عليها دلوقتي، والأحمر هو
+      المحطة التانية. دوس CPF2 يرجّع البئر أو المجموعة بكل بياناتها والألارم
+      ويدخلها الحسابات، ودوس CPF3 يحوّلها فتختفي بياناتها وتظهر الرسالة.
+      أي دوس محلي على جهاز اللي داس بس (localStorage) — مش بيكتب في الشيت
+      ولا في data.json ولا بيأثر على أي حد تاني، والافتراضي المنشور للكل
+      إن الـ${fmtInt(all.length)} على CPF3. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
+  </section>`;
+}
 function transferredWells() {
   const map = effectiveTransfer();
   return [...transferGroupWells("east"), ...transferGroupWells("west")]
@@ -728,12 +818,14 @@ function currentPowerBlock() {
   const westAll = totalsFor(counted(groupWells("west")));
   const westActive = totalsFor(counted(activeWells("west")));
   const westMoved = totalsFor(counted(groupWells("west").filter((w) => isTransferred(w.name))));
-  const eastAll = totalsFor(counted(groupWells("east")));
   const eastActive = totalsFor(counted(activeWells("east")));
-  const eastMovedTotals = totalsFor(counted(transferGroupWells("east")
-    .filter((w) => isTransferred(w.name))));
-  const cpf3All = totalsFor(counted(groupWells("cpf3")));
-  const cpf3Membership = groupWells("cpf3").length;
+  /* آبار محطة 3 الظاهرة على محطة 2 بس: West اللي على 2 + East اللي
+     رجعت CPF2. East المتحولة على CPF3 بياناتها ومعدلاتها مخفية من
+     بطاقة القوة ومش داخلة القوة الحالية. */
+  const cpf3Visible = totalsFor(uniqueWells([
+    ...counted(activeWells("west")), ...counted(activeWells("east"))]));
+  const eastHidden = eastHiddenWells();
+  const visibleStoppedNames = g.stoppedNames.filter((n) => !isEastHidden(n));
   const rates = (t) => `جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD`;
   const row = (label, t, cls) => `<div class="power-row ${cls || ""}">
       <span class="power-row-label">${esc(label)}</span>
@@ -745,10 +837,16 @@ function currentPowerBlock() {
       ? `West الشغالة تحويل على محطة 3 = ${fmtInt(westMoved.count)} من ${fmtInt(s.west.total)} بئر`
       : `West الشغالة = ${fmtInt(westAll.count)} من ${fmtInt(s.west.total)} بئر (${fmtInt(westActive.count)} على محطة 2 و${fmtInt(westMoved.count)} على محطة 3)`;
   const eastLabel = s.east.active === 0
-    ? `East الشغالة تحويل على محطة 3 = ${fmtInt(eastMovedTotals.count)} من ${fmtInt(s.east.total)} بئر`
+    ? `East الـ${fmtInt(s.east.total)} متحولة على CPF3 — بياناتها مخفية ومش داخلة القوة`
     : s.east.moved === 0
-      ? `East الشغالة على محطة 2 = ${fmtInt(eastActive.count)} من ${fmtInt(s.east.total)} بئر`
-      : `East الشغالة = ${fmtInt(eastAll.count)} من ${fmtInt(s.east.total)} بئر (${fmtInt(eastActive.count)} على محطة 2 و${fmtInt(eastMovedTotals.count)} على محطة 3)`;
+      ? `East الشغالة على CPF2 = ${fmtInt(eastActive.count)} من ${fmtInt(s.east.total)} بئر`
+      : `East الشغالة على CPF2 = ${fmtInt(eastActive.count)} بئر · و${fmtInt(eastHidden.length)} متحولة على CPF3 مخفية`;
+  const eastRow = s.east.active === 0
+    ? `<div class="power-row power-row-east is-east-hidden">
+        <span class="power-row-label">${esc(eastLabel)}</span>
+        <span class="power-row-rates">العدد والأسماء بس في برتشن الربط تحت</span>
+      </div>`
+    : row(eastLabel, eastActive, "power-row-east");
   const headline = s.isFull
     ? "المحطة شغالة بكامل قوتها"
     : "المحطة شغالة بعد التحويلات";
@@ -758,7 +856,7 @@ function currentPowerBlock() {
   if (tt.is140.count) compactParts.push(`IS-140 ${fmtInt(tt.is140.count)} مخصومة`);
   if (tt.zs35.count) compactParts.push(`ZS-35 ${fmtInt(tt.zs35.count)} مخصومة`);
   if (!compactParts.length) compactParts.push("مفيش خصم تحويلات");
-  if (g.stopped.count) compactParts.push(`الواقفة ${fmtInt(g.stopped.count)} مخصومة من القوة`);
+  if (visibleStoppedNames.length) compactParts.push(`الواقفة الظاهرة ${fmtInt(visibleStoppedNames.length)} مخصومة من القوة`);
   compactParts.push(`كامل القوة الشغالة ${fmtInt(full.count)} بئر`);
   compactParts.push(`الحالي ${fmt(retained)}% من زيت كامل القوة`);
   return `<section class="current-power ${s.isFull ? "is-full" : "is-after"}" aria-label="القوة الحالية للمحطة">
@@ -785,17 +883,17 @@ function currentPowerBlock() {
     <div class="power-breakdown">
       ${row(`آبار محطة 2 الشغالة = ${fmtInt(stationFinal.count)} بئر`, stationFinal, "power-row-station")}
       <div class="power-row power-row-cpf3-head">
-        <span class="power-row-label">آبار محطة 3 الشغالة = ${fmtInt(cpf3All.count)} من ${fmtInt(cpf3Membership)} بئر</span>
-        <span class="power-row-rates">${esc(rates(cpf3All))}</span>
+        <span class="power-row-label">آبار محطة 3 الشغالة الظاهرة على CPF2 = ${fmtInt(cpf3Visible.count)} بئر</span>
+        <span class="power-row-rates">${esc(rates(cpf3Visible))}</span>
       </div>
       ${row(westLabel, s.west.active ? westActive : westAll, "power-row-west")}
-      ${row(eastLabel, eastAll, "power-row-east")}
+      ${eastRow}
       <div class="power-row power-row-total">
         <span class="power-row-label">قوة المحطة الشغالة = ${fmtInt(current.count)} بئر</span>
         <span class="power-row-rates">جروس ${fmt(current.bfpd)} BFPD · صافي زيت ${fmt(current.bopd)} BOPD · ${fmt(currentM3)} م³ في 24 ساعة</span>
       </div>
     </div>
-    ${g.stopped.count ? `<p class="power-stopped-line">الآبار الواقفة المخصومة من القوة (${fmtInt(g.stopped.count)}): ${esc(g.stoppedNames.join(" و"))} — جروسها وزيتها برّه القوة، و«تشغيل» يرجّع أي بئر منها.</p>` : ""}
+    ${visibleStoppedNames.length ? `<p class="power-stopped-line">الآبار الواقفة الظاهرة المخصومة من القوة (${fmtInt(visibleStoppedNames.length)}): ${esc(visibleStoppedNames.join(" و"))} — جروسها وزيتها برّه القوة، و«تشغيل» يرجّع أي بئر منها.</p>` : ""}
     <p class="power-compact-line">${esc(compactParts.join(" · "))} · ${esc(s.source)} · أي دوس محلي على جهاز اللي داس بس.</p>
   </section>`;
 }
@@ -839,12 +937,20 @@ function destinationCards() {
   return `<div class="destination-grid" aria-label="صفحات وجهات التحويل">
     ${DESTINATIONS.map((d) => {
       const wells = destinationWells(d.key);
-      const t = totalsFor(wells.filter((w) => wellIsRunning(w) && !isOnBasin(w)));
+      /* East المتحولة على CPF3: العدد بس هنا، من غير أي معدلات؛
+         معدلات الكارت للآبار الظاهرة التانية بس لو فيه. */
+      const hiddenEast = d.key === "station3"
+        ? wells.filter((w) => isEastHidden(w.name)) : [];
+      const visible = wells.filter((w) => !isEastHidden(w.name));
+      const t = totalsFor(visible.filter((w) => wellIsRunning(w) && !isOnBasin(w)));
       const lit = wells.length > 0;
+      const parts = [];
+      if (hiddenEast.length) parts.push(`${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 — بياناتهم مخفية`);
+      if (visible.length) parts.push(`${fmtInt(visible.length)} بئر متحولة ظاهرة · الشغالة ${fmtInt(t.count)} · زيت ${fmt(t.bopd)} BOPD · جروس ${fmt(t.bfpd)} BFPD`);
       return `<a class="destination-card ${d.tone} ${lit ? "is-lit" : "is-dim"}${lit && on ? " alarm-lit" : ""}" href="#/${d.route}">
         <span class="destination-lamp" aria-hidden="true"></span>
         <span class="destination-text"><b>${esc(d.title)}</b>
-        <small>${lit ? `${fmtInt(wells.length)} بئر متحولة · الشغالة ${fmtInt(t.count)} · زيت ${fmt(t.bopd)} BOPD · جروس ${fmt(t.bfpd)} BFPD` : "فاضية — مفيش تحويل"}</small></span>
+        <small>${lit ? esc(parts.join(" · ")) : "فاضية — مفيش تحويل"}</small></span>
         <span class="destination-open" aria-hidden="true">افتح ‹</span></a>`;
     }).join("")}
   </div>`;
@@ -869,7 +975,11 @@ function wellSourceBadge(w) {
 }
 function wellControlButtons(w) {
   const parts = [runButtons(w)];
-  if (wellDirection(w) && !isTransferred(w.name)) {
+  if (isEastName(w.name)) {
+    /* بئر East الظاهرة على CPF2: زراير الربط CPF2 أخضر منور وCPF3
+       أحمر جنبها على طول، ودوس CPF3 يخفيها تاني. */
+    parts.push(eastStationButtons(w.name));
+  } else if (wellDirection(w) && !isTransferred(w.name)) {
     parts.push(`<button type="button" class="well-ctl-btn ctl-station3" data-transfer-well="${esc(w.name)}" data-to="1">تحويل على محطة 3</button>`);
   }
   if (TANK_WELLS.includes(w.name)) {
@@ -881,7 +991,8 @@ function wellControlButtons(w) {
 }
 function unifiedWellCard(w, i) {
   const running = wellIsRunning(w);
-  return `<article class="unified-well${wellHighlightClass(w)}${running ? "" : " is-stopped-choice"}">
+  const eastAlarm = isEastName(w.name) && alarmOn();
+  return `<article class="unified-well${wellHighlightClass(w)}${running ? "" : " is-stopped-choice"}${isEastName(w.name) ? " is-east-returned" : ""}${eastAlarm ? " alarm-lit" : ""}">
     <div class="unified-well-head">
       <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
       <button type="button" class="unified-well-name" data-well-card="${esc(w.name)}">${esc(w.name)}</button>
@@ -922,7 +1033,7 @@ function unifiedPartition() {
       ${chip("all", "الكل", all.length)}
       ${chip("stopped", "الواقفة", stopped.length)}
     </div>
-    <p class="note">تشغيل أخضر يظهر البئر في الآبار الشغالة، وإيقاف أحمر يخفيه منها ويخصمه من القوة بجروسه وزيته على جهازك بس؛ واللي جروسه صفر في البيانات واقف ومخصوم من نفسه. هتلاقي الواقفة في «الواقفة» عشان ترجّعها بـ«تشغيل». زرار «على حوض» جنب كل آبار محطة 2 بس: الدوس يخفي البئر من هنا ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. اللي يتحول يختفي من هنا ويبان في صفحة وجهته بكل بياناته.</p>
+    <p class="note">تشغيل أخضر يظهر البئر في الآبار الشغالة، وإيقاف أحمر يخفيه منها ويخصمه من القوة بجروسه وزيته على جهازك بس؛ واللي جروسه صفر في البيانات واقف ومخصوم من نفسه. هتلاقي الواقفة في «الواقفة» عشان ترجّعها بـ«تشغيل». زرار «على حوض» جنب كل آبار محطة 2 بس: الدوس يخفي البئر من هنا ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. اللي يتحول يختفي من هنا؛ وآبار East المتحولة على CPF3 بياناتها مخفية خالص وظاهر عددها وأسمائها وزراير ربطها بس في برتشن الربط.</p>
     <a class="destination-card dest-basins ${basinOn.length ? "is-lit" : "is-dim"}${basinOn.length && alarmOn() ? " alarm-lit" : ""}" href="#/basins">
       <span class="destination-lamp" aria-hidden="true"></span>
       <span class="destination-text"><b>برتشن الأحواض</b>
@@ -934,7 +1045,11 @@ function unifiedPartition() {
 }
 function viewDestination(dest) {
   const meta = DESTINATIONS.find((d) => d.key === dest);
-  const wells = [...destinationWells(dest)].sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
+  const allWells = destinationWells(dest);
+  const hiddenEast = dest === "station3"
+    ? allWells.filter((w) => isEastHidden(w.name)) : [];
+  const wells = [...allWells.filter((w) => !isEastHidden(w.name))]
+    .sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
   const t = totalsFor(wells.filter((w) => wellIsRunning(w) && !isOnBasin(w)));
   const cards = wells.map((w, i) => {
     const back = dest === "station3"
@@ -962,8 +1077,10 @@ function viewDestination(dest) {
   }).join("");
   return `<h2 class="section">${esc(meta.title)}</h2>
   ${destinationCards()}
-  ${wells.length ? `<p class="note">${fmtInt(wells.length)} بئر متحولة هنا، الشغالة المحسوبة ${fmtInt(t.count)} · جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} برميل/يوم. الواقفة واللي على حوض بياناتها كاملة هنا ومخصومة من الإجمالي، ودوسة «رجوع على محطة 2» ترجع البئر دي بس. أي دوس محلي على جهاز اللي داس بس.</p>
+  ${dest === "station3" ? eastLinkageBlock() : ""}
+  ${wells.length ? `<p class="note">${fmtInt(wells.length)} بئر متحولة ظاهرة هنا${hiddenEast.length ? `، غير ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية وبرّه الإجمالي ده` : ""}، الشغالة المحسوبة ${fmtInt(t.count)} · جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} برميل/يوم. الواقفة واللي على حوض بياناتها كاملة هنا ومخصومة من الإجمالي، ودوسة «رجوع على محطة 2» ترجع البئر دي بس. أي دوس محلي على جهاز اللي داس بس.</p>
   <div class="unified-list">${cards}</div>`
+    : hiddenEast.length ? ""
     : `<p class="empty">الصفحة فاضية — مفيش بئر متحولة عليها دلوقتي. أول ما تحوّل بئر من برتشن جميع الآبار هتبان هنا بكل بياناتها وتتحسب صح.</p>`}`;
 }
 function viewStation3() { return viewDestination("station3"); }
@@ -997,6 +1114,7 @@ function viewOverview() {
   return `${currentPowerBlock()}
   <h3 class="sub home-sub">وجهات التحويل</h3>
   ${destinationCards()}
+  ${eastLinkageBlock()}
   ${unifiedPartition()}
   <h3 class="sub home-sub">برتشن آبار المحطة والمتابعة</h3>
   <div class="section-grid">
@@ -1013,11 +1131,11 @@ function viewOverview() {
       `${fmtInt(basinTotals.count)} على حوض${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
       fmt(basinTotals.bopd), "BOPD")}
   </div>
-  <h3 class="sub home-sub">برتشن البلوكات والتنكات</h3>
+  <h3 class="sub home-sub">${esc(blocksLabel())} و${esc(tankGroupsLabel())}</h3>
   <div class="section-grid">
     ${blocksHomeCard()}
     ${namedTankGroupsHomeCard()}
-    ${sectionCard("#/tank-groups", "teal", "مجموع التنكات",
+    ${sectionCard("#/tank-groups", "teal", `مجموع التنكات (${fmtInt(TANK_GROUPS.length)})`,
       "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
       tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
       tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
@@ -1141,9 +1259,13 @@ function transferAccountingBlock() {
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
     ${acctRow(`كامل قوة المحطة الشغالة قبل أي تحويل (الواقفة واللي على حوض برّه${basinReturnedWells().length ? `، و${basinReturnedWells().length} رجعت من الأحواض داخلة` : ""})`, g.before, "acct-before")}
     ${acctRow("الآبار الواقفة — مخصومة من القوة بجروسها وزيتها", g.stopped, "acct-stopped")}
-    ${acctRow("إنتاج East", g.east, "acct-east")}
+    ${eastHiddenWells().length && !eastReturnedWells().length
+      ? `<div class="acct-row acct-east"><span>East الـ${fmtInt(eastWells().length)} متحولة على CPF3 — بياناتها وإنتاجها مخفيين</span><b>${fmtInt(eastHiddenWells().length)} بئر</b><b>جروس —</b><b>زيت —</b></div>`
+      : acctRow("إنتاج East الظاهرة على CPF2", totalsFor(eastReturnedWells().filter((w) => wellIsRunning(w) && !isOnBasin(w))), "acct-east")}
     ${acctRow("إنتاج West (مجموعة التحويل الموسعة)", g.west, "acct-west")}
-    ${acctRow("ناقص East/West المتحولة على 3", g.movedEW, "acct-moved")}
+    ${eastHiddenWells().length
+      ? `<div class="acct-row acct-moved"><span>ناقص East/West المتحولة على 3 (East مخفية بالعدد بس)</span><b>${fmtInt(g.movedEW.count)} بئر شغالة مخصومة</b><b>جروس —</b><b>زيت —</b></div>`
+      : acctRow("ناقص East/West المتحولة على 3", g.movedEW, "acct-moved")}
     ${acctRow("المتبقي بعد خصم East/West المتحولة", g.afterEW, "acct-after")}
     ${acctRow("ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش", g.tankExtra, "acct-tankextra")}
     ${acctRow("المتبقي النهائي على محطة 2", g.final, "acct-remain")}
@@ -1157,6 +1279,7 @@ function viewAll() {
   const is99 = groupWells("is99");
   return `<h2 class="section">جميع الآبار — قوة المحطة ${fmtInt(g.final.count)} بئر</h2>
   ${destinationCards()}
+  ${eastLinkageBlock()}
   ${unifiedPartition()}
   <p class="note">مجموعة تنكات IS-99 قسم عرض منفصل برّه عدد وقوة جميع الآبار، عشان ما يحصلش تكرار.</p>
   ${wellGroupSection("مجموعة تنكات IS-99 — قسم منفصل", is99, "is99", "تنكات IS-99")}`;
@@ -1169,8 +1292,17 @@ function subtabs(current, items, attr) {
 }
 
 function viewTop30() {
-  const rows = DATA.top30 || [];
-  const t = DATA.totals;
+  const allRows = DATA.top30 || [];
+  /* آبار East المتحولة على CPF3 مخفية من أفضل 30 هنا بعددها
+     وأسمائها بس، وإجماليات الصفحة من الظاهر بس؛ أول ما ترجع CPF2
+     تظهر بترتيبها وبياناتها وتدخل الإجماليات. */
+  const hiddenRows = allRows.filter((w) => isEastHidden(w.local_name || w.name));
+  const rows = allRows.filter((w) => !isEastHidden(w.local_name || w.name));
+  const topTotals = (list) => totalsFor(list.map((w) => ({
+    bfpd: w.bfpd, bopd: w.bopd, water: w.water })));
+  const t = { top30: topTotals(rows),
+    top30_cpf2: topTotals(rows.filter((w) => w.station === "CPF2")),
+    top30_cpf3: topTotals(rows.filter((w) => w.station === "CPF-3")) };
   const body = rows.map((w) => {
     const key = w.station === "CPF-3" ? "cpf3" : w.station === "CPF2" ? "cpf2" : null;
     const label = w.station === "CPF-3" ? "محطة CPF-3" : w.station === "CPF2" ? "محطة CPF2" : "—";
@@ -1185,13 +1317,14 @@ function viewTop30() {
       <td>${esc(w.status || "—")}</td>
     </tr>`;
   }).join("");
-  return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر</h2>
-  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت. دوس على بئر محطة 2 أو محطة 3 لعرض بياناته.</p>
+  return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر ظاهر</h2>
+  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت. دوس على بئر محطة 2 أو محطة 3 لعرض بياناته.${hiddenRows.length ? ` ${fmtInt(hiddenRows.length)} بئر East متحولة على CPF3 مخفية من القائمة والإجماليات هنا: ${hiddenRows.map((w) => esc(w.name)).join("، ")} — دوس CPF2 في برتشن الربط يرجّعها ببياناتها.` : ""}</p>
+  ${hiddenRows.length ? eastLinkageBlock({ onlyNames: hiddenRows.map((w) => w.local_name || w.name) }) : ""}
   <div class="station-legend" aria-label="مفتاح ألوان المحطات">
     <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — ${t.top30_cpf2 ? t.top30_cpf2.count : 0} بئر، زيت ${fmt(t.top30_cpf2 && t.top30_cpf2.bopd)} BOPD</span>
     <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${t.top30_cpf3 ? t.top30_cpf3.count : 0} بئر، زيت ${fmt(t.top30_cpf3 && t.top30_cpf3.bopd)} BOPD</span>
   </div>
-  ${partitionBlock("أفضل 30 بئر", t.top30, "all")}
+  ${partitionBlock("أفضل 30 بئر — الظاهر هنا", t.top30, "all")}
   ${partitionBlock("منهم محطة CPF2", t.top30_cpf2, "cpf2")}
   ${partitionBlock("منهم محطة CPF-3", t.top30_cpf3, "cpf3")}
   <div class="table-wrap" style="margin-top:1rem"><table>
@@ -1232,7 +1365,8 @@ function viewCpf3() {
   ${subtabs(tab, [["cpf3", `الكل ${eff.cpf3.count}`], ["east", `East ${eff.east.count}`],
                   ["west", `West ${eff.west.count}`], ["cpf3_srp", "SRP"]], "cpf3tab")}
   <h3 class="sub">${esc(GROUP_LABELS[tab])} على المحطة — ${wells.length} بئر</h3>
-  ${moved ? `<p class="note">${moved} بئر متحول برّه القائمة والحساب — في صفحة محطة 3.</p>` : ""}
+  ${moved ? `<p class="note">${moved} بئر متحول برّه القائمة والحساب — وEast المتحولة على CPF3 بياناتها مخفية وظاهر عددها وأسمائها وزراير ربطها بس.</p>` : ""}
+  ${eastLinkageBlock()}
   ${wellsTable(wells)}
   ${partitionBlock(GROUP_LABELS[tab] + " على المحطة", eff[tab], "cpf3")}`;
 }
@@ -1976,8 +2110,8 @@ function viewTankGroups() {
       <td class="tank-group-bbl" id="tank-group-bbl-${g.id}">${tankGroupResultHtml(row)}</td>
     </tr>`;
   }).join("");
-  return `<h2 class="section">مجموعات التنكات</h2>
-  <p class="page-sub">معدلات Group-7 وGroup-102 وGroup-zs-35</p>
+  return `<h2 class="section">مجموع التنكات (${fmtInt(TANK_GROUPS.length)})</h2>
+  <p class="page-sub">معدلات Group-7 وGroup-102 وGroup-zs-35 — دي غير ${esc(tankGroupsLabel())}</p>
   <form id="tank-groups-form">
     <div class="table-wrap tank-groups-wrap">
       <table class="tank-groups-table">
@@ -2014,7 +2148,22 @@ function blocksData() {
   return DATA.blocks || { date: DATA.meta.data_date, date_ar: DATA.meta.data_date_ar,
     sourceTotal: 0, headerRows: 0, wells: [] };
 }
-function blockWellsAll() { return blocksData().wells || []; }
+function rawBlockWellsAll() { return blocksData().wells || []; }
+/* آبار East المتحولة على CPF3 بياناتها مخفية من البلوكات هنا كمان،
+   فمش ظاهرة في قوائم البلوكات ولا بحثها ولا إجمالياتها؛ أول ما ترجع
+   CPF2 من زراير الربط تظهر في بلوكها تاني. عدد البلوكات نفسه من
+   البيانات الفعلية كلها وبيتكتب جنب الاسم في كل مكان. */
+function blockWellsAll() {
+  return rawBlockWellsAll().filter((w) => !isEastHidden(w.name));
+}
+function blocksCount() {
+  return new Set(rawBlockWellsAll().map((w) => w.block).filter(Boolean)).size;
+}
+function blocksLabel() { return `برتشن البلوكات (${fmtInt(blocksCount())})`; }
+function tankGroupsCount() { return (tankGroupsData().groups || []).length; }
+function tankGroupsLabel() {
+  return `مجموعات التنكات (${fmtInt(tankGroupsCount())})`;
+}
 function blockStatusKey(w) { return String(w.status || "").toLowerCase(); }
 function blockStatusLabel(w) {
   const k = blockStatusKey(w);
@@ -2038,9 +2187,8 @@ function blockTotals(wells) {
 }
 function blocksHomeCard() {
   const wells = blockWellsAll(), t = blockTotals(wells);
-  const blocks = new Set(wells.map((w) => w.block)).size;
-  return sectionCard("#/blocks", "gold", "برتشن البلوكات",
-    `${fmtInt(blocks)} بلوك · ${fmtInt(t.count)} بئر · شغالة حاليًا ${fmtInt(t.current)} · سجل قديم ${fmtInt(t.old)}`,
+  return sectionCard("#/blocks", "gold", blocksLabel(),
+    `${fmtInt(blocksCount())} بلوك · ${fmtInt(t.count)} بئر ظاهر · شغالة حاليًا ${fmtInt(t.current)} · سجل قديم ${fmtInt(t.old)}${eastHiddenWells().length ? ` · و${fmtInt(eastHiddenWells().length)} East على CPF3 مخفية` : ""}`,
     fmt(t.bopd), "BOPD");
 }
 function blockFilterCounts(wells) {
@@ -2146,19 +2294,21 @@ function viewBlocks() {
       <span class="block-card-counts">${fmtInt(bt.count)} بئر · شغالة حاليًا ${fmtInt(bt.current)} · مش شغالة اليوم ${fmtInt(bt.today)} · سجل قديم ${fmtInt(bt.old)}</span>
       <span class="block-card-rates">جروس حالي ${fmt(bt.bfpd)} BFPD · صافي زيت ${fmt(bt.bopd)} BOPD</span></a>`;
   }).join("");
-  return `<h2 class="section">برتشن البلوكات</h2>
-  <p class="note">كل بلوك في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)})؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(wells.length)}.</p>
+  const hiddenEast = eastHiddenWells();
+  return `<h2 class="section">${esc(blocksLabel())}</h2>
+  <p class="note">كل بلوك من الـ${fmtInt(blocksCount())} في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)})؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(rawBlockWellsAll().length)}${hiddenEast.length ? `، والظاهر هنا ${fmtInt(wells.length)} لأن ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية من البلوكات وبرّه إجمالياتها: ${hiddenEast.map((w) => esc(w.name)).join("، ")}` : ""}.</p>
+  ${hiddenEast.length ? eastLinkageBlock() : ""}
   ${blockSummaryTiles(t, "كل آبار البلوكات")}
   ${blocksControls(wells)}
   ${searching ? `<h3 class="sub">نتيجة البحث والفلتر — ${fmtInt(shown.length)} بئر</h3>
       ${shown.length ? `<div class="unified-list">${shown.map(blockWellCard).join("")}</div>`
-        : `<p class="empty">مفيش آبار مطابقة للبحث أو الفلتر.</p>`}`
-    : `<h3 class="sub">البلوكات</h3><div class="block-grid">${cards}</div>`}`;
+        : `<p class="empty">مفيش آبار ظاهرة مطابقة للبحث أو الفلتر.${hiddenEast.some((w) => normalizeName(w.name).includes(normalizeName(state.blocksQ))) ? " البئر اللي بتدور عليها East متحولة على CPF3 وبياناتها مخفية — زراير ربطها فوق." : ""}</p>`}`
+    : `<h3 class="sub">البلوكات (${fmtInt(blocksCount())})</h3><div class="block-grid">${cards}</div>`}`;
 }
 function viewBlock(block) {
   const wells = blockWellsAll().filter((w) => w.block === block);
   if (!wells.length) return `<p class="empty">البلوك ده مش موجود في البيانات.</p>
-    <p><a class="back" href="#/blocks">← رجوع لبرتشن البلوكات</a></p>`;
+    <p><a class="back" href="#/blocks">← رجوع ل${esc(blocksLabel())}</a></p>`;
   const t = blockTotals(wells);
   const searching = !!(state.blocksQ || (state.blocksFilter && state.blocksFilter !== "all"));
   const shown = filteredBlockWells(wells);
@@ -2179,9 +2329,11 @@ function viewBlock(block) {
       + group("اللي مش شغالة في بيانات اليوم", "today")
       + group("السجل القديم", "old");
   }
-  return `<p><a class="back" href="#/blocks">← برتشن البلوكات</a></p>
+  const hiddenInBlock = rawBlockWellsAll().filter((w) => w.block === block && isEastHidden(w.name));
+  return `<p><a class="back" href="#/blocks">← ${esc(blocksLabel())}</a></p>
   <h2 class="section">بلوك ${esc(block)}</h2>
-  <p class="note">إجمالي البلوك محسوب من الشغالة حاليًا بس. ضغط رأس البئر WHP وضغط الحقن InjP ظاهرين في كارت كل بئر بكل الحالات، والشرطة معناها مش مسجل.</p>
+  <p class="note">إجمالي البلوك محسوب من الشغالة حاليًا الظاهرة بس. ضغط رأس البئر WHP وضغط الحقن InjP ظاهرين في كارت كل بئر بكل الحالات، والشرطة معناها مش مسجل.${hiddenInBlock.length ? ` ${fmtInt(hiddenInBlock.length)} بئر East من البلوك ده متحولة على CPF3 وبياناتها مخفية وبرّه الإجمالي: ${hiddenInBlock.map((w) => esc(w.name)).join("، ")}.` : ""}</p>
+  ${hiddenInBlock.length ? eastLinkageBlock({ onlyNames: hiddenInBlock.map((w) => w.name) }) : ""}
   ${blockSummaryTiles(t, "كل آبار البلوك")}
   ${blocksControls(wells)}
   ${body}`;
@@ -2193,7 +2345,8 @@ function tankGroupsData() {
 }
 function namedTankGroupWells(group) {
   const byName = new Map((tankGroupsData().wells || []).map((w) => [w.name, w]));
-  return (group.wells || []).map((n) => byName.get(n)).filter(Boolean);
+  return (group.wells || []).map((n) => byName.get(n)).filter(Boolean)
+    .filter((w) => !isEastHidden(w.name));
 }
 function namedTankGroupTotals(group) {
   const wells = namedTankGroupWells(group);
@@ -2228,7 +2381,7 @@ function namedTankTotalBbl(inputs) {
 function namedTankGroupsHomeCard() {
   const groups = tankGroupsData().groups || [];
   const total = namedTankTotalBbl();
-  return sectionCard("#/named-tank-groups", "teal", "مجموعات التنكات",
+  return sectionCard("#/named-tank-groups", "teal", tankGroupsLabel(),
     `${fmtInt(groups.length)} مجموعة · كل مجموعة صفحة لوحدها بالمعدل وآبارها`,
     total === null ? fmtInt(groups.length) : fmt(total),
     total === null ? "مجموعات" : "BBL");
@@ -2243,8 +2396,8 @@ function viewNamedTankGroups() {
       <span class="block-card-counts">${g.wells.length ? `${fmtInt(t.count)} بئر · جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD` : "صفحة حساب المعدل بس"}</span>
       <span class="block-card-rates">${esc(g.note || "")}${bbl === null ? "" : ` · BBL ${fmt(bbl)}`}</span></a>`;
   }).join("");
-  return `<h2 class="section">مجموعات التنكات</h2>
-  <p class="note">كل مجموعة في صفحة لوحدها: معدل M3 وعدد الساعات وFactor بيبدأ بـ1، وBBL بيتحسب بصيغة معدل M3 × 24 × 6.2898 × Factor ÷ عدد الساعات. إدخالاتك محلية على جهازك بس ومش بتظهر عند حد تاني. بيانات الآبار ${esc(tankGroupsData().date_ar || tankGroupsData().date)} من Scimitar قراءة فقط. دي غير «مجموع التنكات» Group-7 وGroup-102 وGroup-zs-35.</p>
+  return `<h2 class="section">${esc(tankGroupsLabel())}</h2>
+  <p class="note">الـ${fmtInt(tankGroupsCount())} مجموعة، كل مجموعة في صفحة لوحدها: معدل M3 وعدد الساعات وFactor بيبدأ بـ1، وBBL بيتحسب بصيغة معدل M3 × 24 × 6.2898 × Factor ÷ عدد الساعات. إدخالاتك محلية على جهازك بس ومش بتظهر عند حد تاني. بيانات الآبار ${esc(tankGroupsData().date_ar || tankGroupsData().date)} من Scimitar قراءة فقط. دي غير «مجموع التنكات (${fmtInt(TANK_GROUPS.length)})» Group-7 وGroup-102 وGroup-zs-35.</p>
   <div class="blocks-summary"><div class="blocks-tile is-current"><span>إجمالي BBL لكل المجموعات</span>
     <b id="named-tank-total">${total === null ? "—" : fmt(total)} BBL</b>
     <small>بيتحسب من إدخالاتك المحلية على الجهاز ده بس</small></div></div>
@@ -2254,7 +2407,7 @@ function viewNamedTankGroups() {
 function viewNamedTankGroup(id) {
   const group = (tankGroupsData().groups || []).find((g) => g.id === id);
   if (!group) return `<p class="empty">المجموعة دي مش موجودة.</p>
-    <p><a class="back" href="#/named-tank-groups">← رجوع لمجموعات التنكات</a></p>`;
+    <p><a class="back" href="#/named-tank-groups">← رجوع ل${esc(tankGroupsLabel())}</a></p>`;
   const wells = namedTankGroupWells(group), t = namedTankGroupTotals(group);
   const row = loadNamedTankInputs()[group.id], bbl = namedTankBbl(row);
   const field = (key, label, step) => `<label class="named-tank-field"><span>${label}</span>
@@ -2272,7 +2425,7 @@ function viewNamedTankGroup(id) {
       <span>الحرارة <b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</b></span>
       <span>سيكل البخار <b>${fmtInt(w.steam)}</b></span>
     </div></article>`).join("");
-  return `<p><a class="back" href="#/named-tank-groups">← مجموعات التنكات</a></p>
+  return `<p><a class="back" href="#/named-tank-groups">← ${esc(tankGroupsLabel())}</a></p>
   <h2 class="section">${esc(group.name)}</h2>
   <p class="note">${esc(group.note || "")} بيانات ${esc(tankGroupsData().date_ar || tankGroupsData().date)}.</p>
   <form id="named-tank-form" data-named-tank-group="${esc(group.id)}">
@@ -2308,7 +2461,12 @@ function searchWells(q) {
 
 function viewSearch() {
   const q = state.searchQ;
-  const results = searchWells(q);
+  const matched = searchWells(q);
+  /* East المتحولة على CPF3: البحث يبين الرسالة والعدد والأسماء
+     وزراير الربط بس، من غير أي بيانات، لا من آبار المحطة ولا من
+     البلوكات ولا من مجموعات التنكات. */
+  const hiddenEast = matched.filter((w) => isEastHidden(w.name));
+  const results = matched.filter((w) => !isEastHidden(w.name));
   const needle = normalizeName(q);
   const blockResults = needle ? blockWellsAll().filter((w) =>
     normalizeName(w.name).includes(needle)) : [];
@@ -2321,12 +2479,13 @@ function viewSearch() {
       placeholder="اسم البئر أو رقمه… مثال: IS-415 أو 415" value="${esc(q)}">
     <button type="submit">بحث</button>
   </form>
-  ${q ? ((results.length || blockResults.length || tankResults.length)
-      ? `${results.length ? `<p class="note">لقينا ${results.length} بئر في آبار المحطة وCPF-3. دوس على البئر لعرض بياناته كاملة.</p>
+  ${q ? ((results.length || blockResults.length || tankResults.length || hiddenEast.length)
+      ? `${hiddenEast.length ? eastLinkageBlock({ onlyNames: hiddenEast.map((w) => w.name) }) : ""}
+         ${results.length ? `<p class="note">لقينا ${results.length} بئر ظاهر في آبار المحطة وCPF-3. دوس على البئر لعرض بياناته كاملة.</p>
          ${wellsTable(results, { station: true })}` : ""}
-         ${blockResults.length ? `<h3 class="sub">من برتشن البلوكات — ${fmtInt(blockResults.length)} بئر</h3>
+         ${blockResults.length ? `<h3 class="sub">من ${esc(blocksLabel())} — ${fmtInt(blockResults.length)} بئر</h3>
            <div class="unified-list">${blockResults.map(blockWellCard).join("")}</div>` : ""}
-         ${tankResults.length ? `<h3 class="sub">من مجموعات التنكات — ${fmtInt(tankResults.length)} بئر</h3>
+         ${tankResults.length ? `<h3 class="sub">من ${esc(tankGroupsLabel())} — ${fmtInt(tankResults.length)} بئر</h3>
            <div class="block-grid">${tankResults.map(({ group, well }) =>
              `<a class="block-card" href="#/tank-group/${encodeURIComponent(group.id)}">
                <span class="block-card-head"><b>${esc(well.name)}</b><span>افتح ‹</span></span>
@@ -2364,6 +2523,14 @@ function viewWell(name) {
   const w = BY_NAME.get(name);
   if (!w) return `<p class="empty">البئر ده مش موجود في البيانات.</p>
                  <p><a class="back" href="#/search">← رجوع للبحث</a></p>`;
+  if (isEastHidden(w.name)) {
+    return `<p><a class="back" href="#/search">← بحث</a></p>
+    <h2 class="section">${esc(w.name)} — East متحولة على CPF3</h2>
+    <p class="note">البئر دي متحولة على CPF3، فبياناتها مخفية خالص من تطبيق
+      آبار CPF2 هنا وظاهر اسمها وزراير ربطها بس. دوس CPF2 يرجّعها على
+      جهازك بكل بياناتها والألارم ويدخلها الحسابات المحلية.</p>
+    ${eastLinkageBlock({ onlyNames: [w.name] })}`;
+  }
   const groups = w.groups.map((g) => GROUP_LABELS[g] || g).join("، ");
   const card = (label, value, unit) => `<div class="card">
       <div class="label">${esc(label)}</div>
@@ -2375,7 +2542,8 @@ function viewWell(name) {
       <td class="num"><b>${fmt(h.bopd)}</b></td>
       <td class="num">${h.wc === null || h.wc === undefined ? "—" : fmt(h.wc) + "%"}</td></tr>`).join("");
   return `<p><a class="back" href="#/search">← بحث</a></p>
-  <div class="well-hero">
+  ${isEastName(w.name) ? eastLinkageBlock({ onlyNames: [w.name] }) : ""}
+  <div class="well-hero${isEastName(w.name) && alarmOn() ? " alarm-lit" : ""}">
     <div class="well-head">
       <h2>${esc(w.name)}${stoppedLamp(w)}</h2>
       ${w.tag ? `<span class="badge badge-well-tag">${esc(w.tag)}</span>` : ""}
@@ -2496,6 +2664,26 @@ function bind() {
     }));
   $app.querySelectorAll("[data-transfer-reset]").forEach((b) =>
     b.addEventListener("click", () => { clearLocalTransfer(); render(); }));
+  /* زراير ربط East: CPF2 يرجّع وCPF3 يحوّل، للمجموعة ولكل بئر.
+     الدوس محلي على جهاز اللي داس بس (applyTransfer بيكتب في
+     localStorage فوق الحالة الافتراضية) — مفيش أي كتابة في الشيت
+     أو data.json أو حالة أي حد تاني. */
+  $app.querySelectorAll("[data-east-well]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const y = window.scrollY;
+      applyTransfer([b.dataset.eastWell], b.dataset.eastStation === "CPF3");
+      render();
+      window.scrollTo({ top: y });
+    }));
+  $app.querySelectorAll("[data-east-group]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const y = window.scrollY;
+      applyTransfer(eastWells().map((w) => w.name), b.dataset.eastGroup === "CPF3");
+      render();
+      window.scrollTo({ top: y });
+    }));
   $app.querySelectorAll("[data-tank-well]").forEach((b) =>
     b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2676,9 +2864,27 @@ async function loadData() {
   }
   BY_NAME = new Map(DATA.wells.map((w) => [w.name, w]));
   document.getElementById("data-date").textContent = "📅 تاريخ البيانات: " + DATA.meta.data_date_ar;
+  /* عدد مجموعات التنكات وعدد البلوكات جنب أساميهم في التنقل وقائمة
+     المزيد، من البيانات الفعلية وبيتحدث مع كل تحميل بيانات. */
+  const navLabels = { blocks: blocksLabel(), "named-tank-groups": tankGroupsLabel(),
+    "tank-groups": `مجموع التنكات (${fmtInt(TANK_GROUPS.length)})` };
+  document.querySelectorAll("[data-route]").forEach((a) => {
+    const label = navLabels[a.dataset.route];
+    if (!label) return;
+    const span = a.querySelector("span");
+    if (span) span.textContent = label; else a.textContent = label;
+  });
+  document.querySelectorAll(".more-group-title").forEach((el) => {
+    if (el.textContent.includes("البلوكات")) {
+      el.textContent = `${blocksLabel()} و${tankGroupsLabel()}`;
+    }
+  });
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +
-    " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، والأربعة افتراضيًا على محطة 2 ومجموعة IS-140 فاضية. أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا عند حد تاني.";
+    " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، والأربعة افتراضيًا على محطة 2 ومجموعة IS-140 فاضية." +
+    ` ربط East: الـ${fmtInt(eastWells().length)} افتراضيًا على CPF3 وبياناتهم مخفية خالص من تطبيق آبار CPF2 هنا وظاهر عددهم وأسمائهم وزراير CPF2 وCPF3 للمجموعة ولكل بئر بس؛ دوس CPF2 يرجّعهم محليًا بكل بياناتهم والألارم ويدخلهم الحسابات، ودوس CPF3 يخفيهم تاني.` +
+    ` ${tankGroupsLabel()} و${blocksLabel()} العدد جنب الاسم من البيانات الفعلية.` +
+    " أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا في data.json ولا عند حد تاني، والافتراضي المنشور يفضل East على CPF3.";
 }
 
 /* تنقل مبسط: رجوع واضح + قائمة «المزيد» لباقي الأقسام.

@@ -1485,3 +1485,29 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .named-tank-field input{font:inherit;font-size:1.2rem;font-weight:900;min-height:52px;border-radius:14px;border:2px solid var(--teal);padding:.45rem .7rem;color:var(--ink);background:#fff;width:100%}
 .named-tank-result b{font-size:1.55rem;color:var(--deep,#0a5c33);font-variant-numeric:tabular-nums}
 @media(max-width:760px){.blocks-summary,.block-grid{grid-template-columns:1fr}.named-tank-fields{grid-template-columns:1fr 1fr}.blocks-sort select{flex:1}}
+
+/* ربط آبار East بين CPF2 وCPF3: الأخضر المنور هو المحطة الحالية
+   والأحمر هو المحطة التانية، للمجموعة ولكل بئر. */
+.east-linkage{margin:1rem 0;padding:1rem;border:2px solid #f0c7a8;border-radius:22px;background:linear-gradient(180deg,#fff8f1,#fff);box-shadow:var(--shadow)}
+.east-linkage-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.east-linkage-head h3{margin:0;font-size:1.3rem;color:var(--navy)}
+.east-linkage-count{font-weight:950;color:#8a5a00;background:#fff3d6;border:1.5px solid #e5c15c;border-radius:999px;padding:.25rem .8rem}
+.east-linkage-message{font-weight:850;line-height:1.9;color:var(--ink);background:#fff;border:1.5px dashed #e5c15c;border-radius:16px;padding:.8rem 1rem}
+.east-linkage-group{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.8rem 1rem;margin:.8rem 0;border-radius:16px;background:var(--cream,#f6f1e2);border:1.5px solid var(--line)}
+.east-linkage-group>span:first-child{font-weight:950;color:var(--navy);font-size:1.08rem}
+.east-link-list{display:grid;gap:.55rem}
+.east-link-row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.65rem .8rem;border-radius:16px;background:var(--card);border:1.5px solid var(--line)}
+.east-link-row.is-on-cpf3{border-color:#f0c7a8;background:#fffaf4}
+.east-link-row.is-on-cpf2{border-color:#9fd8b4;background:#f2fbf5}
+.east-link-name{font-weight:950;color:var(--navy);direction:ltr;unicode-bidi:isolate;min-width:6.5rem}
+.east-link-state{flex:1;font-weight:800;color:var(--muted);line-height:1.6}
+.east-station-choice{display:inline-flex;gap:.45rem;flex-wrap:wrap}
+.east-station-btn{font:inherit;font-weight:950;cursor:pointer;min-height:50px;min-width:96px;padding:.55rem 1.1rem;border-radius:14px;background:var(--card);direction:ltr}
+.east-group-btn{min-height:56px;min-width:120px;font-size:1.12rem}
+.east-station-btn.is-lit-green{background:linear-gradient(135deg,#0d7a36,#20b558);border:2px solid #0d7a36;color:#fff;box-shadow:0 0 0 3px rgba(32,181,88,.28),0 0 18px rgba(32,181,88,.65)}
+.east-station-btn.is-red{background:linear-gradient(135deg,#b42318,#e5483d);border:2px solid #b42318;color:#fff;box-shadow:none}
+.east-station-btn.is-partial{background:linear-gradient(135deg,#b7791f,#e5a83c);border:2px solid #b7791f;color:#fff;box-shadow:0 0 0 3px rgba(229,168,60,.25),0 0 14px rgba(229,168,60,.55)}
+.east-station-btn:active{transform:translateY(1px)}
+.unified-well.is-east-returned{border-color:#9fd8b4}
+.unified-well.alarm-lit,.well-hero.alarm-lit{box-shadow:0 0 0 3px rgba(32,181,88,.25),0 0 22px rgba(32,181,88,.45)}
+@media(max-width:760px){.east-linkage{padding:.8rem}.east-station-btn{flex:1 1 auto;min-height:56px}.east-station-choice{flex:1}.east-link-state{flex-basis:100%;order:3}}
