@@ -78,37 +78,93 @@ function clearLocalTransfer() {
   LOCAL_MEM = null;
   try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
 }
-/* تصحيح المستخدم 2026-12-20: CSS-327 East مش West (زي الداخلي بالظبط).
-   التصحيح بيتنفذ على القراءة حتى لو الشيت/التصدير فضل حاططها West،
-   وبيغيّر الاتجاه بس — حالة التحويل ما بتتلمسش، فالبئر تفضل على
-   محطة 2 وداخلة قوة المحطة لحد ما تتحول بزرار East. CS-322 مش في
-   تطبيق آبار 2 أصلًا فمش بتتضاف هنا. */
-const DIRECTION_CORRECTIONS = { "CSS-327": "east" };
+/* تصحيح المستخدم 2026-12-20 (زي الداخلي بالظبط): CSS-327 وCSS-322
+   East مش West، والبئرين متحولين افتراضيًا على محطة 3 (سجل التحويلات
+   الداخلي 14 بئرًا: الـ12 الأصلية + CSS-327 + CSS-322)، فبرّه قوة
+   محطة 2 الحالية وداخلين كامل القوة. التصحيح بيتنفذ على القراءة حتى
+   لو الشيت/التصدير فضل حاطط CSS-327 West أو مش حاطط CSS-322 أصلًا
+   أو مش مسجل تحويلهم، عشان الحالة تثبت مع كل تصدير/تحديث. دي
+   الحالة الافتراضية المشتركة بس: أي دوس بعد كده (رجوع/تحويل) محلي
+   على جهاز اللي داس (localStorage) ومش بيكتب في الشيت أو data.json
+   أو حالة حد تاني. قيم CSS-322 الاحتياطية بيانات 18 ديسمبر 2026
+   وبتتستخدم بس لو التصدير لسه مفيهوش البئر؛ التصدير بيجددها. */
+const DIRECTION_CORRECTIONS = { "CSS-327": "east", "CSS-322": "east" };
+const CORRECTION_WELLS = [
+  { name: "CSS-322", bfpd: 121.4, bopd: 21.5, water: 99.9, wc: 82.3,
+    status: "Producer", dfl: null, comparison: "—", compared_bopd: null,
+    top30: null, rank: null, steam: 10005, temp: 73, station: "CPF-3",
+    groups: ["cpf3", "east"],
+    history: [{ date: "2026-12-18", bfpd: 121.4, bopd: 21.5, wc: 82.3 }],
+    transferred: true, transfer_direction: "east",
+    transferred_at: "2026-12-20T20:18:57Z", tag: null },
+];
+const DEFAULT_TRANSFERRED = [
+  { name: "CSS-327", direction: "east",
+    transferred_at: "2026-12-20T20:02:04Z", returned_at: null,
+    note: "CSS-327 East متحولة على محطة 3 بتصحيح المستخدم 2026-12-20 (زي الداخلي)",
+    source: "correction" },
+  { name: "CSS-322", direction: "east",
+    transferred_at: "2026-12-20T20:18:57Z", returned_at: null,
+    note: "CSS-322 East متحولة على محطة 3 بتصحيح المستخدم 2026-12-20 (زي الداخلي)",
+    source: "correction" },
+];
 function applyDirectionCorrections() {
   if (!DATA || !DATA.groups) return;
+  if (!Array.isArray(DATA.wells)) DATA.wells = [];
+  if (!DATA.transfer) DATA.transfer = { transferred: [], log: [] };
+  if (!Array.isArray(DATA.transfer.transferred)) DATA.transfer.transferred = [];
+  if (!Array.isArray(DATA.transfer.log)) DATA.transfer.log = [];
+  for (const spec of CORRECTION_WELLS) {
+    if (!DATA.wells.some((w) => w.name === spec.name)) {
+      DATA.wells.push({ ...spec, groups: [...spec.groups],
+                        history: spec.history.map((h) => ({ ...h })) });
+    }
+  }
   for (const [name, dir] of Object.entries(DIRECTION_CORRECTIONS)) {
     const other = dir === "east" ? "west" : "east";
     if (Array.isArray(DATA.groups[other])) {
       DATA.groups[other] = DATA.groups[other].filter((n) => n !== name);
     }
-    const well = (DATA.wells || []).find((w) => w.name === name);
+    const well = DATA.wells.find((w) => w.name === name);
     if (!well) continue;
-    if (Array.isArray(DATA.groups[dir]) && !DATA.groups[dir].includes(name)) {
-      DATA.groups[dir].push(name);
+    for (const key of [dir, "cpf3", "all66"]) {
+      if (Array.isArray(DATA.groups[key]) && !DATA.groups[key].includes(name)) {
+        DATA.groups[key].push(name);
+      }
     }
     well.groups = (well.groups || []).filter((g) => g !== other);
-    if (!well.groups.includes(dir)) well.groups.push(dir);
+    for (const key of ["cpf3", dir]) {
+      if (!well.groups.includes(key)) well.groups.push(key);
+    }
+    if (!well.station) well.station = "CPF-3";
     well.transfer_direction = dir;
-    for (const t of ((DATA.transfer && DATA.transfer.transferred) || [])) {
+    for (const t of DATA.transfer.transferred) {
       if (t.name === name) t.direction = dir;
     }
-    for (const e of ((DATA.transfer && DATA.transfer.log) || [])) {
+    for (const e of DATA.transfer.log) {
       if (e.name === name) e.direction = dir;
     }
   }
+  for (const def of DEFAULT_TRANSFERRED) {
+    const well = DATA.wells.find((w) => w.name === def.name);
+    if (!well) continue;
+    if (!DATA.transfer.transferred.some((t) => t.name === def.name)) {
+      DATA.transfer.transferred.push({ ...def });
+    }
+    if (!DATA.transfer.log.some((e) => e.name === def.name
+        && e.event === "transfer" && e.at === def.transferred_at)) {
+      DATA.transfer.log.push({ at: def.transferred_at, name: def.name,
+        direction: def.direction, event: "transfer", note: def.note,
+        source: "correction" });
+    }
+    well.transferred = true;
+    well.transfer_direction = def.direction;
+    if (!well.transferred_at) well.transferred_at = def.transferred_at;
+  }
+  if (DATA.meta) DATA.meta.transferred_count = DATA.transfer.transferred.length;
 }
 /* مجموعة تحويل West موسعة بطلب المستخدم 2026-12-18: آبار West الحالية
-   (27 بعد نقل CSS-327 إلى East) + آبار زيادة للتحويل. تصحيح 2026-12-19: IS-414 وIS-413 وIS-22
+   (27 بعد نقل CSS-327 وCSS-322 إلى East) + آبار زيادة للتحويل. تصحيح 2026-12-19: IS-414 وIS-413 وIS-22
    على أحواض منفصلة، و2026-12-20 IS-375 وIS-293 على أحواض كمان،
    فمش داخلين West ولا قوة المحطة ولا كامل القوة ولا توتال محطة 2
    طول ما زرار الحوض مضيء. */
@@ -327,7 +383,7 @@ function stationTankAccounting() {
   };
 }
 /* الحساب العام بترتيب الخصم المعلن: كامل قوة المحطة قبل أي تحويل
-   (جميع الآبار 67 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
+   (جميع الآبار 68 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
    ناقص East/West
    المتحولة على 3، ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش في
    خطوة East/West — اتحاد مجموعات فمفيش خصم مزدوج (الأربعة ضمن West
@@ -488,7 +544,7 @@ function basinButton(w) {
    «إيقاف» باختيار المستخدم — تختفي من الآبار الشغالة وتتخصم من قوة
    المحطة وكامل القوة والتحميل بعددها وجروسها وصافي زيتها، و«تشغيل»
    يرجّعها فيزيد الجروس والزيت بنفس أرقامها. ببيانات 18 ديسمبر وبعد
-   تحويل East وIS-375 على حوض القوة الافتراضية 48 بئر شغالة.
+   تحويل East الـ14 وIS-375 على حوض القوة الافتراضية 47 بئرًا شغالة.
    البئر الواقف في البيانات عليه لمبة حمرا وكلمة واقف، وإيقاف الألارم
    يطفي اللمبات والتوهج بس من غير ما يخفي الحالة. */
 const RUN_KEY = "cpf2-well-run-local-v1";
@@ -643,15 +699,15 @@ function currentPowerState() {
   const isFull = deductedCount === 0;
   const source = (localOverrides || tankChosen)
     ? "تعديلات محلية على الجهاز ده فوق الحالة الافتراضية"
-    : "الحالة الافتراضية: East الـ12 الأصلية على 3 وCSS-327 East على محطة 2، والأربعة على محطة 2، وIS-375 وIS-293 على أحواض";
+    : "الحالة الافتراضية: East الـ14 كلها على 3 (الـ12 الأصلية وCSS-327 وCSS-322)، والأربعة على محطة 2، وIS-375 وIS-293 على أحواض";
   return { g, east, west, tt, isFull, deductedCount, source };
 }
 /* بطاقة القوة مفنطة زي الداخلي: فوق جروس المحطة وصافي زيتها في
    الساعة، وآبار محطة 2 الشغالة بعددها ومعدلاتها، وآبار محطة 3
-   متقسمة West على محطة 2 وEast (الـ12 الأصلية تحويل على محطة 3
-   وCSS-327 East على محطة 2)، وتحت قوة المحطة الحالية والواقفة
+   متقسمة West على محطة 2 وEast الـ14 تحويل على محطة 3
+   (الـ12 الأصلية وCSS-327 وCSS-322)، وتحت قوة المحطة الحالية والواقفة
    المخصومة بأسمائها. الأعداد والمعدلات حية من الحالة الفعالة:
-   الافتراضي ببيانات 18 ديسمبر 48 بئر شغالة بعد East الـ12 على 3
+   الافتراضي ببيانات 18 ديسمبر 47 بئرًا شغالة بعد East الـ14 على 3
    وIS-375 على حوض وخصم الواقفة، وأي دوس محلي بس. */
 function currentPowerBlock() {
   const s = currentPowerState();
@@ -760,7 +816,7 @@ function sectionCard(href, tone, title, sub, value, unit) {
 }
 
 /* التنظيم الجديد زي الداخلي: برتشن واحد يضم جميع الآبار الظاهرة على
-   محطة 2 (54 ببيانات 18 ديسمبر بعد إخفاء الـ5 اللي على أحواض من
+   محطة 2 (53 ببيانات 18 ديسمبر بعد إخفاء الـ5 اللي على أحواض من
    البرتشن وظهورهم في برتشن الأحواض)، وجنب كل بئر تسلسل وأزرار
    التحويل والتنك والتشغيل/الإيقاف، وزرار «على حوض» لآبار محطة 2 بس.
    اللي يتحول على
@@ -1020,9 +1076,9 @@ function transferButtonsBlock() {
     </div>
     <div class="all-transfer-grid">${card("east")}${card("west")}</div>
     <p class="all-transfer-note">الأزرار دي بتغيّر على جهاز اللي داس بس (بتتحفظ في متصفحه)
-      فوق حالة الشيت المشتركة — مش بتكتب في الشيت ولا في البيانات ولا بتأثر على أي جهاز تاني،
+      فوق الحالة الافتراضية المشتركة — مش بتكتب في الشيت ولا في البيانات ولا بتأثر على أي جهاز تاني،
       فاللي يدوس من لينك مبعوت له التغيير بيحصل على جهازه هو بس.
-      التحويل بئر بئر والسجل وزر إرجاع لحالة الشيت في صفحة محطة 3.</p>
+      التحويل بئر بئر والسجل وزر إرجاع للحالة الافتراضية في صفحة محطة 3.</p>
   </section>`;
 }
 
@@ -1063,7 +1119,7 @@ function wellGroupSection(title, wells, groupKey, badgeLabel) {
 /* برتشن حسابات التحويل والتنكات بترتيب الخصم المعلن: حساب آبار
    محطة 2 والتنكات الأول (التوتال قبل الخصم، مجموعتا IS-140 وZS-35،
    اللي على محطة 2، والمتبقي بعد الخصم)، وبعده الحساب
-   العام: كامل قوة المحطة قبل أي تحويل (جميع الآبار 67 بس؛ آبار الأحواض
+   العام: كامل قوة المحطة قبل أي تحويل (جميع الآبار 68 بس؛ آبار الأحواض
    IS-414 وIS-413 وIS-22 برّه الحساب)، ناقص East/West
    المتحولة على 3، ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش في
    خطوة East/West — اتحاد مجموعات فمفيش خصم مزدوج. الخصم شامل عدد
@@ -1201,7 +1257,7 @@ function transferTable(dir) {
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
       <td>${moved ? `<span class="badge badge-transferred">متحول</span>` : `<span class="badge badge-onstation">على المحطة</span>`}</td>
-      <td>${moved ? esc(fmtTime(e.at)) + (e.source === "local" ? " (من الجهاز ده)" : " (من الشيت)") : "—"}</td>
+      <td>${moved ? esc(fmtTime(e.at)) + (e.source === "local" ? " (من الجهاز ده)" : e.source === "correction" ? " (الحالة الافتراضية)" : " (من الشيت)") : "—"}</td>
       <td><button type="button" class="transfer-btn ${moved ? "is-return" : "is-transfer"}"
         data-transfer-well="${esc(w.name)}" data-to="${moved ? "0" : "1"}">${moved ? "رجوع" : "تحويل"}</button></td>
     </tr>`;
@@ -1238,26 +1294,28 @@ function viewTransfer() {
       <td class="well">${esc(e.name || "—")}</td>
       <td>${e.direction === "east" ? "East" : e.direction === "west" ? "West" : "—"}</td>
       <td>${e.event === "transfer" ? "تحويل" : e.event === "return" ? "رجوع" : esc(e.event || "—")}</td>
-      <td>${e.source === "local" ? "الجهاز ده" : "الشيت"}</td>
+      <td>${e.source === "local" ? "الجهاز ده" : e.source === "correction" ? "الحالة الافتراضية" : "الشيت"}</td>
     </tr>`).join("");
   const dirs = dir ? [dir] : ["east", "west"];
   return `<h2 class="section">تحويل من 2 الى 3</h2>
   <div class="transfer-notice">
     <b>خد بالك — حد المزامنة:</b> الأزرار اللي هنا بتغيّر <b>محليًا على الجهاز ده بس</b>
     (بتتحفظ في المتصفح) ومش بتكتب في الشيت ولا بتظهر عند حد تاني.
-    الحالة المشتركة اللي تظهر للكل بتتظبط من شيت CPF-3 صفحة «تحويل»
-    (جدول حالة التحويل المشتركة) وبتوصل للتطبيق مع التصدير والمزامنة.
+    الحالة الافتراضية اللي تظهر للكل جاية من شيت CPF-3 صفحة «تحويل»
+    (جدول حالة التحويل المشتركة) وبتوصل للتطبيق مع التصدير والمزامنة،
+    وCSS-327 وCSS-322 East ومتحولين افتراضيًا على محطة 3 بتصحيح
+    المستخدم 2026-12-20 زي الداخلي حتى لو الشيت لسه ما سجلهمش.
     المتحول بيخرج من «جميع الآبار» وإجماليات المحطة لحد ما يرجع.
   </div>
   <p class="note">الحالة الحالية: ${moved.length} بئر متحول (${eastMoved} East + ${westMoved} West)
-    منهم ${sheetTransferred().length} من الشيت${localCount ? `، وتعديلات محلية على ${localCount} بئر على الجهاز ده` : ""}.
+    منهم ${sheetTransferred().length} في الحالة الافتراضية المشتركة${localCount ? `، وتعديلات محلية على ${localCount} بئر على الجهاز ده` : ""}.
     المتبقي النهائي على محطة 2 بعد خصم المتحول وآبار التنكات المختارة ${g.final.count} بئر — زيت ${fmt(g.final.bopd)} BOPD، جروس ${fmt(g.final.bfpd)} BFPD.</p>
   <div class="transfer-actions">
     <button type="button" data-transfer-all="east" data-to="1" ${eastMoved === transferGroupWells("east").length ? "disabled" : ""}>تحويل East على 3</button>
     <button type="button" data-transfer-all="east" data-to="0" ${eastMoved === 0 ? "disabled" : ""}>رجوع East على 2</button>
     <button type="button" data-transfer-all="west" data-to="1" ${westMoved === transferGroupWells("west").length ? "disabled" : ""}>تحويل West على 3</button>
     <button type="button" data-transfer-all="west" data-to="0" ${westMoved === 0 ? "disabled" : ""}>رجوع West على 2</button>
-    <button type="button" class="is-reset" data-transfer-reset="1" ${localCount || local.log.length ? "" : "disabled"}>إرجاع الحالة لحالة الشيت</button>
+    <button type="button" class="is-reset" data-transfer-reset="1" ${localCount || local.log.length ? "" : "disabled"}>إرجاع الحالة للحالة الافتراضية</button>
   </div>
   <form class="search-box" id="transfer-form">
     <input id="transfer-input" type="text" autocomplete="off"
@@ -1610,7 +1668,7 @@ function viewBasins() {
    (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
    تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
-   جميع الآبار 67 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
+   جميع الآبار 68 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
    فبيتحدث تلقائيًا مع كل مزامنة بيانات ومش رقم ثابت. الإدخالات بتتحفظ
    محليًا على جهاز اللي كتب بس (localStorage) — ممنوع أي كتابة في الشيت
    أو data.json أو التأثير على أي حد تاني. */
@@ -1844,7 +1902,7 @@ function viewLoading() {
     المختارة (IS-140 أو ZS-35) والواقفة واللي على حوض، من غير خصم مزدوج.
     الحالة الحالية على الجهاز ده: ${movedCount ? `${fmtInt(movedCount)} بئر East/West متحول على 3` : "صفر East/West متحول على 3"}${tankCount ? ` و${fmtInt(tankCount)} بئر تنكات مختار مخصوم` : " وصفر آبار تنكات مختارة"} —
     بتتظبط من برتشن جميع الآبار وصفحات <a href="#/station3">محطة 3</a> و<a href="#/tank-is140">تنكات IS-140</a> و<a href="#/tank-zs35">تنكات ZS-35</a> و<a href="#/basins">آبار على أحواض</a>
-    فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
+    فوق الحالة الافتراضية المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
   <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
@@ -2321,7 +2379,7 @@ function viewWell(name) {
     <div class="well-head">
       <h2>${esc(w.name)}${stoppedLamp(w)}</h2>
       ${w.tag ? `<span class="badge badge-well-tag">${esc(w.tag)}</span>` : ""}
-      <span class="badge light">${esc(w.station)}</span>${is99Badge(w)}
+      <span class="badge light">${esc(w.station)}</span>${wellSourceBadge(w)}${is99Badge(w)}
       <span class="badge light">${esc(w.status || "—")}</span>
       ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
     </div>
