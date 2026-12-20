@@ -1817,17 +1817,26 @@ function loadLoadingInputs() {
   try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
   const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
   /* قيمة متر محفوظة بتفضل زي ما هي (حتى لو فاضية بعد المسح)، وأي
-     trucks قديمة في التخزين بتتجاهل. أول فتح من غير إدخال محفوظ:
-     إجمالي التحميل بيبدأ 670 م³ (12 عربية: عربيتين 120 + عشر
-     عربيات 550 بطلب المستخدم 2026-12-21) وقابل للتعديل، والعينة
-     فاضية افتراضيًا. الإدخالات محلية على جهاز اللي كتب بس. */
-  return saved && typeof saved === "object"
+     trucks قديمة في التخزين بتتجاهل. خانة عربيات التحميل الفعلية
+     اتشالت من التطبيق ده بطلب المستخدم 2026-12-21 (هتبقى في تطبيق
+     معدلات إنتاج الحقل بس)، فإجمالي التحميل بالمتر فاضي افتراضيًا
+     والمستخدم يكتبه بنفسه، والعينة فاضية افتراضيًا. ترحيل محلي مرة
+     واحدة: القيمة الافتراضية القديمة المحفوظة على الجهاز بتتمسح
+     (العينة وأي قيمة تانية بتفضل)، وبعدها لو المستخدم كتب نفس
+     الرقم بنفسه بيتحفظ عادي. الإدخالات محلية على جهاز اللي كتب بس. */
+  const inputs = saved && typeof saved === "object"
     ? { loaded_m3: clean(saved.loaded_m3),
         sample_before_loading: clean(saved.sample_before_loading) }
-    : { loaded_m3: "670", sample_before_loading: "" };
+    : { loaded_m3: "", sample_before_loading: "" };
+  if (saved && typeof saved === "object" && saved.cars_removed !== 1
+      && inputs.loaded_m3 === "670" /* القيمة الافتراضية القديمة بس */) {
+    inputs.loaded_m3 = "";
+    saveLoadingInputs(inputs);
+  }
+  return inputs;
 }
 function saveLoadingInputs(inputs) {
-  LOADING_MEM = JSON.stringify(inputs);
+  LOADING_MEM = JSON.stringify({ ...inputs, cars_removed: 1 });
   try { window.localStorage.setItem(LOADING_KEY, LOADING_MEM); } catch (e) { /* in-memory */ }
 }
 /* حساب التحميل من توتال الإنتاجية (BOPD) وإجمالي التحميل بالمتر:
@@ -2004,12 +2013,9 @@ function loadingCalcs(loadedM3) {
     accounting: g,
   };
 }
-/* عربيات التحميل الفعلية بطلب المستخدم 2026-12-21: بنطلع 12 عربية،
-   عربيتين مجموعهم 120 م³ وعشر عربيات مجموعهم 550 م³، فالإجمالي
-   670 م³. خانة المتر قابلة للتعديل وخانة جنبها تحسب البراميل
-   تلقائيًا ×6.2898 (670 = 4,214.2 برميل تقريبًا) وتتحدث فورًا،
-   وخانة العينة بالنسبة المئوية فاضية افتراضيًا. كلها إدخالات محلية
-   على جهاز اللي كتب بس (localStorage). */
+/* خانة البراميل جنب خانة المتر: بتتحسب تلقائيًا ×6.2898 وتتحدث
+   فورًا مع أي تعديل، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
+   كلها إدخالات محلية على جهاز اللي كتب بس (localStorage). */
 const M3_TO_BARRELS = 6.2898;
 function loadingBarrels(m3) {
   const v = parseFloat(m3);
@@ -2019,20 +2025,6 @@ function loadingBarrels(m3) {
 function loadingBarrelsText(m3) {
   const bbl = loadingBarrels(m3);
   return bbl === null ? "—" : fmt(bbl);
-}
-function loadingCarsHtml() {
-  return `<section class="trucks-box loading-cars" aria-label="عربيات التحميل الفعلية 12 عربية">
-    <div class="load-scenario-head">
-      <h3>عربيات التحميل اللي بنطلعها: 12 عربية</h3>
-      <span>الإجمالي 670 م³</span>
-    </div>
-    <div class="loading-cars-grid">
-      <div class="loading-car-tile"><span>عربيتين</span><b>120 م³</b><small>عربيتين × 60 م³</small></div>
-      <div class="loading-car-tile"><span>عشر عربيات</span><b>550 م³</b><small>10 عربيات × 55 م³</small></div>
-      <div class="loading-car-tile is-total"><span>إجمالي 12 عربية</span><b>670 م³</b><small>= ${fmt(670 * M3_TO_BARRELS)} برميل (×6.2898)</small></div>
-    </div>
-    <p class="tank-meta">خانة إجمالي التحميل بالمتر تحت بتبدأ 670 وقابلة للتعديل، وخانة البراميل جنبها بتتحسب لوحدها ×6.2898 وتتحدث فورًا، وخانة العينة بالنسبة المئوية فاضية واكتبها بنفسك. الإدخالات محلية على جهاز اللي كتب بس.</p>
-  </section>`;
 }
 function viewLoading() {
   const inputs = loadLoadingInputs();
@@ -2044,13 +2036,12 @@ function viewLoading() {
   return `<h2 class="section">صفحة التحميل</h2>
   <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
   ${trucksBoxHtml(calcs.full, calcs.after)}
-  ${loadingCarsHtml()}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
       <span>إجمالي التحميل بالمتر</span>
       <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
-        placeholder="670" value="${esc(inputs.loaded_m3)}" autocomplete="off">
-      <small>متر مكعب م³ — قابل للتعديل</small>
+        placeholder="اكتب المتر" value="${esc(inputs.loaded_m3)}" autocomplete="off">
+      <small>متر مكعب م³ — فاضية افتراضيًا وقابلة للتعديل</small>
     </label>
     <label class="loading-field loading-barrels-field">
       <span>إجمالي التحميل بالبراميل</span>
@@ -2067,7 +2058,7 @@ function viewLoading() {
   </form>
   <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after, inputs)}</div>
   ${currentPowerBlock()}
-  <p class="note">إجمالي التحميل بالمتر بيبدأ 670 م³ (12 عربية: عربيتين 120 + عشر عربيات 550) وقابل للتعديل، وخانة البراميل جنبه بتتحسب ×6.2898 فورًا، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
+  <p class="note">إجمالي التحميل بالمتر فاضي افتراضيًا واكتبه بنفسك وقابل للتعديل، وخانة البراميل جنبه بتتحسب ×6.2898 فورًا، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
     (${fmtInt(before.count)} بئر شغالة: الواقفة واللي على حوض مخصومة من كامل القوة والتحميل${basinReturnedWells().length ? `، و${fmtInt(basinReturnedWells().length)} رجعت من الأحواض للمحطة داخلة` : ""}، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
