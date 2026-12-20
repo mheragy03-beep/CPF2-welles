@@ -1570,7 +1570,8 @@ function viewBasins() {
   ${returned.count ? partitionBlock("إجمالي اللي رجع للمحطة من الأحواض", returned, "cpf2") : ""}`;
 }
 
-/* صفحة التحميل: عدد سيارات التحميل + إجمالي التحميل بالمتر المكعب
+/* صفحة التحميل: إجمالي التحميل بالمتر المكعب بس (خانة العربيات اتلغت
+   بطلب المستخدم 2026-12-20، ومعاها متوسط تحميل السيارة)
    (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
    التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
    تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
@@ -1588,22 +1589,23 @@ function loadLoadingInputs() {
   let saved = null;
   try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
   const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
+  /* قيمة متر محفوظة من قبل إلغاء خانة العربيات بتفضل زي ما هي،
+     وأي trucks قديمة في التخزين بتتجاهل وتتمسح مع أول حفظ جديد. */
   return saved && typeof saved === "object"
-    ? { trucks: clean(saved.trucks), loaded_m3: clean(saved.loaded_m3),
+    ? { loaded_m3: clean(saved.loaded_m3),
         sample_before_loading: clean(saved.sample_before_loading) }
-    : { trucks: "", loaded_m3: "", sample_before_loading: "" };
+    : { loaded_m3: "", sample_before_loading: "" };
 }
 function saveLoadingInputs(inputs) {
   LOADING_MEM = JSON.stringify(inputs);
   try { window.localStorage.setItem(LOADING_KEY, LOADING_MEM); } catch (e) { /* in-memory */ }
 }
-/* حساب التحميل من توتال الإنتاجية (BOPD) وعدد السيارات وإجمالي التحميل
-   بالمتر: المتبقي بالمتر وبالبرميل، ومتوسط تحميل السيارة الواحدة. */
-function loadingCalc(stationTotals, trucks, loadedM3) {
+/* حساب التحميل من توتال الإنتاجية (BOPD) وإجمالي التحميل بالمتر:
+   المتبقي بالمتر وبالبرميل. */
+function loadingCalc(stationTotals, loadedM3) {
   const productionBopd = stationTotals.bopd;
   const production_m3 = productionBopd * BARREL_M3;
   const loaded = loadedM3 === null || loadedM3 === undefined || Number.isNaN(loadedM3) ? null : loadedM3;
-  const count = trucks === null || trucks === undefined || Number.isNaN(trucks) ? null : trucks;
   const rawRemainM3 = loaded === null ? null : production_m3 - loaded;
   /* التساوي على مستوى الرقم المعروض لعُشر متر: فرق أقل من 0.05 م³
      يعتبر صفرًا، فلا يظهر متبقي سالب صغير ولا تنبيه زيادة. */
@@ -1615,12 +1617,10 @@ function loadingCalc(stationTotals, trucks, loadedM3) {
     production_m3,
     production_m3h: production_m3 / 24,
     production_m3_2h: production_m3 / 12,
-    trucks: count,
     loaded_m3: loaded,
     loaded_bbl: loaded === null ? null : loaded / BARREL_M3,
     remain_m3,
     remain_bbl: remain_m3 === null ? null : remain_m3 / BARREL_M3,
-    avg_m3: count && count > 0 && loaded !== null ? loaded / count : null,
   };
 }
 /* برتشن حساب تحميل واحد بعنوان صريح: عدد الآبار والجروس وصافي الزيت
@@ -1651,7 +1651,7 @@ function loadingScenarioHtml(title, calc, cls) {
     ${over ? `<p class="note loading-over-note">عجز: إجمالي التحميل أكبر من صافي زيت المحطة في الحساب ده، فالمتبقي طالع بالسالب.</p>` : ""}
   </section>`;
 }
-/* الحسابين مع بعض: متوسط تحميل السيارة فوق، وبعدها «المحطة بكامل قوة
+/* الحسابين مع بعض: تنبيهات التحميل فوق، وبعدها «المحطة بكامل قوة
    آبارها» من غير خصم أي تحويل، و«المحطة بعد التحويلات الحالية» بعد خصم
    East/West المتحولة على 3 وآبار التنكات المختارة باتحاد المجموعات
    فمفيش خصم مزدوج (generalAccounting). */
@@ -1728,47 +1728,35 @@ function sampleHtml(inputs) {
 }
 
 function loadingResultsHtml(fullCalc, afterCalc, inputs) {
-  const c = fullCalc;
-  return `<div class="load-average">
-      <span>متوسط تحميل السيارة الواحدة${c.loaded_bbl === null ? "" : ` · إجمالي التحميل ${fmtInt(c.loaded_bbl)} برميل`}</span>
-      <b>${c.avg_m3 === null ? "—" : fmt(c.avg_m3)} <small>متر مكعب في سيارة</small></b>
-    </div>
-  ${loadingAlertsHtml(fullCalc, afterCalc)}
+  return `${loadingAlertsHtml(fullCalc, afterCalc)}
   ${loadingScenarioHtml("المحطة بكامل قوتها", fullCalc, "loading-full")}
   ${loadingScenarioHtml("المحطة بعد التحويلات", afterCalc, "loading-after")}
   ${sampleHtml(inputs || {})}`;
 }
 
-function loadingCalcs(trucks, loadedM3) {
+function loadingCalcs(loadedM3) {
   const g = generalAccounting();
   return {
-    full: loadingCalc(g.before, trucks, loadedM3),
-    after: loadingCalc(g.final, trucks, loadedM3),
+    full: loadingCalc(g.before, loadedM3),
+    after: loadingCalc(g.final, loadedM3),
     accounting: g,
   };
 }
 function viewLoading() {
   const inputs = loadLoadingInputs();
   const calcs = loadingCalcs(
-    inputs.trucks === "" ? null : parseFloat(inputs.trucks),
     inputs.loaded_m3 === "" ? null : parseFloat(inputs.loaded_m3));
   const before = calcs.accounting.before;
   const movedCount = calcs.accounting.movedEW.count;
   const tankCount = calcs.accounting.tankExtra.count;
   return `<h2 class="section">صفحة التحميل</h2>
-  <p class="page-sub">عدد السيارات وإجمالي التحميل والمتبقي</p>
+  <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
       <span>إجمالي التحميل</span>
       <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
         placeholder="مثال: 230" value="${esc(inputs.loaded_m3)}" autocomplete="off">
       <small>متر مكعب</small>
-    </label>
-    <label class="loading-field">
-      <span>عدد سيارات التحميل</span>
-      <input id="loading-trucks" type="number" inputmode="numeric" min="0" step="1"
-        placeholder="مثال: 4" value="${esc(inputs.trucks)}" autocomplete="off">
-      <small>سيارة</small>
     </label>
     <label class="loading-field">
       <span>العينة قبل التحميل</span>
@@ -1780,7 +1768,7 @@ function viewLoading() {
   </form>
   <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after, inputs)}</div>
   ${currentPowerBlock()}
-  <p class="note">اكتب عدد سيارات التحميل وإجمالي التحميل بالمتر المكعب،
+  <p class="note">اكتب إجمالي التحميل بالمتر المكعب بس،
     والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
     مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
     (${fmtInt(before.count)} بئر شغالة: الواقفة واللي على حوض مخصومة من كامل القوة والتحميل${basinReturnedWells().length ? `، و${fmtInt(basinReturnedWells().length)} رجعت من الأحواض للمحطة داخلة` : ""}، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
@@ -1790,8 +1778,7 @@ function viewLoading() {
     بتتظبط من برتشن جميع الآبار وصفحات <a href="#/station3">محطة 3</a> و<a href="#/tank-is140">تنكات IS-140</a> و<a href="#/tank-zs35">تنكات ZS-35</a> و<a href="#/basins">آبار على أحواض</a>
     فوق حالة الشيت المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
     — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
-  <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر،
-    ومتوسط السيارة = إجمالي التحميل على عدد السيارات.
+  <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر.
     التحويل: البرميل = ${BARREL_M3} م³.</p>`;
 }
 
@@ -2134,31 +2121,28 @@ function bind() {
   });
   const lf = document.getElementById("loading-form");
   if (lf) {
-    const trucksInput = document.getElementById("loading-trucks");
     const m3Input = document.getElementById("loading-m3");
     const sampleBeforeLoadingInput = document.getElementById("sample-before-loading");
     const results = document.getElementById("loading-results");
     const update = () => {
-      const inputs = { trucks: trucksInput.value.trim(), loaded_m3: m3Input.value.trim(),
+      const inputs = { loaded_m3: m3Input.value.trim(),
         sample_before_loading: sampleBeforeLoadingInput.value.trim() };
       saveLoadingInputs(inputs);
       const num = (v) => {
         const n = parseFloat(v);
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;
       };
-      const calcs = loadingCalcs(num(inputs.trucks), num(inputs.loaded_m3));
+      const calcs = loadingCalcs(num(inputs.loaded_m3));
       results.innerHTML = loadingResultsHtml(calcs.full, calcs.after, inputs);
     };
     lf.addEventListener("submit", (e) => e.preventDefault());
-    trucksInput.addEventListener("input", update);
     m3Input.addEventListener("input", update);
     sampleBeforeLoadingInput.addEventListener("input", update);
     document.getElementById("loading-clear").addEventListener("click", () => {
-      trucksInput.value = "";
       m3Input.value = "";
       sampleBeforeLoadingInput.value = "";
       update();
-      trucksInput.focus();
+      m3Input.focus();
     });
   }
   const tgf = document.getElementById("tank-groups-form");
