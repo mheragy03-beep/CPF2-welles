@@ -1310,3 +1310,50 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .follow-under-counts .is-running{color:#0d7a36;border-color:#159947;background:#eaf8ef}
 .follow-under-counts .is-closed{color:#b42318;border-color:#d92d20;background:#fff1f0}
 .follow-under-total{font-size:1.08rem}
+
+/* بطاقة القوة المفنطة زي الداخلي + رئيسية مصفاة */
+.power-deducted-badge {
+  align-self: flex-start; margin-top: .35rem;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45);
+  color: #fff; border-radius: 999px; padding: .18rem .7rem;
+  font-size: .88rem; font-weight: 900;
+}
+.power-breakdown {
+  margin-top: .95rem; display: grid; gap: .45rem;
+}
+.power-row {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: .15rem .8rem;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px; padding: .55rem .8rem;
+}
+.power-row-label { font-weight: 950; }
+.power-row-rates {
+  font-weight: 800; color: #e4f3e8; font-variant-numeric: tabular-nums;
+}
+.power-row-cpf3-head { background: rgba(255,255,255,.16); }
+.power-row-west, .power-row-east { margin-inline-start: 1rem; }
+.power-row-east { border-color: rgba(255,180,160,.55); }
+.power-row-total {
+  background: #fff; color: var(--ink); border-color: #fff;
+  padding: .7rem .85rem;
+}
+.power-row-total .power-row-rates { color: var(--deep); font-weight: 950; }
+.power-compact-line {
+  margin-top: .7rem !important; font-size: .88rem !important;
+  color: #cdeeda !important; font-weight: 800; line-height: 1.6;
+}
+.badge-tank-station2 { background: var(--deep-2); border-color: var(--deep-2); color: #fff; }
+.tank-summary-card.tank-station2 { border-top-color: var(--deep-2); background: #eaf8ef; }
+.tank-summary-card.tank-station2 .tank-summary-title { color: var(--deep); }
+.tank-choice-btn.tank-station2.active {
+  background: linear-gradient(135deg, var(--deep), var(--deep-2));
+  border-color: var(--deep); color: #fff;
+}
+.acct-station2 { background: #eaf8ef; color: var(--deep); }
+@media (max-width: 640px) {
+  .power-row { padding: .5rem .65rem; }
+  .power-row-west, .power-row-east { margin-inline-start: .55rem; }
+  .power-row-rates { font-size: .92rem; }
+}

@@ -3,11 +3,11 @@
   "title": "تطبيق آبار CPF2 و CPF-3",
   "data_date": "2026-12-18",
   "data_date_ar": "18 ديسمبر 2026",
-  "generated_at": "2026-12-20T01:29:00+02:00",
+  "generated_at": "2026-12-20T08:49:48+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر من تطبيق Scimitar الأصلي",
   "top30_date": "2026-12-18",
   "counting_note": "حساب CPF2 على آبار المحطة الـ27 الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 67 = 27 محطة CPF2 + 40 CPF-3، وهي كامل قوة المحطة. آبار الأحواض IS-414 وIS-413 وIS-22 ظاهرين في قسم الأحواض بس ومش داخلين في قوة المحطة ولا كامل القوة ولا توتال محطة 2 ولا التحميل. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع. وIS-7 وIS-121 آبار متابعة بس، ظاهرين في صفحة المتابعة والبحث وبرّه حساب المحطة وجميع الآبار وقوة المحطة والتحميل.",
-  "transferred_count": 0
+  "transferred_count": 12
  },
  "groups": {
   "station": [
@@ -268,8 +268,190 @@
  },
  "transfer": {
   "source": "شيت CPF-3 — صفحة «تحويل»: حالة التحويل المشتركة وسجل التحويل والرجوع",
-  "transferred": [],
-  "log": []
+  "transferred": [
+   {
+    "name": "CSS-342",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-169",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-328",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-329",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-136",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-116",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-49",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "ISS-44",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-115",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-323",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-324",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   },
+   {
+    "name": "CSS-340",
+    "direction": "east",
+    "transferred_at": "2026-12-18",
+    "returned_at": null,
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
+   }
+  ],
+  "log": [
+   {
+    "at": "2026-12-18",
+    "name": "CSS-342",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-169",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-328",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-329",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-136",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-116",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-49",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "ISS-44",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-115",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-323",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-324",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-18",
+    "name": "CSS-340",
+    "direction": "east",
+    "event": "transfer",
+    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته",
+    "source": "sheet"
+   }
+  ]
  },
  "totals": {
   "station": {
@@ -309,31 +491,31 @@
    "bopd_m3h": 0.26
   },
   "cpf3": {
-   "count": 40,
-   "bfpd": 5657.7,
-   "bopd": 1087.9,
-   "water": 4569.8,
-   "wc": 80.8,
-   "bfpd_m3h": 37.48,
-   "bopd_m3h": 7.21
+   "count": 28,
+   "bfpd": 4369.9,
+   "bopd": 929.7,
+   "water": 3440.2,
+   "wc": 78.7,
+   "bfpd_m3h": 28.95,
+   "bopd_m3h": 6.16
   },
   "cpf3_srp": {
-   "count": 35,
-   "bfpd": 4859.5,
-   "bopd": 794.2,
-   "water": 4065.3,
-   "wc": 83.7,
-   "bfpd_m3h": 32.19,
-   "bopd_m3h": 5.26
+   "count": 25,
+   "bfpd": 3881.2,
+   "bopd": 642.2,
+   "water": 3239.0,
+   "wc": 83.5,
+   "bfpd_m3h": 25.71,
+   "bopd_m3h": 4.25
   },
   "east": {
-   "count": 12,
-   "bfpd": 1287.8,
-   "bopd": 158.2,
-   "water": 1129.6,
-   "wc": 87.7,
-   "bfpd_m3h": 8.53,
-   "bopd_m3h": 1.05
+   "count": 0,
+   "bfpd": 0,
+   "bopd": 0,
+   "water": 0,
+   "wc": null,
+   "bfpd_m3h": 0.0,
+   "bopd_m3h": 0.0
   },
   "west": {
    "count": 28,
@@ -345,22 +527,22 @@
    "bopd_m3h": 6.16
   },
   "all66": {
-   "count": 67,
-   "bfpd": 9561.9,
-   "bopd": 2202.4,
-   "water": 7359.5,
-   "wc": 77.0,
-   "bfpd_m3h": 63.34,
-   "bopd_m3h": 14.59
+   "count": 55,
+   "bfpd": 8274.1,
+   "bopd": 2044.2,
+   "water": 6229.9,
+   "wc": 75.3,
+   "bfpd_m3h": 54.81,
+   "bopd_m3h": 13.54
   },
   "transferred": {
-   "count": 0,
-   "bfpd": 0,
-   "bopd": 0,
-   "water": 0,
-   "wc": null,
-   "bfpd_m3h": 0.0,
-   "bopd_m3h": 0.0
+   "count": 12,
+   "bfpd": 1287.8,
+   "bopd": 158.2,
+   "water": 1129.6,
+   "wc": 87.7,
+   "bfpd_m3h": 8.53,
+   "bopd_m3h": 1.05
   },
   "cpf2_all": {
    "count": 40,
@@ -6063,9 +6245,9 @@
      "wc": 98.0
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6108,9 +6290,9 @@
      "wc": 58.8
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6153,9 +6335,9 @@
      "wc": 66.6
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6198,9 +6380,9 @@
      "wc": 53.9
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6243,9 +6425,9 @@
      "wc": 70.6
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6288,9 +6470,9 @@
      "wc": 90.2
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6378,9 +6560,9 @@
      "wc": 87.2
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6423,9 +6605,9 @@
      "wc": null
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6467,9 +6649,9 @@
      "wc": null
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6512,9 +6694,9 @@
      "wc": 88.2
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6557,9 +6739,9 @@
      "wc": 98.0
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {
@@ -6602,9 +6784,9 @@
      "wc": 83.3
     }
    ],
-   "transferred": false,
+   "transferred": true,
    "transfer_direction": "east",
-   "transferred_at": null,
+   "transferred_at": "2026-12-18",
    "tag": null
   },
   {

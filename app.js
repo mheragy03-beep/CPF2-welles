@@ -191,14 +191,16 @@ function transferLogAll() {
     String(b.at || "").localeCompare(String(a.at || "")));
 }
 
-/* تحويلات التنكات: أربع آبار محطة ليها وجهة تنكات IS-140 أو ZS-35.
-   البئر المختار له تنك بيتخصم من توتال آبار محطة 2 بعدده وجروسه وزيته
-   وبيظهر في مجموعته، والمتبقي على محطة 2 بيبان بعد الخصم؛ واللي لسه
-   ما اخترش يفضل داخل محطة 2. الاختيار بيبدأ فاضي والمستخدم بيختار
-   بنفسه، وبيتحفظ محليًا على جهاز اللي داس بس (localStorage) — مفيش أي
-   كتابة شبكية ولا في الشيت ولا في data.json ولا عند حد تاني. */
+/* تحويلات التنكات: أربع آبار محطة ليها وجهة صريحة: محطة 2 أو تنكات
+   IS-140 أو تنكات ZS-35. الأربعة رجعوا من مجموعة IS-140 إلى محطة 2
+   مساء 2026-12-19، فالافتراضي «محطة 2» وإنتاجهم داخل توتال محطة 2
+   ومجموعة IS-140 فاضية. البئر المختار له تنك بيتخصم من توتال آبار
+   محطة 2 بعدده وجروسه وزيته وبيظهر في مجموعته. أي تغيير بيتحفظ
+   محليًا على جهاز اللي داس بس (localStorage) — مفيش أي كتابة شبكية
+   ولا في الشيت ولا في data.json ولا عند حد تاني. */
 const TANK_WELLS = ["IS-373", "IS-369", "IS-151", "IS-152"];
 const TANKS = {
+  station2: "محطة 2",
   is140: "تنكات IS-140",
   zs35: "تنكات ZS-35",
 };
@@ -211,25 +213,26 @@ function loadTankChoices() {
   let saved = null;
   try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
   const choices = {};
-  if (saved && saved.choices && typeof saved.choices === "object") {
-    for (const name of TANK_WELLS) {
-      if (saved.choices[name] === "is140" || saved.choices[name] === "zs35") {
-        choices[name] = saved.choices[name];
-      }
-    }
+  /* نسخة الحالة 2: الأربعة رجعوا لمحطة 2، فاختيارات IS-140 القديمة
+     المحلية قبل الرجوع ما ترجعش تخصمهم؛ أي دوس بعد كده محلي ويتحفظ. */
+  const currentSaved = saved && saved.version === 2 ? saved : null;
+  for (const name of TANK_WELLS) {
+    const savedChoice = currentSaved && currentSaved.choices
+      ? currentSaved.choices[name] : null;
+    choices[name] = (savedChoice === "is140" || savedChoice === "zs35"
+      || savedChoice === "station2") ? savedChoice : "station2";
   }
   return choices;
 }
 function saveTankChoices(choices) {
-  TANK_MEM = JSON.stringify({ choices });
+  TANK_MEM = JSON.stringify({ version: 2, choices });
   try { window.localStorage.setItem(TANK_KEY, TANK_MEM); } catch (e) { /* in-memory */ }
 }
-/* choice: "is140" | "zs35" | null (إلغاء ورجوع لفاضي) */
+/* choice: "station2" | "is140" | "zs35" */
 function setTankChoice(name, choice) {
   if (!TANK_WELLS.includes(name)) return;
   const choices = loadTankChoices();
-  if (choice === "is140" || choice === "zs35") choices[name] = choice;
-  else delete choices[name];
+  choices[name] = (choice === "is140" || choice === "zs35") ? choice : "station2";
   saveTankChoices(choices);
 }
 function tankWells() {
@@ -242,16 +245,16 @@ function tankTotals() {
     choices,
     is140: totalsFor(wells.filter((w) => choices[w.name] === "is140")),
     zs35: totalsFor(wells.filter((w) => choices[w.name] === "zs35")),
-    unchosen: totalsFor(wells.filter((w) => !choices[w.name])),
+    station2: totalsFor(wells.filter((w) => choices[w.name] === "station2")),
   };
 }
 
 function tankChosenNames() {
   const choices = loadTankChoices();
-  return TANK_WELLS.filter((n) => choices[n]);
+  return TANK_WELLS.filter((n) => choices[n] === "is140" || choices[n] === "zs35");
 }
 /* حساب آبار محطة 2 والتنكات: التوتال قبل الخصم، مجموعتا التنكات،
-   اللي لسه ما اخترش (داخل محطة 2)، والمتبقي بعد خصم المختارين —
+   اللي على محطة 2، والمتبقي بعد خصم المختارين —
    الخصم شامل عدد الآبار والجروس وصافي الزيت. */
 function stationDisplayWells() {
   const seen = new Set();
@@ -272,7 +275,8 @@ function stationTankAccounting() {
     basinOn: totalsFor(basinOnWells()),
     basinReturned: totalsFor(basinReturnedWells()),
     remain: totalsFor([
-      ...station.filter((w) => !tt.choices[w.name]),
+      ...station.filter((w) => tt.choices[w.name] !== "is140"
+        && tt.choices[w.name] !== "zs35"),
       ...basinReturnedWells(),
     ]),
   };
@@ -304,7 +308,8 @@ function generalAccounting() {
   const chosen = tankWells().filter((w) => tt.choices[w.name]);
   const tankExtra = chosen.filter((w) => !movedMap.has(w.name));
   const afterEWWells = beforeWells.filter((w) => !movedMap.has(w.name));
-  const finalWells = afterEWWells.filter((w) => !tt.choices[w.name]);
+  const finalWells = afterEWWells.filter((w) => tt.choices[w.name] !== "is140"
+    && tt.choices[w.name] !== "zs35");
   return {
     east: totalsFor(east), west: totalsFor(west),
     before: totalsFor(beforeWells),
@@ -335,14 +340,14 @@ function tankAccountingBlock() {
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
     ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
-    ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
+    ${acctRow("على محطة 2 — داخل توتال محطة 2", tt.station2, "acct-station2")}
     ${acctRow("3) المتبقي داخل حساب محطة 2 بعد خصم التنكات واللي على أحواض", a.remain, "acct-remain")}
     <p class="note">${esc(DEDUCTION_ORDER_NOTE)}</p>
   </section>`;
 }
 function tankBadge(w) {
   const choice = w ? loadTankChoices()[w.name] : null;
-  return choice ? ` <span class="badge badge-tank">${esc(TANKS[choice])}</span>` : "";
+  return choice ? ` <span class="badge badge-tank${choice === "station2" ? " badge-tank-station2" : ""}">${esc(TANKS[choice])}</span>` : "";
 }
 
 /* آبار على أحواض اللي حددها المستخدم: IS-22 وIS-414 وIS-413.
@@ -483,110 +488,85 @@ function currentPowerState() {
   const deductedCount = g.before.count - g.final.count;
   const isFull = deductedCount === 0;
   const source = (localOverrides || tankChosen)
-    ? "مصدر الحالة: تعديلات محلية على الجهاز ده فوق الحالة الافتراضية من الشيت"
-    : sheetTransferred().length
-      ? "مصدر الحالة: الحالة الافتراضية المشتركة من الشيت"
-      : "مصدر الحالة: الحالة الافتراضية من الشيت (صفر متحول)، ولسه مفيش تعديل محلي على الجهاز ده";
-  const reasons = [
-    east.moved === east.total
-      ? `East الـ${east.total} كلها متحولة على 3`
-      : east.moved
-        ? `East: ${east.moved} من ${east.total} متحولة على 3 و${east.active} على 2`
-        : `East الـ${east.total} على 2`,
-    west.moved === west.total
-      ? `West الموسعة الـ${west.total} كلها متحولة على 3`
-      : west.moved
-        ? `West الموسعة: ${west.moved} من ${west.total} متحولة على 3 و${west.active} على 2`
-        : `West الموسعة الـ${west.total} على 2`,
-    tt.is140.count ? `مجموعة تنكات IS-140: ${tt.is140.count} بئر مخصومة من محطة 2` : "مجموعة تنكات IS-140: صفر",
-    tt.zs35.count ? `مجموعة تنكات ZS-35: ${tt.zs35.count} بئر مخصومة من محطة 2` : "مجموعة تنكات ZS-35: صفر",
-    basinOnWells().length
-      ? `آبار على أحواض: ${basinOnWells().map((w) => w.name).join(" و")} مخصومة من قوة المحطة`
-      : "آبار الأحواض الثلاثة رجعت للمحطة وداخلة في قوة المحطة",
-  ];
-  if (tt.unchosen.count) reasons.push(`آبار التنكات اللي لسه ما اخترتش: ${tt.unchosen.count} وداخلة في محطة 2`);
-  return { g, east, west, tt, isFull, deductedCount, source, reasons };
+    ? "تعديلات محلية على الجهاز ده فوق الحالة الافتراضية"
+    : "الحالة الافتراضية: East على 3 والأربعة على محطة 2";
+  return { g, east, west, tt, isFull, deductedCount, source };
 }
+/* بطاقة القوة مفنطة زي الداخلي: آبار محطة 2 بعددها ومعدلاتها، وآبار
+   محطة 3 متقسمة West على محطة 2 وEast تحويل على محطة 3 بمعدلات كل
+   واحدة، وتحت قوة المحطة الحالية بعددها والجروس وصافي الزيت.
+   من غير كلام آبار الأحواض في البطاقة دي، ومن غير تكرار خانات فوق
+   التفنيط. الأعداد والمعدلات حية من الحالة الفعالة على الجهاز:
+   الافتراضي East الـ12 على 3 فالقوة 55، وأي دوس محلي على الجهاز
+   بس وبيغيّر التفنيط عنده لوحده. */
 function currentPowerBlock() {
   const s = currentPowerState();
-  const full = s.g.before;
-  const current = s.g.final;
+  const g = s.g;
+  const full = g.before;
+  const current = g.final;
   const barrelM3 = 0.158987;
   const currentM3 = current.bopd * barrelM3;
-  const fullM3 = full.bopd * barrelM3;
-  const deducted = {
-    count: full.count - current.count,
-    bfpd: Math.round((full.bfpd - current.bfpd) * 10) / 10,
-    bopd: Math.round((full.bopd - current.bopd) * 10) / 10,
-    m3: fullM3 - currentM3,
-  };
   const retained = full.bopd ? (current.bopd / full.bopd) * 100 : 100;
-  const mini = (label, value) => `<div class="power-mini">
-      <span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  const tt = s.tt;
+  const tankDeducted = (name) => tt.choices[name] === "is140" || tt.choices[name] === "zs35";
+  const stationFinal = totalsFor(groupWells("station")
+    .filter((w) => !isTransferred(w.name) && !tankDeducted(w.name)));
+  const westAll = totalsFor(groupWells("west"));
+  const westActive = totalsFor(activeWells("west"));
+  const eastAll = totalsFor(groupWells("east"));
+  const eastActive = totalsFor(activeWells("east"));
+  const eastMovedTotals = totalsFor(transferGroupWells("east")
+    .filter((w) => isTransferred(w.name)));
+  const cpf3All = totalsFor(groupWells("cpf3"));
+  const rates = (t) => `جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD`;
+  const row = (label, t, cls) => `<div class="power-row ${cls || ""}">
+      <span class="power-row-label">${esc(label)}</span>
+      <span class="power-row-rates">${esc(rates(t))}</span>
+    </div>`;
+  const westLabel = s.west.moved === 0
+    ? `West = ${fmtInt(westAll.count)} بئر على محطة 2`
+    : s.west.active === 0
+      ? `West = ${fmtInt(westAll.count)} بئر تحويل على محطة 3`
+      : `West = ${fmtInt(westAll.count)} بئر (${fmtInt(s.west.active)} على محطة 2 و${fmtInt(s.west.moved)} على محطة 3)`;
+  const eastLabel = s.east.active === 0
+    ? `East = ${fmtInt(eastAll.count)} بئر تحويل على محطة 3`
+    : s.east.moved === 0
+      ? `East = ${fmtInt(eastAll.count)} بئر على محطة 2`
+      : `East = ${fmtInt(eastAll.count)} بئر (${fmtInt(s.east.active)} على محطة 2 و${fmtInt(s.east.moved)} على محطة 3)`;
   const headline = s.isFull
     ? "المحطة شغالة بكامل قوتها"
-    : "المحطة بعد التحويلات";
-  const comparison = s.isFull
-    ? `القوة الحالية هي نفس كامل القوة: ${fmtInt(full.count)} بئر وزيت ${fmt(full.bopd)} BOPD و${fmt(fullM3)} م³/24 ساعة.`
-    : `مقارنة بكامل القوة (${fmtInt(full.count)} بئر، جروس ${fmt(full.bfpd)} BFPD، زيت ${fmt(full.bopd)} BOPD، ${fmt(fullM3)} م³/24 ساعة): مخصوم ${fmtInt(deducted.count)} بئر، جروس ${fmt(deducted.bfpd)} BFPD، زيت ${fmt(deducted.bopd)} BOPD (${fmt(deducted.m3)} م³/24 ساعة)، والقوة الحالية ${fmt(retained)}% من زيت كامل القوة.`;
+    : "المحطة شغالة بعد التحويلات";
+  const compactParts = [];
+  if (s.east.moved) compactParts.push(`East ${fmtInt(s.east.moved)} على 3`);
+  if (s.west.moved) compactParts.push(`West ${fmtInt(s.west.moved)} على 3`);
+  if (tt.is140.count) compactParts.push(`IS-140 ${fmtInt(tt.is140.count)} مخصومة`);
+  if (tt.zs35.count) compactParts.push(`ZS-35 ${fmtInt(tt.zs35.count)} مخصومة`);
+  if (!compactParts.length) compactParts.push("مفيش خصم تحويلات");
+  compactParts.push(`كامل القوة ${fmtInt(full.count)} بئر`);
+  compactParts.push(`الحالي ${fmt(retained)}% من زيت كامل القوة`);
   return `<section class="current-power ${s.isFull ? "is-full" : "is-after"}" aria-label="القوة الحالية للمحطة">
     <div class="power-top">
       <div class="power-head">
         <span class="current-power-kicker">القوة الحالية للمحطة</span>
         <strong>${headline}</strong>
+        ${s.deductedCount ? `<span class="power-deducted-badge">${fmtInt(s.deductedCount)} بئر مخصومة</span>` : ""}
       </div>
       <div class="power-count"><b>${fmtInt(current.count)}</b><span>بئر</span></div>
     </div>
-    <div class="power-minis">
-      ${mini("صافي الزيت", fmt(current.bopd))}
-      ${mini("الجروس", fmt(current.bfpd))}
-      ${mini("م³ في 24 ساعة", fmt(currentM3))}
+    <div class="power-breakdown">
+      ${row(`آبار محطة 2 = ${fmtInt(stationFinal.count)} بئر`, stationFinal, "power-row-station")}
+      <div class="power-row power-row-cpf3-head">
+        <span class="power-row-label">آبار محطة 3 = ${fmtInt(cpf3All.count)} بئر</span>
+        <span class="power-row-rates">${esc(rates(cpf3All))}</span>
+      </div>
+      ${row(westLabel, s.west.active ? westActive : westAll, "power-row-west")}
+      ${row(eastLabel, s.east.moved ? eastMovedTotals : eastAll, "power-row-east")}
+      <div class="power-row power-row-total">
+        <span class="power-row-label">قوة المحطة = ${fmtInt(current.count)} بئر</span>
+        <span class="power-row-rates">جروس ${fmt(current.bfpd)} BFPD · صافي زيت ${fmt(current.bopd)} BOPD · ${fmt(currentM3)} م³ في 24 ساعة</span>
+      </div>
     </div>
-    <p class="current-power-reasons"><b>سبب الحالة:</b> ${esc(s.reasons.join(" · "))}.</p>
-    <p class="current-power-compare">${esc(comparison)}</p>
-    <p class="current-power-source">${esc(s.source)}. المؤشر بيتحسب لوحده من حالة التحويلات والتنكات الحالية.</p>
-  </section>`;
-}
-
-/* ملحوظات حمراء في الرئيسية للآبار المطروحة من توتال محطة 2.
-   بتتولد من الحالة الفعالة على الجهاز: East المتحولة على 3، وآبار
-   التنكات حسب اختيارها الحالي IS-140 أو ZS-35 أو لسه ما اخترتش،
-   فلو بئر رجع أو غيّر مجموعة التنك الملحوظة تتغير فورًا. */
-function homeDeductionNotes() {
-  const eastMoved = transferGroupWells("east").filter((w) => isTransferred(w.name));
-  const tt = tankTotals();
-  const tankNames = (choice) => TANK_WELLS.filter((name) => tt.choices[name] === choice);
-  const namesHtml = (names) => names
-    .map((name) => `<bdi class="well-name-ltr">${esc(name)}</bdi>`).join("، ");
-  const production = (t) => `جروس ${fmt(t.bfpd)} BFPD وصافي زيت ${fmt(t.bopd)} BOPD`;
-  const wellCount = (count) => count === 1 ? "بئر واحدة"
-    : count === 2 ? "بئران"
-      : count <= 10 ? `${fmtInt(count)} آبار` : `${fmtInt(count)} بئر`;
-  const notes = [];
-
-  if (eastMoved.length) {
-    const t = totalsFor(eastMoved);
-    notes.push(`<p><strong>${wellCount(t.count)} East متحولة على 3</strong> مش ظاهرة في جميع الآبار لحد ما ترجع على 2، وإنتاجها مطروح من توتال محطة 2 في حسابات التحويل (${production(t)}).</p>`);
-  }
-
-  const is140Names = tankNames("is140");
-  if (is140Names.length) {
-    notes.push(`<p><strong>${wellCount(is140Names.length)} متحولة على مجموعة تنكات IS-140:</strong> ${namesHtml(is140Names)}، وإنتاجها مطروح من توتال محطة 2 (${production(tt.is140)}).</p>`);
-  }
-
-  const zs35Names = tankNames("zs35");
-  if (zs35Names.length) {
-    notes.push(`<p><strong>${wellCount(zs35Names.length)} متحولة على مجموعة تنكات ZS-35:</strong> ${namesHtml(zs35Names)}، وإنتاجها مطروح من توتال محطة 2 (${production(tt.zs35)}).</p>`);
-  }
-
-  const unchosenNames = TANK_WELLS.filter((name) => !tt.choices[name]);
-  if (unchosenNames.length) {
-    notes.push(`<p><strong>${wellCount(unchosenNames.length)} لسه ما اتحولتش لتنكات:</strong> ${namesHtml(unchosenNames)}، ولسه داخلة في توتال محطة 2.</p>`);
-  }
-
-  if (!notes.length) return "";
-  return `<section class="home-deduction-notes" aria-label="ملحوظات الآبار المطروحة من محطة 2">
-    ${notes.join("")}
+    <p class="power-compact-line">${esc(compactParts.join(" · "))} · ${esc(s.source)} · أي دوس محلي على جهاز اللي داس بس.</p>
   </section>`;
 }
 
@@ -594,22 +574,14 @@ function summaryCard(title, t, tone) {
   return partitionBlock(title, t, tone);
 }
 
-/* الرئيسية — توزيع «ج» بطاقات كبيرة برتشن بتصميم «أخضر محطة هادي»:
-   مؤشر القوة الحالية فوق، ثم بطاقة كبيرة لكل قسم برقمه، وبرتشن المجموعات
-   بطاقات كبيرة بلون كل مجموعة. الدوس على أي بطاقة يفتح قسمها (ومعاها
-   التبويب الصح جوه القسم). الأرقام كلها من نفس الحسابات والحالات الحالية. */
+/* الرئيسية مصفاة زي الداخلي: بطاقة القوة المفنطة فوق، ثم بطاقات
+   الأقسام مرة واحدة من غير برتشنات متكررة، وأعلى الآبار وأكبر
+   التغيرات. التفاصيل في صفحاتها. */
 function sectionCard(href, tone, title, sub, value, unit) {
   return `<a class="section-card tone-${tone}" href="${href}">
       <span class="section-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
       <span class="section-card-value">${esc(value)}${unit ? ` <small>${esc(unit)}</small>` : ""}</span>
       <span class="section-card-open" aria-hidden="true">افتح ‹</span>
-    </a>`;
-}
-function groupCard(href, gotoTab, tone, title, sub, value) {
-  return `<a class="group-card tone-${tone}" href="${href}"${gotoTab ? ` data-goto-tab="${gotoTab}"` : ""}>
-      <span class="group-dot" aria-hidden="true"></span>
-      <span class="group-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
-      <span class="group-card-value"><b>${esc(value)}</b><small>BOPD صافي زيت</small></span>
     </a>`;
 }
 function viewOverview() {
@@ -619,12 +591,8 @@ function viewOverview() {
   const moved = transferredWells().length;
   const eastState = directionTransferState("east");
   const westState = directionTransferState("west");
-  const westExpanded = totalsFor(transferGroupWells("west"));
-  const stationBefore = totalsFor(stationDisplayWells());
   const tankAcct = stationTankAccounting();
   const tt = tankAcct.tt;
-  const srpWells = groupWells("srp_panel");
-  const srpInTop = srpWells.filter((w) => w.top30 === "نعم").length;
   const basinTotals = totalsFor(basinOnWells());
   const basinReturned = totalsFor(basinReturnedWells());
   const currentM3 = g.final.bopd * BARREL_M3;
@@ -636,58 +604,31 @@ function viewOverview() {
   const dirSub = (st, name) => st.moved === 0
     ? `${name} على 2`
     : st.active === 0 ? `${name} على 3` : `${name}: ${st.active} على 2 و${st.moved} على 3`;
+  const tankNames = (choice) => TANK_WELLS.filter((name) => tt.choices[name] === choice);
+  const tankSub = tt.is140.count || tt.zs35.count
+    ? `${tt.is140.count ? `IS-140: ${tankNames("is140").join(" و")} · ` : ""}${tt.zs35.count ? `ZS-35: ${tankNames("zs35").join(" و")} · ` : ""}على محطة 2: ${tankNames("station2").join(" و") || "صفر"}`
+    : `${TANK_WELLS.join(" و")} على محطة 2 · مجموعة IS-140 فاضية`;
   return `${currentPowerBlock()}
-  ${homeDeductionNotes()}
   <h3 class="sub home-sub">أقسام الآبار</h3>
   <div class="section-grid">
     ${sectionCard("#/all", "gold", "جميع الآبار",
       `${fmtInt(g.before.count)} بئر بكامل القوة · المتبقي على محطة 2 ${fmtInt(g.final.count)}`,
       fmt(g.before.bopd), "BOPD")}
+    ${sectionCard("#/cpf2", "green", "آبار CPF2",
+      "آبار المحطة ولوح SRP ومجموعة IS-99 والأحواض",
+      fmt(totalsFor(groupWells("station")).bopd), "BOPD")}
     ${sectionCard("#/cpf3", "east", "East و West",
       `${dirSub(eastState, "East")} · ${dirSub(westState, "West")}`,
-      fmtInt(eastState.total + westState.total), "بئر")}
+      fmtInt(groupWells("cpf3").length), "بئر")}
     ${sectionCard("#/top30", "srp", "أفضل 30",
       "أعلى الآبار في تطبيق Scimitar",
       `${fmtInt(t.top30_cpf2 ? t.top30_cpf2.count : 0)} من المحطة`, "")}
-    ${sectionCard("#/search", "teal", "البحث",
-      "اسم البئر أو رقمه",
-      "ابحث", "")}
-  </div>
-  <h3 class="sub home-sub">برتشن المجموعات</h3>
-  <div class="group-grid">
-    ${groupCard("#/cpf2", "cpf2:station", "station", "آبار المحطة",
-      `${fmtInt(stationBefore.count)} بئر (27 محطة + 3 أحواض) · جروس ${fmt(stationBefore.bfpd)} · المتبقي داخل حساب المحطة ${fmtInt(tankAcct.remain.count)} بئر وزيت ${fmt(tankAcct.remain.bopd)}`,
-      fmt(stationBefore.bopd))}
-    ${groupCard("#/cpf3", "cpf3:cpf3", "cpf3", "آبار CPF-3",
-      `${fmtInt(groupWells("cpf3").length)} بئر · ${dirSub(eastState, "East")} و${dirSub(westState, "West")}`,
-      fmt(totalsFor(groupWells("cpf3")).bopd))}
-    ${groupCard("#/cpf3", "cpf3:west", "west", "West الموسعة",
-      `${fmtInt(westExpanded.count)} بئر · ${westState.active} على 2${westState.moved ? ` و${westState.moved} على 3` : ""}`,
-      fmt(westExpanded.bopd))}
-    ${groupCard("#/cpf3", "cpf3:east", "east", "East",
-      `${fmtInt(eastState.total)} بئر · ${eastState.active} على 2${eastState.moved ? ` و${eastState.moved} متحولة على 3` : ""}`,
-      fmt(totalsFor(groupWells("east")).bopd))}
-    ${groupCard("#/cpf2", "cpf2:is99", "is99", "مجموعة تنكات IS-99",
-      `${fmtInt(groupWells("is99").length)} آبار · قسم عرض منفصل`,
-      fmt(t.is99 ? t.is99.bopd : totalsFor(groupWells("is99")).bopd))}
-    ${groupCard("#/cpf2", "cpf2:srp_panel", "srp", "لوح SRP",
-      `${fmtInt(srpWells.length)} بئر · داخل أفضل 30: ${fmtInt(srpInTop)}`,
-      fmt(totalsFor(srpWells).bopd))}
-    ${groupCard("#/basins", "", "basins", "آبار على أحواض",
-      `${fmtInt(basinTotals.count)} على حوض · جروس ${fmt(basinTotals.bfpd)} · مخصومة من قوة المحطة${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
-      fmt(basinTotals.bopd))}
-    ${groupCard("#/follow", "", "station", "توتال آبار المتابعة",
-      `${fmtInt(followListWells().length)} بئر متابعة في قائمة واحدة · تعمل ${fmtInt(followListWells().filter((w) => followIsRunning(w)).length)} · مغلق ${fmtInt(followClosedWells().length)} · IS-151 برّه المتابعة`,
-      fmt(followTotals().bopd))}
-  </div>
-  <div class="home-pills">
-    <a href="#/follow">توتال آبار المتابعة</a>
-    <a href="#/basins">آبار على أحواض</a>
-    <a href="#/cpf2" data-goto-tab="cpf2:srp_panel">SRP</a>
-    <a href="#/top30">أفضل 30</a>
-  </div>
-  <h3 class="sub home-sub">التحميل والتنكات والتحويلات</h3>
-  <div class="section-grid">
+    ${sectionCard("#/follow", "green", "توتال آبار المتابعة",
+      `${fmtInt(followListWells().length)} بئر متابعة في قائمة واحدة · مغلق ${fmtInt(followClosedWells().length)}`,
+      fmt(followTotals().bopd), "BOPD")}
+    ${sectionCard("#/basins", "teal", "آبار على أحواض",
+      `${fmtInt(basinTotals.count)} على حوض${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
+      fmt(basinTotals.bopd), "BOPD")}
     ${sectionCard("#/loading", "green", "التحميل",
       "متر مكعب في 24 ساعة بعد التحويلات",
       fmt(currentM3), "م³")}
@@ -696,11 +637,11 @@ function viewOverview() {
       tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
       tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
     ${sectionCard("#/transfer", "west", "التحويل",
-      moved ? `${fmtInt(moved)} بئر متحول على 3 حاليًا` : "تحويل East أو West ورجوعها",
+      moved ? `${fmtInt(moved)} بئر متحول على 3 حاليًا · الدوس محلي على جهازك بس` : "تحويل East أو West ورجوعها · الدوس محلي على جهازك بس",
       fmtInt(g.final.count), "بئر على محطة 2")}
     ${sectionCard("#/tanks", "east", "تحويلات التنكات",
-      `اختيار IS-140 أو ZS-35 لكل بئر${tt.unchosen.count ? ` · لسه ما اخترتش ${fmtInt(tt.unchosen.count)}` : ""}`,
-      fmtInt(tankAcct.chosen.count), "بئر مختارة")}
+      tankSub,
+      fmtInt(tt.station2.count), "على محطة 2")}
     <a class="section-card section-card-wide tone-files" href="files/">
       <span class="section-card-text"><b>ملفات الشغل</b>
         <small>شيتات وتقارير المحطة في بطاقة لوحدها</small></span>
@@ -708,8 +649,6 @@ function viewOverview() {
     </a>
   </div>
   <p class="note home-note">الدوس على أي بطاقة يفتح قسمها. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
-  ${tankAccountingBlock()}
-  <p class="note">${esc(DATA.meta.counting_note)}</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}
   <h3 class="sub">أكبر التغيرات في صافي الزيت</h3>
@@ -802,7 +741,7 @@ function wellGroupSection(title, wells, groupKey, badgeLabel) {
 
 /* برتشن حسابات التحويل والتنكات بترتيب الخصم المعلن: حساب آبار
    محطة 2 والتنكات الأول (التوتال قبل الخصم، مجموعتا IS-140 وZS-35،
-   اللي لسه ما اخترش داخل محطة 2، والمتبقي بعد الخصم)، وبعده الحساب
+   اللي على محطة 2، والمتبقي بعد الخصم)، وبعده الحساب
    العام: كامل قوة المحطة قبل أي تحويل (جميع الآبار 67 بس؛ آبار الأحواض
    IS-414 وIS-413 وIS-22 برّه الحساب)، ناقص East/West
    المتحولة على 3، ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش في
@@ -820,7 +759,7 @@ function transferAccountingBlock() {
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
     ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
-    ${acctRow("لسه ما اخترتش — يفضل داخل محطة 2", tt.unchosen, "acct-unchosen")}
+    ${acctRow("على محطة 2 — داخل توتال محطة 2", tt.station2, "acct-station2")}
     ${acctRow("3) المتبقي داخل حساب محطة 2 بعد خصم التنكات واللي على أحواض", a.remain, "acct-remain")}
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
     ${acctRow(`كامل قوة المحطة قبل أي تحويل (جميع الآبار 67${basinReturnedWells().length ? ` + ${basinReturnedWells().length} رجعت من الأحواض` : "، واللي على أحواض مخصوم"})`, g.before, "acct-before")}
@@ -831,7 +770,7 @@ function transferAccountingBlock() {
     ${acctRow("ناقص آبار التنكات المختارة اللي لسه ما اتخصمتش", g.tankExtra, "acct-tankextra")}
     ${acctRow("المتبقي النهائي على محطة 2", g.final, "acct-remain")}
     <p class="note">${esc(DEDUCTION_ORDER_NOTE)}
-      الرجوع على 2 بيرجع إنتاج المجموعة، وإلغاء اختيار التنك بيرجع البئر لمحطة 2.</p>
+      الرجوع على 2 بيرجع إنتاج المجموعة، واختيار محطة 2 بيرجع البئر لتوتال محطة 2.</p>
   </section>`;
 }
 
@@ -845,7 +784,7 @@ function viewAll() {
   const tankChosen = stationTankAccounting().chosen;
   const g = generalAccounting();
   const is99 = groupWells("is99");
-  return `<h2 class="section">جميع الآبار على المحطة — ${wells.length} بئر في الجدول</h2>
+  return `<h2 class="section">جميع الآبار — المتبقي على محطة 2 ${fmtInt(g.final.count)} بئر</h2>
   <p class="note">30 بئر محطة CPF2 في العرض (27 محطة + 3 على أحواض بعلامة واضحة وبرّه قوة المحطة طول ما هم على حوض) + ${eff.cpf3.count} بئر CPF-3 على المحطة، مترتبين بمجموعات وحسب الزيت داخل كل مجموعة.${moved.length ? ` ${moved.length} بئر متحول برّه الجدول والحساب — شوفهم في <a href="#/transfer">صفحة التحويل</a>.` : ""}${tankChosen.count ? ` و${tankChosen.count} بئر تنكات مختار (عليه علامة التنك) مخصوم من حساب محطة 2 بعدده وجروسه وزيته، فالمتبقي النهائي على محطة 2 ${g.final.count} بئر.` : ""} دوس على أي بئر لعرض بياناته.</p>
   <div class="station-legend" aria-label="مفتاح ألوان المجموعات">
     <span class="legend-item legend-cpf2"><i></i>محطة 2 — 30 بئر (27 + 3 أحواض)</span>
@@ -1071,13 +1010,11 @@ function viewTanks() {
       <td class="num">${fmtInt(w.steam)}</td>
       <td class="tank-choice-cell">
         <div class="tank-choice" role="group" aria-label="وجهة تنك ${esc(w.name)}">
-          ${btn("is140")}${btn("zs35")}
-          <button type="button" class="tank-clear-btn" data-tank-well="${esc(w.name)}"
-            data-tank-choice="" ${choice ? "" : "disabled"}>إلغاء</button>
+          ${btn("station2")}${btn("is140")}${btn("zs35")}
         </div>
-        <div class="tank-choice-status">${choice
-          ? `الوجهة: <b>${esc(TANKS[choice])}</b> — مخصوم من توتال محطة 2`
-          : "لسه ما اخترتش — داخل محطة 2 ومش داخل في أي تنك"}</div>
+        <div class="tank-choice-status">${choice === "station2"
+          ? "الوجهة: <b>محطة 2</b> — داخل توتال محطة 2 ومش داخل في أي تنك"
+          : `الوجهة: <b>${esc(TANKS[choice])}</b> — مخصوم من توتال محطة 2`}</div>
       </td>
     </tr>`;
   }).join("");
@@ -1085,21 +1022,21 @@ function viewTanks() {
   <div class="transfer-notice">
     <b>الخصم من محطة 2:</b> البئر اللي تختار له تنكات IS-140 أو تنكات ZS-35
     بي<b>تخصم من توتال آبار محطة 2</b> بعدده وجروسه وصافي زيته وبيظهر في
-    مجموعته، والمتبقي على محطة 2 بيبان في الحساب تحت. واللي لسه ما اخترش
-    يفضل داخل محطة 2. توتال محطة 2 قبل الخصم ${fmtInt(station.count)} بئر —
+    مجموعته، والمتبقي على محطة 2 بيبان في الحساب تحت. الأربعة افتراضيًا
+    على محطة 2 ومجموعة IS-140 فاضية. توتال محطة 2 قبل الخصم ${fmtInt(station.count)} بئر —
     جروس ${fmt(station.bfpd)} BFPD وزيت ${fmt(station.bopd)} BOPD — والمتبقي
     بعد خصم المختارين للتنكات ${fmtInt(acct.remain.count)} بئر —
     جروس ${fmt(acct.remain.bfpd)} BFPD وزيت ${fmt(acct.remain.bopd)} BOPD.
   </div>
-  <p class="note">أربع آبار بس، والاختيار بيبدأ فاضي وانت اللي بتختار لكل بئر،
-    وتقدر تغيّر الاختيار أو تلغيه وترجع لفاضي في أي وقت. الاختيار بيتحفظ
+  <p class="note">أربع آبار بس، وكل بئر له مفتاح صريح: محطة 2 أو تنكات
+    IS-140 أو تنكات ZS-35، والافتراضي محطة 2. أي تغيير بيتحفظ
     <b>محليًا على جهاز اللي داس بس</b> (في متصفحه) — مش بيكتب في الشيت ولا في
     البيانات ولا بيظهر عند حد تاني، زي أزرار East / West. بيانات ${esc(DATA.meta.data_date_ar)}.
     دوس على اسم البئر لعرض بياناته كاملة.</p>
   <div class="tank-summary">
+    ${summaryCard("على محطة 2 — داخل توتال محطة 2", tt.station2, "tank-station2")}
     ${summaryCard("تنكات IS-140 — تتخصم من محطة 2", tt.is140, "tank-is140")}
     ${summaryCard("تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "tank-zs35")}
-    ${summaryCard("لسه ما اخترتش — داخل محطة 2", tt.unchosen, "tank-unchosen")}
   </div>
   ${tankAccountingBlock()}
   <div class="table-wrap tank-table-wrap"><table class="tank-table">
@@ -1995,7 +1932,7 @@ async function loadData() {
   document.getElementById("data-date").textContent = "بيانات " + DATA.meta.data_date_ar;
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +
-    " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، واللي لسه ما اخترش يفضل داخل محطة 2.";
+    " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، والأربعة افتراضيًا على محطة 2 ومجموعة IS-140 فاضية. أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا عند حد تاني.";
 }
 
 /* تنقل مبسط: رجوع واضح + قائمة «المزيد» لباقي الأقسام.
