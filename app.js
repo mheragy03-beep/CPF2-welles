@@ -2240,7 +2240,7 @@ async function loadData() {
     if (!present.has(w.name)) DATA.wells.push({ ...w, groups: [...w.groups] });
   }
   BY_NAME = new Map(DATA.wells.map((w) => [w.name, w]));
-  document.getElementById("data-date").textContent = "بيانات " + DATA.meta.data_date_ar;
+  document.getElementById("data-date").textContent = "📅 تاريخ البيانات: " + DATA.meta.data_date_ar;
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +
     " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، والأربعة افتراضيًا على محطة 2 ومجموعة IS-140 فاضية. أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا عند حد تاني.";
