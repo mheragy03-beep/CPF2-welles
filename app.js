@@ -1292,46 +1292,29 @@ function subtabs(current, items, attr) {
 }
 
 function viewTop30() {
-  const allRows = DATA.top30 || [];
-  /* آبار East المتحولة على CPF3 مخفية من أفضل 30 هنا بعددها
-     وأسمائها بس، وإجماليات الصفحة من الظاهر بس؛ أول ما ترجع CPF2
-     تظهر بترتيبها وبياناتها وتدخل الإجماليات. */
-  const hiddenRows = allRows.filter((w) => isEastHidden(w.local_name || w.name));
-  const rows = allRows.filter((w) => !isEastHidden(w.local_name || w.name));
-  const topTotals = (list) => totalsFor(list.map((w) => ({
+  /* أفضل 30 قائمة واحدة كاملة على بعضها بترتيبها، من غير تصنيف
+     محطة 2 ومحطة 3، وتشمل آبار East اللي على CPF3. قاعدة إخفاء
+     East في باقي البرتشنات زي ما هي: حولت يختفوا، رجعت يرجعوا. */
+  const rows = [...(DATA.top30 || [])].sort((a, b) => (a.rank || 0) - (b.rank || 0));
+  const total = totalsFor(rows.map((w) => ({
     bfpd: w.bfpd, bopd: w.bopd, water: w.water })));
-  const t = { top30: topTotals(rows),
-    top30_cpf2: topTotals(rows.filter((w) => w.station === "CPF2")),
-    top30_cpf3: topTotals(rows.filter((w) => w.station === "CPF-3")) };
-  const body = rows.map((w) => {
-    const key = w.station === "CPF-3" ? "cpf3" : w.station === "CPF2" ? "cpf2" : null;
-    const label = w.station === "CPF-3" ? "محطة CPF-3" : w.station === "CPF2" ? "محطة CPF2" : "—";
-    return `<tr class="${w.local_name ? "clickable" : ""}${key ? " station-" + key : ""}"${w.local_name ? ` data-well="${esc(w.local_name)}"` : ""}>
+  const body = rows.map((w) => `<tr class="${w.local_name ? "clickable" : ""}"${w.local_name ? ` data-well="${esc(w.local_name)}"` : ""}>
       <td>${w.rank}</td>
       <td class="well">${esc(w.name)}</td>
-      <td>${key ? `<span class="badge badge-${key}">${label}</span>` : "—"}</td>
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
       <td class="num">${fmt(w.water)}</td>
       <td class="num">${w.wc === null ? "—" : fmt(w.wc) + "%"}</td>
       <td>${esc(w.status || "—")}</td>
-    </tr>`;
-  }).join("");
-  return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر ظاهر</h2>
-  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت. دوس على بئر محطة 2 أو محطة 3 لعرض بياناته.${hiddenRows.length ? ` ${fmtInt(hiddenRows.length)} بئر East متحولة على CPF3 مخفية من القائمة والإجماليات هنا: ${hiddenRows.map((w) => esc(w.name)).join("، ")} — دوس CPF2 في برتشن الربط يرجّعها ببياناتها.` : ""}</p>
-  ${hiddenRows.length ? eastLinkageBlock({ onlyNames: hiddenRows.map((w) => w.local_name || w.name) }) : ""}
-  <div class="station-legend" aria-label="مفتاح ألوان المحطات">
-    <span class="legend-item legend-cpf2"><i></i>محطة CPF2 — ${t.top30_cpf2 ? t.top30_cpf2.count : 0} بئر، زيت ${fmt(t.top30_cpf2 && t.top30_cpf2.bopd)} BOPD</span>
-    <span class="legend-item legend-cpf3"><i></i>محطة CPF-3 — ${t.top30_cpf3 ? t.top30_cpf3.count : 0} بئر، زيت ${fmt(t.top30_cpf3 && t.top30_cpf3.bopd)} BOPD</span>
-  </div>
-  ${partitionBlock("أفضل 30 بئر — الظاهر هنا", t.top30, "all")}
-  ${partitionBlock("منهم محطة CPF2", t.top30_cpf2, "cpf2")}
-  ${partitionBlock("منهم محطة CPF-3", t.top30_cpf3, "cpf3")}
+    </tr>`).join("");
+  return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر</h2>
+  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت وكاملة على بعضها من غير تصنيف محطة 2 ومحطة 3.</p>
   <div class="table-wrap" style="margin-top:1rem"><table>
-    <thead><tr><th>الترتيب</th><th>البئر</th><th>المحطة</th>
+    <thead><tr><th>الترتيب</th><th>البئر</th>
       <th class="num">الجروس BFPD</th><th class="num">صافي الزيت BOPD</th>
       <th class="num">المياه</th><th class="num">الواتر كات</th><th>الحالة</th></tr></thead>
-    <tbody>${body}</tbody></table></div>`;
+    <tbody>${body}</tbody></table></div>
+  ${partitionBlock("إجمالي أفضل 30 بئر على بعضهم", total, "all")}`;
 }
 
 function viewCpf2() {
