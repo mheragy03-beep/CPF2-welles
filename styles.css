@@ -1000,6 +1000,69 @@ tbody tr.clickable:active { background: var(--cream-2); }
 @media (max-width: 640px) {
   .trucks-row-head b { font-size: 1.25rem; }
 }
+/* عداد التحميل الكبير: قوس وإبرة والألارم على المؤشر نفسه
+   (أخضر القوة أعلى، أصفر متساويين، أحمر التحميل أعلى) */
+.loading-gauge {
+  background: var(--card); border: 2px solid var(--deep-2); border-radius: 22px;
+  padding: 1rem 1.05rem; box-shadow: var(--shadow); margin-bottom: .9rem;
+  text-align: center;
+}
+.loading-gauge.is-over { border-color: #b42318; background: #fff5f3; }
+.loading-gauge.is-equal { border-color: #d9a406; background: #fffaf0; }
+.loading-gauge.is-under { border-color: #1e9e6a; }
+.gauge-wrap { position: relative; max-width: 420px; margin: 0 auto; }
+.gauge-svg { width: 100%; height: auto; display: block; }
+.gauge-track, .gauge-arc {
+  fill: none; stroke-width: 26; stroke-linecap: round;
+}
+.gauge-track { stroke: #e3e8e4; }
+.gauge-arc { transition: stroke-dasharray .35s ease, stroke .2s ease; }
+.is-over .gauge-arc, .is-over .gauge-needle { filter: drop-shadow(0 0 6px rgba(180,35,24,.55)); }
+.is-equal .gauge-arc, .is-equal .gauge-needle { filter: drop-shadow(0 0 6px rgba(217,164,6,.55)); }
+.is-under .gauge-arc, .is-under .gauge-needle { filter: drop-shadow(0 0 6px rgba(30,158,106,.45)); }
+.gauge-needle { stroke-width: 7; stroke-linecap: round; transition: all .35s ease; }
+.gauge-tick {
+  font-size: 15px; font-weight: 800; fill: var(--muted);
+  text-anchor: middle; font-variant-numeric: tabular-nums;
+}
+.gauge-center {
+  position: absolute; inset: 24% 12% auto; display: flex;
+  flex-direction: column; align-items: center; gap: .05rem;
+  pointer-events: none;
+}
+.gauge-center span { color: var(--muted); font-weight: 850; font-size: 1rem; }
+.gauge-center b {
+  font-size: 3.4rem; line-height: 1.05; font-weight: 950; color: var(--navy);
+  font-variant-numeric: tabular-nums; direction: ltr;
+}
+.gauge-center small { color: var(--muted); font-weight: 800; }
+.gauge-center strong { font-size: 1.02rem; font-weight: 950; margin-top: .2rem; }
+.gauge-status { margin: .1rem 0 .8rem; font-weight: 900; color: var(--navy); }
+.is-over .gauge-status { color: #b42318; }
+.is-equal .gauge-status { color: #6b4300; }
+.is-under .gauge-status { color: #075c2e; }
+.gauge-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem;
+}
+.gauge-card {
+  background: var(--cream); border-radius: 16px; padding: .7rem .6rem;
+  display: flex; flex-direction: column; gap: .1rem; min-width: 0;
+}
+.gauge-card span { color: var(--muted); font-size: .82rem; font-weight: 850; }
+.gauge-card b {
+  font-size: 1.35rem; font-weight: 950; color: var(--navy);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.gauge-card small { color: var(--muted); font-size: .75rem; font-weight: 750; }
+.gauge-card-current { background: #e4f3e8; border: 1px solid #2e7d4f; }
+.is-over .gauge-card-remain { background: #fdecea; border: 1px solid #b42318; }
+.is-over .gauge-card-remain b { color: #b42318; }
+.is-equal .gauge-card-remain { background: #fff4d6; border: 1px solid #d9a406; }
+@media (max-width: 640px) {
+  .gauge-center b { font-size: 2.6rem; }
+  .gauge-card b { font-size: 1.08rem; }
+  .gauge-card span { font-size: .74rem; }
+}
 .loading-alerts {
   background: #fff; border: 3px solid var(--deep); border-radius: 22px;
   padding: .9rem; margin-bottom: 1rem;

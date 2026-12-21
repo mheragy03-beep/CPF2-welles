@@ -1951,6 +1951,70 @@ function loadingAlertsHtml(fullCalc, afterCalc) {
   </section>`;
 }
 
+/* عداد التحميل الكبير زي الداخلي (طلب المستخدم 2026-12-21): قوس وإبرة
+   لإجمالي التحميل بالمتر ونسبته من قوة المحطة الحالية، والألارم على
+   المؤشر نفسه — أخضر لو القوة أعلى، أصفر لو متساويين، أحمر لو
+   التحميل أعلى (التساوي بفرق أقل من 0.05 م³ زي تنبيهات التحميل).
+   تحت العداد 3 بطاقات: قوة المحطة الحالية، المتبقي بعد التحميل،
+   وكامل قوة المحطة. العداد من صفر لحد قوة المحطة الحالية، ولو
+   التحميل عدّاها الإبرة تقف عند آخر العداد والنسبة تبان فوق 100٪.
+   الإدخال فاضي = صفر على العداد والمتبقي هو القوة كلها. */
+function loadingGaugeHtml(fullCalc, afterCalc) {
+  const power = afterCalc.production_m3;
+  const loaded = afterCalc.loaded_m3 === null || afterCalc.loaded_m3 === undefined
+    ? 0 : afterCalc.loaded_m3;
+  const hasInput = afterCalc.loaded_m3 !== null && afterCalc.loaded_m3 !== undefined;
+  const diff = loaded - power;
+  const state = !hasInput ? "waiting"
+    : Math.abs(diff) < 0.05 ? "equal" : diff > 0 ? "over" : "under";
+  const color = state === "over" ? "#b42318"
+    : state === "equal" ? "#d9a406" : "#1e9e6a";
+  const pct = power > 0 ? (loaded / power) * 100 : 0;
+  const frac = Math.max(0, Math.min(1, power > 0 ? loaded / power : 0));
+  /* قوس 240 درجة فاتح من تحت: بيبدأ من الشمال تحت ويلف مع عقارب
+     الساعة لليمين تحت، والإبرة على نفس الاتجاه. */
+  const R = 118, C = 2 * Math.PI * R, ARC = C * (240 / 360);
+  const ang = (150 + 240 * frac) * Math.PI / 180;
+  const nx = 160 + 92 * Math.cos(ang), ny = 150 + 92 * Math.sin(ang);
+  const remain = power - loaded;
+  const status = state === "waiting" ? "اكتب إجمالي التحميل عشان المؤشر يتحرك"
+    : state === "equal" ? "التحميل مساوي لقوة المحطة الحالية والمتبقي صفر"
+    : state === "over" ? `تنبيه: التحميل أعلى من قوة المحطة الحالية ب${fmt(diff)} م³`
+    : `قوة المحطة الحالية أعلى من التحميل، المتبقي ${fmt(remain)} م³`;
+  const card = (label, value, sub, cls) => `<div class="gauge-card ${cls}">
+      <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(sub)}</small></div>`;
+  return `<section class="loading-gauge is-${state}" aria-label="عداد التحميل">
+    <div class="gauge-wrap">
+      <svg class="gauge-svg" viewBox="0 0 320 250" role="img"
+        aria-label="إجمالي التحميل ${fmt(loaded)} متر مكعب، ${fmt(pct)}٪ من قوة المحطة الحالية">
+        <circle class="gauge-track" cx="160" cy="150" r="${R}"
+          stroke-dasharray="${ARC.toFixed(1)} ${C.toFixed(1)}"
+          transform="rotate(150 160 150)"></circle>
+        <circle class="gauge-arc" cx="160" cy="150" r="${R}" stroke="${color}"
+          stroke-dasharray="${(ARC * frac).toFixed(1)} ${C.toFixed(1)}"
+          transform="rotate(150 160 150)"></circle>
+        <line class="gauge-needle" x1="160" y1="150" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"
+          stroke="${color}"></line>
+        <circle class="gauge-hub" cx="160" cy="150" r="9" fill="${color}"></circle>
+        <text class="gauge-tick" x="52" y="238">0</text>
+        <text class="gauge-tick" x="268" y="238">${fmt(power)}</text>
+      </svg>
+      <div class="gauge-center">
+        <span>إجمالي التحميل</span>
+        <b>${fmt(loaded)}</b>
+        <small>متر مكعب م³</small>
+        <strong style="color:${color}">${hasInput ? `${fmt(pct)}٪ من قوة المحطة الحالية` : "—٪ من قوة المحطة الحالية"}</strong>
+      </div>
+    </div>
+    <p class="gauge-status" role="status" aria-live="polite">${esc(status)}</p>
+    <div class="gauge-cards">
+      ${card("قوة المحطة الحالية", `${fmt(power)} م³`, `صافي ${fmt(afterCalc.production_bopd)} BOPD في 24 ساعة`, "gauge-card-current")}
+      ${card("المتبقي بعد التحميل", `${fmt(remain)} م³`, `${fmtInt(remain / BARREL_M3)} برميل`, "gauge-card-remain")}
+      ${card("كامل قوة المحطة", `${fmt(fullCalc.production_m3)} م³`, `صافي ${fmt(fullCalc.production_bopd)} BOPD في 24 ساعة`, "gauge-card-full")}
+    </div>
+  </section>`;
+}
+
 /* خانة العينة قبل التحميل بس، بالنسبة المئوية وفاضية افتراضيًا؛
    المستخدم يحط النسبة بنفسه (مثالها 2٪) وبتتحفظ محليًا على جهازه. */
 function sampleHtml(inputs) {
@@ -1966,8 +2030,9 @@ function sampleHtml(inputs) {
   </section>`;
 }
 
-/* خانة «المحطة تحمّل كام عربية من صافي الزيت؟» في أول برتشن التحميل
-   (طلب المستخدم 2026-12-20، زي الداخلي): العربية 55 لـ60 متر، والحساب
+/* كارت «قوة المحطة كام عربية؟» في برتشن التحميل
+   (طلب المستخدم 2026-12-20 و2026-12-21، زي الداخلي): عربية 60 متر
+   وعربية 55 متر بعدد العربيات الكاملة والمتبقي، والحساب
    من صافي الزيت بالمتر في 24 ساعة بس مش الجروس، فبيتغير لوحده مع
    تغير معدلات صافي الزيت والتحويلات والتشغيل والإيقاف. عرض وحساب
    بس — خانة كتابة العربيات ما رجعتش، والإدخال فضل بالمتر. */
@@ -1987,10 +2052,10 @@ function trucksRowHtml(label, calc, cls) {
   </div>`;
 }
 function trucksBoxHtml(fullCalc, afterCalc) {
-  return `<section class="trucks-box" aria-label="المحطة تحمّل كام عربية من صافي الزيت">
+  return `<section class="trucks-box" aria-label="قوة المحطة كام عربية من صافي الزيت">
     <div class="load-scenario-head">
-      <h3>المحطة تحمّل كام عربية من صافي الزيت؟</h3>
-      <span>العربية 55 لـ60 متر</span>
+      <h3>قوة المحطة كام عربية؟</h3>
+      <span>من صافي الزيت — عربية 60 متر وعربية 55 متر</span>
     </div>
     ${trucksRowHtml("الوضع الحالي", afterCalc, "trucks-current")}
     ${trucksRowHtml("بكامل قوتها", fullCalc, "trucks-full")}
@@ -2035,6 +2100,7 @@ function viewLoading() {
   const tankCount = calcs.accounting.tankExtra.count;
   return `<h2 class="section">صفحة التحميل</h2>
   <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
+  <div id="loading-gauge">${loadingGaugeHtml(calcs.full, calcs.after)}</div>
   ${trucksBoxHtml(calcs.full, calcs.after)}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
@@ -2770,6 +2836,7 @@ function bind() {
     const barrelsOutput = document.getElementById("loading-barrels");
     const sampleBeforeLoadingInput = document.getElementById("sample-before-loading");
     const results = document.getElementById("loading-results");
+    const gauge = document.getElementById("loading-gauge");
     const update = () => {
       const inputs = { loaded_m3: m3Input.value.trim(),
         sample_before_loading: sampleBeforeLoadingInput.value.trim() };
@@ -2780,6 +2847,7 @@ function bind() {
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;
       };
       const calcs = loadingCalcs(num(inputs.loaded_m3));
+      if (gauge) gauge.innerHTML = loadingGaugeHtml(calcs.full, calcs.after);
       results.innerHTML = loadingResultsHtml(calcs.full, calcs.after, inputs);
     };
     lf.addEventListener("submit", (e) => e.preventDefault());
