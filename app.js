@@ -1955,11 +1955,19 @@ function loadingAlertsHtml(fullCalc, afterCalc) {
    لإجمالي التحميل بالمتر ونسبته من قوة المحطة الحالية، والألارم على
    المؤشر نفسه — أخضر لو القوة أعلى، أصفر لو متساويين، أحمر لو
    التحميل أعلى (التساوي بفرق أقل من 0.05 م³ زي تنبيهات التحميل).
-   تحت العداد 3 بطاقات: قوة المحطة الحالية، المتبقي بعد التحميل،
-   وكامل قوة المحطة. العداد من صفر لحد قوة المحطة الحالية، ولو
-   التحميل عدّاها الإبرة تقف عند آخر العداد والنسبة تبان فوق 100٪.
-   الإدخال فاضي = صفر على العداد والمتبقي هو القوة كلها. */
-function loadingGaugeHtml(fullCalc, afterCalc) {
+   تحت العداد 3 بطاقات: قوة المحطة الحالية، العينة قبل التحميل،
+   والمخزون المتبقى (قوة المحطة الحالية بصافي الزيت بالمتر في
+   24 ساعة ناقص إجمالي التحميل المكتوب، وتحته بالبراميل، ولو
+   التحميل أعلى يظهر بالسالب وأحمر) — الكارت التالت كان كامل قوة
+   المحطة واتبدل بالمخزون المتبقى بطلب المستخدم 2026-12-21 عشان
+   ما يحصلش لخبطة، والكارت الأوسط بقى العينة عشان رقم المتبقي
+   ما يتكررش مرتين. كامل القوة فضل في كارت العربيات وحسابات
+   وتنبيهات الصفحة زي ما هو. العداد من صفر لحد قوة المحطة
+   الحالية، ولو التحميل عدّاها الإبرة تقف عند آخر العداد والنسبة
+   تبان فوق 100٪. الإدخال فاضي = صفر على العداد والمخزون المتبقى
+   هو القوة كلها. */
+function loadingGaugeHtml(fullCalc, afterCalc, inputs) {
+  const sample = String((inputs || {}).sample_before_loading || "").trim();
   const power = afterCalc.production_m3;
   const loaded = afterCalc.loaded_m3 === null || afterCalc.loaded_m3 === undefined
     ? 0 : afterCalc.loaded_m3;
@@ -2009,8 +2017,8 @@ function loadingGaugeHtml(fullCalc, afterCalc) {
     <p class="gauge-status" role="status" aria-live="polite">${esc(status)}</p>
     <div class="gauge-cards">
       ${card("قوة المحطة الحالية", `${fmt(power)} م³`, `صافي ${fmt(afterCalc.production_bopd)} BOPD في 24 ساعة`, "gauge-card-current")}
-      ${card("المتبقي بعد التحميل", `${fmt(remain)} م³`, `${fmtInt(remain / BARREL_M3)} برميل`, "gauge-card-remain")}
-      ${card("كامل قوة المحطة", `${fmt(fullCalc.production_m3)} م³`, `صافي ${fmt(fullCalc.production_bopd)} BOPD في 24 ساعة`, "gauge-card-full")}
+      ${card("العينة قبل التحميل", sample ? `${sample}٪` : "—", sample ? "النسبة المكتوبة تحت" : "لسه ما اتكتبتش", "gauge-card-sample")}
+      ${card("المخزون المتبقى", `${fmt(remain)} م³`, `${fmtInt(remain / BARREL_M3)} برميل`, "gauge-card-remain")}
     </div>
   </section>`;
 }
@@ -2100,7 +2108,7 @@ function viewLoading() {
   const tankCount = calcs.accounting.tankExtra.count;
   return `<h2 class="section">صفحة التحميل</h2>
   <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
-  <div id="loading-gauge">${loadingGaugeHtml(calcs.full, calcs.after)}</div>
+  <div id="loading-gauge">${loadingGaugeHtml(calcs.full, calcs.after, inputs)}</div>
   ${trucksBoxHtml(calcs.full, calcs.after)}
   <form class="loading-form" id="loading-form">
     <label class="loading-field">
@@ -2847,7 +2855,7 @@ function bind() {
         return v === "" || Number.isNaN(n) || n < 0 ? null : n;
       };
       const calcs = loadingCalcs(num(inputs.loaded_m3));
-      if (gauge) gauge.innerHTML = loadingGaugeHtml(calcs.full, calcs.after);
+      if (gauge) gauge.innerHTML = loadingGaugeHtml(calcs.full, calcs.after, inputs);
       results.innerHTML = loadingResultsHtml(calcs.full, calcs.after, inputs);
     };
     lf.addEventListener("submit", (e) => e.preventDefault());
