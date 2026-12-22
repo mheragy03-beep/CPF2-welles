@@ -1142,6 +1142,9 @@ function viewOverview() {
     ${sectionCard("#/loading", "green", "التحميل",
       "متر مكعب في 24 ساعة بعد التحويلات",
       fmt(currentM3), "م³")}
+    ${sectionCard("#/reserve", "teal", "حساب الاحتياطي",
+      "مقاسات الاستورج وبلوف التريتينج والمأخوذ من الاحتياطي",
+      fmt(cpf2Rates().net, 2), "م³/ساعة صافي")}
   </div>
   <p class="note home-note">الدوس على أي بطاقة يفتح قسمها، وأي دوس في التطبيق محلي على جهاز اللي داس بس. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
@@ -2129,6 +2132,162 @@ function viewLoading() {
     التحويل: المتر المكعب ×6.2898 = برميل، والبرميل = ${BARREL_M3} م³.</p>`;
 }
 
+/* برتشن «حساب الاحتياطي» منفصل (طلب المستخدم 2026-12-22، زي التطبيق
+   الداخلي hsb-lhtyty): مقاسات الاستورج قبل/بعد التحميل وبعد الرفع،
+   وجروس المحطة وصافي الزيت الداخل جاهزين من قوة المحطة الحالية في
+   data.json المنشور (generalAccounting().final بعد خصم الواقف والأحواض
+   وEast المتحولة) وبيتغيروا مع كل تحديث/نشر بيانات، وساعات الرفع
+   وبلف زيت التريتينج قبل وبعد. الخانتان قابلتان للتعديل اليدوي، وزرار
+   «حدّث من CPF2» يرجعهم لقيم المحطة الحالية. إدخالات أي زائر محلية
+   على جهازه بس (localStorage) — ممنوع الكتابة في الشيت أو data.json
+   أو حالة أي شخص آخر. صفحة التحميل بعدادها وبطاقاتها زي ما هي،
+   من غير خانات تنكات فيها؛ الحساب ده في برتشنه المنفصل بس. */
+const RESERVE_KEY = "cpf2-reserve-local-v1";
+let RESERVE_MEM = null;
+const RESERVE_FIELDS = ["storage_before", "storage_after_loading",
+  "storage_after_raise", "gross_m3h", "net_m3h", "hours",
+  "valve_before", "valve_after"];
+function cpf2Rates() {
+  const t = generalAccounting().final;
+  const round2 = (v) => Math.round(v * 100) / 100;
+  return { count: t.count, bfpd: t.bfpd, bopd: t.bopd,
+           gross: round2(t.bfpd * 0.006624), net: round2(t.bopd * 0.006624) };
+}
+function reserveExample() {
+  const r = cpf2Rates();
+  return { storage_before: "375", storage_after_loading: "150",
+    storage_after_raise: "400", gross_m3h: r.gross.toFixed(2),
+    net_m3h: r.net.toFixed(2), hours: "3", valve_before: "100",
+    valve_after: "250", rates_manual: false };
+}
+function loadReserveInputs() {
+  let raw = RESERVE_MEM;
+  try { raw = window.localStorage.getItem(RESERVE_KEY) || raw; } catch (e) { /* in-memory */ }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
+  if (!saved || typeof saved !== "object") return reserveExample();
+  const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
+  const inputs = { rates_manual: !!saved.rates_manual };
+  for (const f of RESERVE_FIELDS) inputs[f] = clean(saved[f]);
+  /* الجروس والصافي مربوطين بـCPF2: طول ما المستخدم ما عدّلهمش يدويًا،
+     بيتحدثوا لوحدهم من قوة المحطة الحالية مع كل بيانات جديدة. */
+  if (!inputs.rates_manual) {
+    const r = cpf2Rates();
+    inputs.gross_m3h = r.gross.toFixed(2);
+    inputs.net_m3h = r.net.toFixed(2);
+  }
+  return inputs;
+}
+function saveReserveInputs(inputs) {
+  RESERVE_MEM = JSON.stringify(inputs);
+  try { window.localStorage.setItem(RESERVE_KEY, RESERVE_MEM); } catch (e) { /* in-memory */ }
+}
+function reserveCalc(inputs) {
+  const num = (v) => {
+    const n = parseFloat(v);
+    return v === "" || v === null || v === undefined || Number.isNaN(n) || n < 0 ? null : n;
+  };
+  const before = num(inputs.storage_before);
+  const afterLoading = num(inputs.storage_after_loading);
+  const afterRaise = num(inputs.storage_after_raise);
+  const gross = num(inputs.gross_m3h);
+  const net = num(inputs.net_m3h);
+  const hours = num(inputs.hours);
+  const valveBefore = num(inputs.valve_before);
+  const valveAfter = num(inputs.valve_after);
+  const loaded = before === null || afterLoading === null ? null : before - afterLoading;
+  const raise = afterRaise === null || afterLoading === null ? null : afterRaise - afterLoading;
+  const grossProduction = gross === null || hours === null ? null : gross * hours;
+  const taken = raise === null || grossProduction === null ? null : raise - grossProduction;
+  const valveDiff = valveBefore === null || valveAfter === null ? null : valveAfter - valveBefore;
+  const valveReturnHours = valveDiff === null || !net || valveDiff <= 0 ? null : valveDiff / net;
+  const compensateHours = taken === null || !net || taken <= 0.05 ? null : taken / net;
+  return { loaded, raise, grossProduction, taken, valveDiff,
+           valveReturnHours, compensateHours };
+}
+function reserveDurationText(hours) {
+  if (hours === null || hours === undefined || Number.isNaN(hours)) return "—";
+  const totalMinutes = Math.round(hours * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${fmtInt(h)} ساعة و${fmtInt(m)} دقيقة`;
+}
+function reserveResultsHtml(inputs) {
+  const c = reserveCalc(inputs);
+  const tile = (label, value, unit) => `<div class="load-tile">
+      <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(unit)}</small></div>`;
+  const taken = c.taken;
+  const state = taken === null ? "waiting"
+    : Math.abs(taken) < 0.05 ? "equal" : taken > 0 ? "over" : "under";
+  const headline = state === "waiting" ? "اكتب المقاسات والمعدلات عشان الحساب يظهر"
+    : state === "equal" ? "الاحتياطي ثابت"
+    : state === "over" ? "أخدنا من الاحتياطي" : "فائض فوق الاحتياطي";
+  const bigValue = taken === null ? "—" : fmt(Math.abs(taken) < 0.05 ? 0 : Math.abs(taken));
+  return `<section class="reserve-result is-${state}" aria-label="نتيجة حساب الاحتياطي">
+    <span>${esc(headline)}</span>
+    <b>${esc(bigValue)} <small>متر مكعب م³</small></b>
+    <p>${state === "waiting"
+      ? "الحساب بيظهر فورًا أول ما الخانات تكمل."
+      : state === "equal"
+        ? "رفع الاستورج قد إنتاج الجروس في ساعات الرفع بالظبط."
+        : state === "over"
+          ? "رفع الاستورج أكبر من إنتاج الجروس في ساعات الرفع، والفرق من الاحتياطي."
+          : "إنتاج الجروس في ساعات الرفع أكبر من رفع الاستورج، والفرق فائض فوق الاحتياطي."}</p>
+  </section>
+  <section class="load-scenario reserve-detail" aria-label="تفنيط حساب الاحتياطي">
+    <div class="load-scenario-head"><h3>تفنيط الحساب</h3>
+      <span>بيانات ${esc(DATA.meta.data_date_ar)}</span></div>
+    <div class="load-tiles">
+      ${tile("كمية التحميل", c.loaded === null ? "—" : fmt(c.loaded), "مقاس قبل − مقاس بعد التحميل")}
+      ${tile("رفع الاستورج", c.raise === null ? "—" : fmt(c.raise), "مقاس بعد الرفع − مقاس بعد التحميل")}
+      ${tile("إنتاج الجروس", c.grossProduction === null ? "—" : fmt(c.grossProduction), "الجروس × ساعات الرفع")}
+      ${tile("تغير بلف التريتينج", c.valveDiff === null ? "—" : (c.valveDiff > 0 ? "+" : "") + fmt(c.valveDiff, 0), "البلف بعد − البلف قبل")}
+      ${tile("زمن رجوع فرق البلوف", c.valveReturnHours === null ? "—" : fmt(c.valveReturnHours, 2), c.valveReturnHours === null ? "على صافي الزيت" : reserveDurationText(c.valveReturnHours) + " على صافي الزيت")}
+      ${tile("زمن تعويض المأخوذ", c.compensateHours === null ? "—" : fmt(c.compensateHours, 2), c.compensateHours === null ? "مفيش مأخوذ من الاحتياطي" : reserveDurationText(c.compensateHours) + " على صافي الزيت")}
+    </div>
+  </section>`;
+}
+function viewReserve() {
+  const inputs = loadReserveInputs();
+  const r = cpf2Rates();
+  const field = (id, label, unit) => `<label class="loading-field">
+      <span>${esc(label)}</span>
+      <input id="reserve-${id}" data-reserve-field="${id}" type="number"
+        inputmode="decimal" min="0" step="any" autocomplete="off"
+        value="${esc(inputs[id])}">
+      <small>${esc(unit)}</small>
+    </label>`;
+  return `<h2 class="section">حساب الاحتياطي</h2>
+  <p class="page-sub">مقاسات الاستورج وبلوف التريتينج والمأخوذ من الاحتياطي</p>
+  <p class="note">الجروس وصافي الزيت جايين جاهزين من قوة محطة CPF2 الحالية
+    (${fmtInt(r.count)} بئر شغالة: جروس ${fmt(r.bfpd)} BFPD وصافي زيت ${fmt(r.bopd)} BOPD)،
+    بيانات ${esc(DATA.meta.data_date_ar)}، وبيتغيروا لوحدهم مع كل تحديث بيانات.
+    الخانتين قابلتين للتعديل اليدوي، وزرار «حدّث من CPF2» يرجعهم لقيم المحطة الحالية.
+    ${inputs.rates_manual ? "<b>المعدلات الحالية معدّلة يدويًا على الجهاز ده.</b>" : ""}</p>
+  <form class="reserve-form" id="reserve-form">
+    ${field("storage_before", "مقاس الاستورج قبل التحميل", "متر مكعب م³")}
+    ${field("storage_after_loading", "مقاس الاستورج بعد التحميل", "متر مكعب م³")}
+    ${field("storage_after_raise", "مقاس الاستورج بعد الرفع", "متر مكعب م³")}
+    ${field("hours", "عدد ساعات الرفع / الرمي", "ساعة")}
+    ${field("gross_m3h", "الجروس في الساعة بالمتر المكعب", `م³/ساعة — من CPF2: ${fmt(r.gross, 2)} · بيانات ${DATA.meta.data_date_ar}`)}
+    ${field("net_m3h", "صافي الزيت في الساعة بالمتر المكعب", `م³/ساعة — من CPF2: ${fmt(r.net, 2)} · بيانات ${DATA.meta.data_date_ar}`)}
+    ${field("valve_before", "بلف زيت التريتينج قبل", "مستوى البلف")}
+    ${field("valve_after", "بلف زيت التريتينج بعد", "مستوى البلف")}
+    <div class="reserve-actions">
+      <button type="button" class="reserve-btn reserve-btn-cpf2" id="reserve-cpf2">حدّث من CPF2</button>
+      <button type="button" class="reserve-btn" id="reserve-example">رجوع للمثال</button>
+      <button type="button" class="reserve-btn reserve-btn-clear" id="reserve-clear">مسح / تصفير</button>
+    </div>
+  </form>
+  <div id="reserve-results">${reserveResultsHtml(inputs)}</div>
+  <p class="note">الحساب: التحميل = مقاس قبل − مقاس بعد التحميل، ورفع الاستورج =
+    مقاس بعد الرفع − مقاس بعد التحميل، وإنتاج الجروس = الجروس × ساعات الرفع،
+    والمأخوذ من الاحتياطي = رفع الاستورج − إنتاج الجروس. زمن رجوع فرق بلوف
+    التريتينج وزمن تعويض المأخوذ على صافي الزيت الداخل للمحطة.
+    إدخالاتك محلية على جهازك بس — مش بتتكتب في الشيت ولا في البيانات
+    ولا بتظهر عند حد تاني.</p>`;
+}
+
 /* صفحة مجموعات التنكات: نفس جدول تقرير المحطة وصيغته بالظبط:
    BBL = (معدل M3 × 24 × 6.2898 × Factor) ÷ عدد الساعات.
    الإدخالات محلية على جهاز المستخدم بس (localStorage). */
@@ -2675,7 +2834,7 @@ const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: v
                  "tank-zs35": viewTankZs35,
                  cpf3: viewStation3, transfer: viewAll, tanks: viewAll,
                  basins: viewBasins, follow: viewFollow,
-                 loading: viewLoading, "tank-groups": viewTankGroups,
+                 loading: viewLoading, reserve: viewReserve, "tank-groups": viewTankGroups,
                  blocks: viewBlocks, "named-tank-groups": viewNamedTankGroups,
                  search: viewSearch };
 
@@ -2687,7 +2846,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["top30", "cpf2", "station3", "tank-is140", "tank-zs35", "basins", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
+    ["top30", "cpf2", "station3", "tank-is140", "tank-zs35", "basins", "loading", "reserve", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
@@ -2849,6 +3008,44 @@ function bind() {
       sampleBeforeLoadingInput.value = "";
       update();
       m3Input.focus();
+    });
+  }
+  const rf = document.getElementById("reserve-form");
+  if (rf) {
+    const fields = [...rf.querySelectorAll("[data-reserve-field]")];
+    const results = document.getElementById("reserve-results");
+    const collect = (ratesManual) => {
+      const inputs = { rates_manual: !!ratesManual };
+      fields.forEach((f) => { inputs[f.dataset.reserveField] = f.value.trim(); });
+      return inputs;
+    };
+    const update = (ratesManual) => {
+      const inputs = collect(ratesManual);
+      saveReserveInputs(inputs);
+      if (results) results.innerHTML = reserveResultsHtml(inputs);
+    };
+    rf.addEventListener("submit", (e) => e.preventDefault());
+    fields.forEach((f) => f.addEventListener("input", () => {
+      const manual = loadReserveInputs().rates_manual
+        || f.dataset.reserveField === "gross_m3h"
+        || f.dataset.reserveField === "net_m3h";
+      update(manual);
+    }));
+    document.getElementById("reserve-cpf2").addEventListener("click", () => {
+      const r = cpf2Rates();
+      document.getElementById("reserve-gross_m3h").value = r.gross.toFixed(2);
+      document.getElementById("reserve-net_m3h").value = r.net.toFixed(2);
+      update(false);
+    });
+    document.getElementById("reserve-example").addEventListener("click", () => {
+      const ex = reserveExample();
+      fields.forEach((f) => { f.value = ex[f.dataset.reserveField]; });
+      update(false);
+    });
+    document.getElementById("reserve-clear").addEventListener("click", () => {
+      fields.forEach((f) => { f.value = ""; });
+      update(true);
+      fields[0].focus();
     });
   }
   const tgf = document.getElementById("tank-groups-form");

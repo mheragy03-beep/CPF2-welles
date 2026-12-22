@@ -1579,3 +1579,24 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .loading-barrels-output{font-size:2rem;font-weight:950;color:#0d7a36;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25;padding:.15rem 0 0}
 .loading-form .loading-field:nth-child(3){grid-column:span 2}
 @media(max-width:760px){.loading-barrels-output{font-size:1.7rem}}
+
+/* برتشن حساب الاحتياطي المنفصل (2026-12-22) */
+.reserve-form{display:grid;gap:.7rem;margin-bottom:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.reserve-actions{grid-column:span 2;display:flex;gap:.6rem;flex-wrap:wrap}
+.reserve-btn{flex:1 1 10rem;font:inherit;font-weight:900;cursor:pointer;min-height:54px;background:var(--card);color:var(--navy);border:2px solid var(--teal-2);border-radius:16px;padding:.6rem 1rem;box-shadow:var(--shadow)}
+.reserve-btn:active{transform:translateY(1px)}
+.reserve-btn-cpf2{background:linear-gradient(135deg,#0d7a36,#20b558);border-color:#0d7a36;color:#fff}
+.reserve-btn-clear{color:var(--down);border-color:var(--down)}
+.reserve-result{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--teal-2);border-radius:22px;box-shadow:var(--shadow);padding:1.1rem 1.05rem;margin-bottom:.9rem;text-align:center}
+.reserve-result span{display:block;font-weight:950;color:var(--navy);font-size:1.15rem}
+.reserve-result b{display:block;font-size:3rem;line-height:1.15;font-weight:950;color:var(--deep-2);direction:ltr;font-variant-numeric:tabular-nums}
+.reserve-result b small{font-size:1rem;color:var(--muted);font-weight:800}
+.reserve-result p{margin:.25rem 0 0;color:var(--muted);font-weight:800;line-height:1.7}
+.reserve-result.is-over{border-top-color:var(--down);background:#fff7f5}
+.reserve-result.is-over b{color:var(--down)}
+.reserve-result.is-under{border-top-color:#1e9e6a;background:#f2fbf5}
+.reserve-result.is-under b{color:#075c2e}
+.reserve-result.is-equal{border-top-color:#d9a406;background:#fffaf0}
+.reserve-result.is-equal b{color:#6b4300}
+.reserve-detail::before{background:var(--teal-2)}
+@media(max-width:640px){.reserve-form{grid-template-columns:1fr}.reserve-actions{grid-column:span 1}.reserve-result b{font-size:2.5rem}}
