@@ -8814,9 +8814,9 @@
   },
   {
    "name": "IS-412",
-   "bfpd": 49.2,
-   "bopd": 22.6,
-   "water": 26.6,
+   "bfpd": 49.18489253139457,
+   "bopd": 22.625050564441498,
+   "water": 26.55984196695307,
    "wc": 54.0,
    "status": "Producer",
    "dfl": 30.0,
@@ -9020,9 +9020,9 @@
   },
   {
    "name": "IS-295",
-   "bfpd": 55.3,
-   "bopd": 28.8,
-   "water": 26.5,
+   "bfpd": 55.333004097818886,
+   "bopd": 28.77316213086582,
+   "water": 26.559841966953066,
    "wc": 48.0,
    "status": "Producer",
    "dfl": 32.0,
@@ -9225,9 +9225,9 @@
   },
   {
    "name": "IS-401",
-   "bfpd": 21.9,
-   "bopd": 12.2,
-   "water": 9.7,
+   "bfpd": 21.859952236175364,
+   "bopd": 12.241573252258204,
+   "water": 9.61837898391716,
    "wc": 44.0,
    "status": "Producer",
    "dfl": 19.0,
@@ -9430,9 +9430,9 @@
   },
   {
    "name": "IS-292",
-   "bfpd": 7.4,
-   "bopd": 4.1,
-   "water": 3.3,
+   "bfpd": 7.377733879709184,
+   "bopd": 4.131530972637143,
+   "water": 3.246202907072041,
    "wc": 44.0,
    "status": "Producer",
    "dfl": 23.0,
@@ -9840,9 +9840,9 @@
   },
   {
    "name": "IS-120",
-   "bfpd": 3.3,
-   "bopd": 1.2,
-   "water": 2.1,
+   "bfpd": 3.2789928354263043,
+   "bopd": 1.1804374207534694,
+   "water": 2.098555414672835,
    "wc": 64.0,
    "status": "Producer",
    "dfl": 27.0,
@@ -10045,9 +10045,9 @@
   },
   {
    "name": "IS-99",
-   "bfpd": 57.4,
-   "bopd": 9.2,
-   "water": 48.2,
+   "bfpd": 57.38237461996033,
+   "bopd": 9.181179939193655,
+   "water": 48.201194680766676,
    "wc": 84.0,
    "status": "Producer",
    "dfl": 31.0,
@@ -11517,9 +11517,9 @@
   },
   {
    "name": "IS-121",
-   "bfpd": 12.3,
-   "bopd": 6.3,
-   "water": 6.0,
+   "bfpd": 12.296223132848642,
+   "bopd": 6.271073797752807,
+   "water": 6.0251493350958345,
    "wc": 49.0,
    "status": "Producer",
    "dfl": 19,
@@ -16068,7 +16068,2592 @@
     "whp": null,
     "injP": null
    }
-  ]
+  ],
+  "previous": {
+   "date": "2026-12-20",
+   "date_ar": "20 ديسمبر 2026",
+   "source": "Scimitar قراءة فقط",
+   "sourceTotal": 324,
+   "headerRows": 2,
+   "wells": [
+    {
+     "name": "CSS-1",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 284.0,
+     "bopd": 11.3
+    },
+    {
+     "name": "CSS-2",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-3",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-4A",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-5",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 2.8
+    },
+    {
+     "name": "CSS-6",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 5.5,
+     "bopd": 0.4
+    },
+    {
+     "name": "CSS-7",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 9.1,
+     "bopd": 0.2
+    },
+    {
+     "name": "CSS-8",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 4.0,
+     "bopd": 1.5
+    },
+    {
+     "name": "CSS-9",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-08-05",
+     "bfpd": 12.1,
+     "bopd": 0.2
+    },
+    {
+     "name": "CSS-10",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-11",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 8.1,
+     "bopd": 2.6
+    },
+    {
+     "name": "CSS-12",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2025-10-02",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-13",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-14",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 2.3
+    },
+    {
+     "name": "CSS-15",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 6.9
+    },
+    {
+     "name": "CSS-16",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-18",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 65.0,
+     "bopd": 30.0
+    },
+    {
+     "name": "CSS-21",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 8.5,
+     "bopd": 0.3
+    },
+    {
+     "name": "CSS-22",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2025-08-24",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-23",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-24",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 380.9,
+     "bopd": 7.6
+    },
+    {
+     "name": "CSS-25",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 188.9,
+     "bopd": 144.5
+    },
+    {
+     "name": "CSS-26",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-27",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-29",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-30",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 3.0,
+     "bopd": 0.9
+    },
+    {
+     "name": "CSS-31",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-06-07",
+     "bfpd": 10.0,
+     "bopd": 0.5
+    },
+    {
+     "name": "CSS-32",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-33",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2025-08-25",
+     "bfpd": 4.1,
+     "bopd": 0.2
+    },
+    {
+     "name": "CSS-34",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 3.6,
+     "bopd": 1.4
+    },
+    {
+     "name": "CSS-35",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 33.3,
+     "bopd": 0.7
+    },
+    {
+     "name": "CSS-36",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-08-10",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-37",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-08-05",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-38",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-03-03",
+     "bfpd": 18.7,
+     "bopd": 0.9
+    },
+    {
+     "name": "CSS-39",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-03-03",
+     "bfpd": 14.7,
+     "bopd": 1.4
+    },
+    {
+     "name": "CSS-40",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-07-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-41",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 36.1,
+     "bopd": 1.4
+    },
+    {
+     "name": "CSS-42",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 302.1,
+     "bopd": 35.6
+    },
+    {
+     "name": "CSS-43",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 157.1,
+     "bopd": 20.1
+    },
+    {
+     "name": "CSS-44",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2024-06-06",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-45",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-06-06",
+     "bfpd": 0.5,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-46",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 22.2,
+     "bopd": 15.6
+    },
+    {
+     "name": "CSS-47",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.4,
+     "bopd": 1.0
+    },
+    {
+     "name": "CSS-49",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.3,
+     "bopd": 0.7
+    },
+    {
+     "name": "CSS-50",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 20.2,
+     "bopd": 7.1
+    },
+    {
+     "name": "CSS-51",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-04-24",
+     "bfpd": 3.3,
+     "bopd": 0.1
+    },
+    {
+     "name": "CSS-52",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 99.2,
+     "bopd": 2.0
+    },
+    {
+     "name": "CSS-53",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 99.8,
+     "bopd": 2.0
+    },
+    {
+     "name": "CSS-55",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-04-24",
+     "bfpd": 6.7,
+     "bopd": 1.1
+    },
+    {
+     "name": "CSS-57",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-04-24",
+     "bfpd": 37.5,
+     "bopd": 2.0
+    },
+    {
+     "name": "CSS-64",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-73",
+     "block": "A",
+     "status": "venting",
+     "recordDate": "2023-10-01",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-74",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-07-28",
+     "bfpd": 13.3,
+     "bopd": 0.7
+    },
+    {
+     "name": "CSS-77",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-02-24",
+     "bfpd": 4.7,
+     "bopd": 1.1
+    },
+    {
+     "name": "CSS-78",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 4.0,
+     "bopd": 1.8
+    },
+    {
+     "name": "CSS-79",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2025-08-25",
+     "bfpd": 15.1,
+     "bopd": 0.7
+    },
+    {
+     "name": "CSS-80",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 244.7,
+     "bopd": 8.5
+    },
+    {
+     "name": "CSS-81",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 136.9,
+     "bopd": 5.4
+    },
+    {
+     "name": "CSS-83",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1111.7,
+     "bopd": 22.2
+    },
+    {
+     "name": "CSS-84",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 90.6,
+     "bopd": 1.8
+    },
+    {
+     "name": "CSS-85",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-08-24",
+     "bfpd": 0.4,
+     "bopd": 0.1
+    },
+    {
+     "name": "CSS-86",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 10.1,
+     "bopd": 3.2
+    },
+    {
+     "name": "CSS-87",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 10.8
+    },
+    {
+     "name": "CSS-88",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 6.0,
+     "bopd": 3.4
+    },
+    {
+     "name": "CSS-89",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 6.0,
+     "bopd": 0.1
+    },
+    {
+     "name": "CSS-90",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 4.0,
+     "bopd": 2.2
+    },
+    {
+     "name": "CSS-91",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 4.0,
+     "bopd": 1.9
+    },
+    {
+     "name": "CSS-92",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2025-08-25",
+     "bfpd": 3.9,
+     "bopd": 0.2
+    },
+    {
+     "name": "CSS-93",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 8.1,
+     "bopd": 1.7
+    },
+    {
+     "name": "CSS-94",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-08-05",
+     "bfpd": 8.1,
+     "bopd": 0.6
+    },
+    {
+     "name": "CSS-95",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 172.2,
+     "bopd": 15.3
+    },
+    {
+     "name": "CSS-97",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 447.1,
+     "bopd": 30.8
+    },
+    {
+     "name": "CSS-98",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 52.4,
+     "bopd": 1.0
+    },
+    {
+     "name": "CSS-99",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-100",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-102",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-103",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 151.0,
+     "bopd": 7.5
+    },
+    {
+     "name": "CSS-104",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 338.3,
+     "bopd": 23.3
+    },
+    {
+     "name": "CSS-105",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 6.0,
+     "bopd": 1.0
+    },
+    {
+     "name": "CSS-106",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-107",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 185.3,
+     "bopd": 9.2
+    },
+    {
+     "name": "CSS-108",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 63.4,
+     "bopd": 4.4
+    },
+    {
+     "name": "CSS-109",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 90.6,
+     "bopd": 14.2
+    },
+    {
+     "name": "CSS-110",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 27.2,
+     "bopd": 8.5
+    },
+    {
+     "name": "CSS-111",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-114",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-115",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 232.0,
+     "bopd": 27.4
+    },
+    {
+     "name": "CSS-116",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 241.7,
+     "bopd": 33.3
+    },
+    {
+     "name": "CSS-117",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-08-05",
+     "bfpd": 16.2,
+     "bopd": 0.3
+    },
+    {
+     "name": "CSS-118",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 45.3,
+     "bopd": 0.9
+    },
+    {
+     "name": "CSS-119",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 72.6,
+     "bopd": 1.5
+    },
+    {
+     "name": "CSS-120",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-03-03",
+     "bfpd": 13.0,
+     "bopd": 0.6
+    },
+    {
+     "name": "CSS-121",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 84.6,
+     "bopd": 1.7
+    },
+    {
+     "name": "CSS-122",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2025-08-25",
+     "bfpd": 9.2,
+     "bopd": 0.5
+    },
+    {
+     "name": "CSS-126",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 191.3,
+     "bopd": 7.6
+    },
+    {
+     "name": "CSS-128",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2025-04-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-131",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 26.2,
+     "bopd": 4.6
+    },
+    {
+     "name": "CSS-132",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-133",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 4.5
+    },
+    {
+     "name": "CSS-135",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-136",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 141.0,
+     "bopd": 11.1
+    },
+    {
+     "name": "CSS-137",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 8.1,
+     "bopd": 1.9
+    },
+    {
+     "name": "CSS-138",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-140",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 28.2,
+     "bopd": 5.3
+    },
+    {
+     "name": "CSS-147",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 42.3,
+     "bopd": 21.6
+    },
+    {
+     "name": "CSS-148",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 41.8,
+     "bopd": 1.7
+    },
+    {
+     "name": "CSS-162",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 3.0,
+     "bopd": 1.4
+    },
+    {
+     "name": "CSS-166",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 60.4,
+     "bopd": 1.2
+    },
+    {
+     "name": "CSS-169",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 66.5,
+     "bopd": 20.9
+    },
+    {
+     "name": "CSS-173",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-175",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 153.2,
+     "bopd": 3.1
+    },
+    {
+     "name": "CSS-288",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-12",
+     "bfpd": 2.5,
+     "bopd": 0.1
+    },
+    {
+     "name": "CSS-303",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 447.1,
+     "bopd": 17.7
+    },
+    {
+     "name": "CSS-314",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-315",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-316",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-08-19",
+     "bfpd": 9.2,
+     "bopd": 0.7
+    },
+    {
+     "name": "CSS-317",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-07-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-318",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2025-05-28",
+     "bfpd": 1.8,
+     "bopd": 0.6
+    },
+    {
+     "name": "CSS-319",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 386.7,
+     "bopd": 15.4
+    },
+    {
+     "name": "CSS-322",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 139.0,
+     "bopd": 24.6
+    },
+    {
+     "name": "CSS-323",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-324",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-325",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 78.6,
+     "bopd": 1.6
+    },
+    {
+     "name": "CSS-327",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1063.4,
+     "bopd": 21.3
+    },
+    {
+     "name": "CSS-328",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 42.3,
+     "bopd": 12.5
+    },
+    {
+     "name": "CSS-329",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 9.1,
+     "bopd": 4.2
+    },
+    {
+     "name": "CSS-340",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-342",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 18.1,
+     "bopd": 7.5
+    },
+    {
+     "name": "CSS-353",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 38.5,
+     "bopd": 1.5
+    },
+    {
+     "name": "CSS-355",
+     "block": "A",
+     "status": "Soaking",
+     "recordDate": "2025-08-21",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "CSS-373",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 10.5,
+     "bopd": 0.8
+    },
+    {
+     "name": "CSS-376",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2025-04-12",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-1",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 10.1
+    },
+    {
+     "name": "ISS-2",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.6,
+     "bopd": 8.1
+    },
+    {
+     "name": "ISS-7",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1038.2,
+     "bopd": 20.8
+    },
+    {
+     "name": "ISS-9",
+     "block": "I",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-19",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-08-18",
+     "bfpd": 176.2,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-20",
+     "block": "L",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-21",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-22",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 29.9,
+     "bopd": 0.6
+    },
+    {
+     "name": "ISS-23",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 2.0,
+     "bopd": 0.7
+    },
+    {
+     "name": "ISS-24",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2025-10-03",
+     "bfpd": 6.0,
+     "bopd": 0.7
+    },
+    {
+     "name": "ISS-25",
+     "block": "L",
+     "status": "Producer",
+     "recordDate": "2025-03-03",
+     "bfpd": 262.2,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-26",
+     "block": "M",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 24.2,
+     "bopd": 4.6
+    },
+    {
+     "name": "ISS-28",
+     "block": "J",
+     "status": "venting",
+     "recordDate": "2023-10-19",
+     "bfpd": null,
+     "bopd": null
+    },
+    {
+     "name": "ISS-30",
+     "block": "L",
+     "status": "soaking",
+     "recordDate": "2023-10-21",
+     "bfpd": null,
+     "bopd": null
+    },
+    {
+     "name": "ISS-31",
+     "block": "L",
+     "status": "soaking",
+     "recordDate": "2023-10-21",
+     "bfpd": null,
+     "bopd": null
+    },
+    {
+     "name": "ISS-35",
+     "block": "J",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-38",
+     "block": "L",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-41",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 423.2,
+     "bopd": 8.5
+    },
+    {
+     "name": "ISS-43",
+     "block": "J",
+     "status": "Troubleshooting",
+     "recordDate": "2024-11-25",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-44",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 181.3,
+     "bopd": 30.3
+    },
+    {
+     "name": "ISS-56",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1014.9,
+     "bopd": 30.4
+    },
+    {
+     "name": "ISS-67",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2023-10-10",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-68",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 3.0,
+     "bopd": 1.1
+    },
+    {
+     "name": "ISS-72",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 223.7,
+     "bopd": 4.5
+    },
+    {
+     "name": "ISS-78",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 1.5,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-80",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 10.1,
+     "bopd": 0.2
+    },
+    {
+     "name": "ISS-89",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 6.3,
+     "bopd": 3.4
+    },
+    {
+     "name": "ISS-92",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 18.1,
+     "bopd": 11.6
+    },
+    {
+     "name": "ISS-94",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-07-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-96",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 0.5,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-99",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 40.7,
+     "bopd": 6.1
+    },
+    {
+     "name": "ISS-102",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 65.8,
+     "bopd": 1.3
+    },
+    {
+     "name": "ISS-104",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 350.2,
+     "bopd": 70.0
+    },
+    {
+     "name": "ISS-105",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.3,
+     "bopd": 26.2
+    },
+    {
+     "name": "ISS-106",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 53.5,
+     "bopd": 29.0
+    },
+    {
+     "name": "ISS-109",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 6.6
+    },
+    {
+     "name": "ISS-111",
+     "block": "L",
+     "status": "soaking",
+     "recordDate": "2023-10-21",
+     "bfpd": null,
+     "bopd": null
+    },
+    {
+     "name": "ISS-112",
+     "block": "L",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 60.0,
+     "bopd": 1.2
+    },
+    {
+     "name": "ISS-117",
+     "block": "L",
+     "status": "soaking",
+     "recordDate": "2023-10-21",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-118",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 5.3
+    },
+    {
+     "name": "ISS-119",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2023-10-01",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-120",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 9.6,
+     "bopd": 3.5
+    },
+    {
+     "name": "ISS-121",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.0,
+     "bopd": 6.1
+    },
+    {
+     "name": "ISS-125",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 18.0,
+     "bopd": 2.2
+    },
+    {
+     "name": "ISS-126",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-127",
+     "block": "A",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-128",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-129",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 90.7,
+     "bopd": 1.8
+    },
+    {
+     "name": "ISS-130",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 4.5,
+     "bopd": 2.1
+    },
+    {
+     "name": "ISS-131",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 5.2,
+     "bopd": 1.3
+    },
+    {
+     "name": "ISS-132",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-134",
+     "block": "K",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 6.3,
+     "bopd": 3.3
+    },
+    {
+     "name": "ISS-137",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 229.6,
+     "bopd": 10.3
+    },
+    {
+     "name": "ISS-138",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 34.2,
+     "bopd": 1.5
+    },
+    {
+     "name": "ISS-139",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-140",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 169.2,
+     "bopd": 26.1
+    },
+    {
+     "name": "ISS-141",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-142",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 410.6,
+     "bopd": 78.0
+    },
+    {
+     "name": "ISS-143",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 211.5,
+     "bopd": 22.1
+    },
+    {
+     "name": "ISS-147",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 105.7,
+     "bopd": 8.5
+    },
+    {
+     "name": "ISS-148",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 106.7,
+     "bopd": 10.7
+    },
+    {
+     "name": "ISS-150",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 113.3,
+     "bopd": 5.1
+    },
+    {
+     "name": "ISS-151",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 465.5,
+     "bopd": 9.3
+    },
+    {
+     "name": "ISS-152",
+     "block": "C",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 13.8,
+     "bopd": 6.2
+    },
+    {
+     "name": "ISS-153",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 661.3,
+     "bopd": 116.9
+    },
+    {
+     "name": "ISS-154",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 13.8,
+     "bopd": 11.6
+    },
+    {
+     "name": "ISS-155",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 7.3,
+     "bopd": 5.5
+    },
+    {
+     "name": "ISS-157",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 66.1,
+     "bopd": 13.6
+    },
+    {
+     "name": "ISS-158",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-159",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 24.2,
+     "bopd": 3.2
+    },
+    {
+     "name": "ISS-161",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 618.6,
+     "bopd": 12.4
+    },
+    {
+     "name": "ISS-162",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 69.0,
+     "bopd": 27.6
+    },
+    {
+     "name": "ISS-163",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 114.8,
+     "bopd": 12.0
+    },
+    {
+     "name": "ISS-164",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 544.1,
+     "bopd": 10.9
+    },
+    {
+     "name": "ISS-165",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 87.0,
+     "bopd": 17.4
+    },
+    {
+     "name": "ISS-166",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 105.0,
+     "bopd": 14.7
+    },
+    {
+     "name": "ISS-167",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 39.3,
+     "bopd": 6.6
+    },
+    {
+     "name": "ISS-168",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 68.5,
+     "bopd": 9.4
+    },
+    {
+     "name": "ISS-178",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 66.5,
+     "bopd": 7.8
+    },
+    {
+     "name": "ISS-179",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 563.9,
+     "bopd": 28.0
+    },
+    {
+     "name": "ISS-180",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 423.0,
+     "bopd": 65.2
+    },
+    {
+     "name": "ISS-181",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 44.1,
+     "bopd": 24.8
+    },
+    {
+     "name": "ISS-182",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 14.2,
+     "bopd": 6.8
+    },
+    {
+     "name": "ISS-183",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 8.0,
+     "bopd": 4.5
+    },
+    {
+     "name": "ISS-184",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 543.2,
+     "bopd": 10.9
+    },
+    {
+     "name": "ISS-185",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 40.9,
+     "bopd": 6.1
+    },
+    {
+     "name": "ISS-186",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.3,
+     "bopd": 25.1
+    },
+    {
+     "name": "ISS-187",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 110.6,
+     "bopd": 15.5
+    },
+    {
+     "name": "ISS-188",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 20.2,
+     "bopd": 6.1
+    },
+    {
+     "name": "ISS-189",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 645.8,
+     "bopd": 12.9
+    },
+    {
+     "name": "ISS-191",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 353.5,
+     "bopd": 17.7
+    },
+    {
+     "name": "ISS-192",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 60.6,
+     "bopd": 3.6
+    },
+    {
+     "name": "ISS-193",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 211.3,
+     "bopd": 16.9
+    },
+    {
+     "name": "ISS-197",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 9.1,
+     "bopd": 2.5
+    },
+    {
+     "name": "ISS-199",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 66.5,
+     "bopd": 6.9
+    },
+    {
+     "name": "ISS-200",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 93.9,
+     "bopd": 16.0
+    },
+    {
+     "name": "ISS-201",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 53.5,
+     "bopd": 19.4
+    },
+    {
+     "name": "ISS-202",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 75.5,
+     "bopd": 27.4
+    },
+    {
+     "name": "ISS-203",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 15.1,
+     "bopd": 10.3
+    },
+    {
+     "name": "ISS-204",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 10.1,
+     "bopd": 3.5
+    },
+    {
+     "name": "ISS-207",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.2,
+     "bopd": 15.2
+    },
+    {
+     "name": "ISS-209",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-212",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-213",
+     "block": "G",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-214",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 492.2,
+     "bopd": 71.0
+    },
+    {
+     "name": "ISS-216",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.3,
+     "bopd": 26.1
+    },
+    {
+     "name": "ISS-217",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 362.6,
+     "bopd": 99.2
+    },
+    {
+     "name": "ISS-218",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-226",
+     "block": "E",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 60.0,
+     "bopd": 28.8
+    },
+    {
+     "name": "ISS-233",
+     "block": "F",
+     "status": "Producer",
+     "recordDate": "2025-04-14",
+     "bfpd": 17.1,
+     "bopd": 0.3
+    },
+    {
+     "name": "ISS-240",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.3,
+     "bopd": 21.3
+    },
+    {
+     "name": "ISS-241",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 42.3,
+     "bopd": 23.7
+    },
+    {
+     "name": "ISS-242",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 62.9,
+     "bopd": 22.8
+    },
+    {
+     "name": "ISS-243",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 72.6,
+     "bopd": 27.8
+    },
+    {
+     "name": "ISS-244",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 30.2,
+     "bopd": 13.0
+    },
+    {
+     "name": "ISS-250",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-07-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-251",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-252",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 27.2,
+     "bopd": 17.6
+    },
+    {
+     "name": "ISS-253",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 108.8,
+     "bopd": 11.4
+    },
+    {
+     "name": "ISS-254",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 102.7,
+     "bopd": 31.2
+    },
+    {
+     "name": "ISS-255",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-256",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.3,
+     "bopd": 12.7
+    },
+    {
+     "name": "ISS-257",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 235.7,
+     "bopd": 48.1
+    },
+    {
+     "name": "ISS-259",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 33.2,
+     "bopd": 20.7
+    },
+    {
+     "name": "ISS-263",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 9.1,
+     "bopd": 5.8
+    },
+    {
+     "name": "ISS-266",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 24.2,
+     "bopd": 14.6
+    },
+    {
+     "name": "ISS-266E",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-270",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 199.4,
+     "bopd": 44.6
+    },
+    {
+     "name": "ISS-271",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 151.1,
+     "bopd": 71.4
+    },
+    {
+     "name": "ISS-272",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 259.8,
+     "bopd": 89.2
+    },
+    {
+     "name": "ISS-273",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 75.5,
+     "bopd": 12.1
+    },
+    {
+     "name": "ISS-291",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 16.2,
+     "bopd": 8.4
+    },
+    {
+     "name": "ISS-292",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 7.2,
+     "bopd": 4.0
+    },
+    {
+     "name": "ISS-293",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 8.0
+    },
+    {
+     "name": "ISS-294",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1138.7,
+     "bopd": 56.9
+    },
+    {
+     "name": "ISS-295",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 53.9,
+     "bopd": 28.0
+    },
+    {
+     "name": "ISS-304",
+     "block": "G",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-318",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 23.6,
+     "bopd": 19.6
+    },
+    {
+     "name": "ISS-319",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 512.4,
+     "bopd": 97.4
+    },
+    {
+     "name": "ISS-327",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 125.2,
+     "bopd": 20.0
+    },
+    {
+     "name": "ISS-350",
+     "block": "G",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-352",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 45.3,
+     "bopd": 25.5
+    },
+    {
+     "name": "ISS-354",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 30.2,
+     "bopd": 16.4
+    },
+    {
+     "name": "ISS-355",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 8.1
+    },
+    {
+     "name": "ISS-357",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 113.3,
+     "bopd": 49.8
+    },
+    {
+     "name": "ISS-358",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 66.4,
+     "bopd": 25.9
+    },
+    {
+     "name": "ISS-359",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 39.3,
+     "bopd": 23.6
+    },
+    {
+     "name": "ISS-360",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 18.9,
+     "bopd": 15.9
+    },
+    {
+     "name": "ISS-360E",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 265.9,
+     "bopd": 64.8
+    },
+    {
+     "name": "ISS-362",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 21.2,
+     "bopd": 3.3
+    },
+    {
+     "name": "ISS-363",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.3,
+     "bopd": 24.4
+    },
+    {
+     "name": "ISS-365",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 39.3,
+     "bopd": 29.5
+    },
+    {
+     "name": "ISS-366",
+     "block": "G",
+     "status": "Steaming",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-369",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 147.1,
+     "bopd": 144.2
+    },
+    {
+     "name": "ISS-375",
+     "block": "F",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 4.4,
+     "bopd": 1.0
+    },
+    {
+     "name": "ISS-377",
+     "block": "F",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-401",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 15.6,
+     "bopd": 8.7
+    },
+    {
+     "name": "ISS-404",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 45.3,
+     "bopd": 38.2
+    },
+    {
+     "name": "ISS-406",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 26.2,
+     "bopd": 22.1
+    },
+    {
+     "name": "ISS-407",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 32.5,
+     "bopd": 26.8
+    },
+    {
+     "name": "ISS-411",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 223.3,
+     "bopd": 153.3
+    },
+    {
+     "name": "ISS-412",
+     "block": "D",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 49.9,
+     "bopd": 19.5
+    },
+    {
+     "name": "ISS-413",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 25.8,
+     "bopd": 12.4
+    },
+    {
+     "name": "ISS-414",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 13.8,
+     "bopd": 9.1
+    },
+    {
+     "name": "ISS-415",
+     "block": "B",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 356.7,
+     "bopd": 59.6
+    },
+    {
+     "name": "ISS-418",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.3,
+     "bopd": 21.0
+    },
+    {
+     "name": "ISS-419",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 346.4,
+     "bopd": 217.4
+    },
+    {
+     "name": "ISS-447",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 351.5,
+     "bopd": 48.4
+    },
+    {
+     "name": "ISS-449",
+     "block": "A",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 513.9,
+     "bopd": 75.8
+    },
+    {
+     "name": "ISS-501",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 48.8,
+     "bopd": 22.5
+    },
+    {
+     "name": "ISS-504",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 24.0,
+     "bopd": 10.6
+    },
+    {
+     "name": "ISS-506",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 16.0,
+     "bopd": 0.6
+    },
+    {
+     "name": "ISS-507",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 24.0,
+     "bopd": 6.7
+    },
+    {
+     "name": "ISS-508",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 32.0,
+     "bopd": 7.7
+    },
+    {
+     "name": "ISS-527",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 31.3,
+     "bopd": 6.9
+    },
+    {
+     "name": "ISS-548",
+     "block": "I",
+     "status": "Troubleshooting",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-549",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 1.6,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-551",
+     "block": "I",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 36.0,
+     "bopd": 5.8
+    },
+    {
+     "name": "ZS-1",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2024-02-03",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ZS-6",
+     "block": "ZSB2",
+     "status": "Troubleshooting",
+     "recordDate": "2026-07-11",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ZS-11",
+     "block": "ZSB2",
+     "status": "Soaking",
+     "recordDate": "2026-12-20",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ZS-16",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 35.2,
+     "bopd": 0.7
+    },
+    {
+     "name": "ZS-36",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2024-02-08",
+     "bfpd": 10.6,
+     "bopd": 0.2
+    },
+    {
+     "name": "ZS-43",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2023-11-10",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ZS-45",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 12.1,
+     "bopd": 7.2
+    },
+    {
+     "name": "ZS-47",
+     "block": "ZSB2",
+     "status": "Producer",
+     "recordDate": "2023-11-10",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ZS-50",
+     "block": "ZSB1",
+     "status": "Producer",
+     "recordDate": "2023-07-20",
+     "bfpd": null,
+     "bopd": null
+    },
+    {
+     "name": "ZS-56",
+     "block": "ZSB1",
+     "status": "Producer",
+     "recordDate": "2024-02-03",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    },
+    {
+     "name": "ISS-373",
+     "block": "G",
+     "status": "Producer",
+     "recordDate": "2026-12-20",
+     "bfpd": 544.1,
+     "bopd": 458.8
+    },
+    {
+     "name": "OB-1",
+     "block": "A",
+     "status": "Troubleshooting",
+     "recordDate": "2024-06-30",
+     "bfpd": 0.0,
+     "bopd": 0.0
+    }
+   ]
+  }
  },
  "tankGroups": {
   "date": "2026-12-21",
@@ -16176,9 +18761,9 @@
   "wells": [
    {
     "name": "IS-99",
-    "bfpd": 57.4,
-    "bopd": 9.2,
-    "water": 48.2,
+    "bfpd": 57.38237461996033,
+    "bopd": 9.181179939193655,
+    "water": 48.201194680766676,
     "wc": 84.0,
     "temp": 41,
     "steam": 0
@@ -16194,54 +18779,54 @@
    },
    {
     "name": "IS-292",
-    "bfpd": 7.4,
-    "bopd": 4.1,
-    "water": 3.2,
+    "bfpd": 7.377733879709184,
+    "bopd": 4.131530972637143,
+    "water": 3.246202907072041,
     "wc": 44.0,
     "temp": 34,
     "steam": 20012
    },
    {
     "name": "IS-401",
-    "bfpd": 21.9,
-    "bopd": 12.2,
-    "water": 9.6,
+    "bfpd": 21.859952236175364,
+    "bopd": 12.241573252258204,
+    "water": 9.61837898391716,
     "wc": 44.0,
     "temp": 39,
     "steam": 35024
    },
    {
     "name": "IS-412",
-    "bfpd": 49.2,
-    "bopd": 22.6,
-    "water": 26.6,
+    "bfpd": 49.18489253139457,
+    "bopd": 22.625050564441498,
+    "water": 26.55984196695307,
     "wc": 54.0,
     "temp": 38,
     "steam": 6604
    },
    {
     "name": "IS-120",
-    "bfpd": 3.3,
-    "bopd": 1.2,
-    "water": 2.1,
+    "bfpd": 3.2789928354263043,
+    "bopd": 1.1804374207534694,
+    "water": 2.098555414672835,
     "wc": 64.0,
     "temp": 36,
     "steam": 10023
    },
    {
     "name": "IS-121",
-    "bfpd": 12.3,
-    "bopd": 6.3,
-    "water": 6.0,
+    "bfpd": 12.296223132848642,
+    "bopd": 6.271073797752807,
+    "water": 6.0251493350958345,
     "wc": 49.0,
     "temp": 34,
     "steam": 25018
    },
    {
     "name": "IS-295",
-    "bfpd": 55.3,
-    "bopd": 28.8,
-    "water": 26.6,
+    "bfpd": 55.333004097818886,
+    "bopd": 28.77316213086582,
+    "water": 26.559841966953066,
     "wc": 48.0,
     "temp": 45,
     "steam": 60345

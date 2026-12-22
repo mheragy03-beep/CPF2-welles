@@ -1600,3 +1600,26 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .reserve-result.is-equal b{color:#6b4300}
 .reserve-detail::before{background:var(--teal-2)}
 @media(max-width:640px){.reserve-form{grid-template-columns:1fr}.reserve-actions{grid-column:span 1}.reserve-result b{font-size:2.5rem}}
+
+/* مؤشرات البلوكات وبرتشن تنكات IS-99 وIS-7 (2026-12-22) */
+:root{--is7:#7a4b00;--is7-bg:#fff3d6}
+.badge-is7{background:var(--is7);border-color:var(--is7);color:#fff}
+.badge-workover{background:#e7f4e8;border-color:#159947;color:#075c2e}
+.badge-on-tank{background:#159947;border-color:#159947;color:#fff}
+.partition-is7 .partition-title{border-inline-start-color:var(--is7);color:#6b4300}
+.partition-is7 .partition-card{border-top-color:var(--is7)}
+.section-card.tone-is99{border-top:6px solid var(--is99)}
+.section-card.tone-is7{border-top:6px solid var(--is7)}
+.tank-partition{margin:1rem 0}
+.tank-partition-well.is-deducted{opacity:.82;border-color:#f0c7a8}
+.tank-partition-controls .ctl-on-tank{color:#0d7a36;border-color:#159947}
+.tank-partition-controls .ctl-on-tank.active{background:linear-gradient(135deg,#0d7a36,#20b558);color:#fff;box-shadow:0 0 0 3px rgba(32,181,88,.25),0 0 16px rgba(32,181,88,.5)}
+.tank-partition-controls .ctl-basin.active{background:linear-gradient(135deg,#0d5b82,#1677a8);color:#fff;box-shadow:0 0 0 3px rgba(22,119,168,.25),0 0 16px rgba(22,119,168,.5)}
+.tank-partition-state{margin:.55rem 0 0}
+.block-comparison{display:flex;flex-direction:column;gap:.2rem;margin-top:.35rem;padding-top:.55rem;border-top:1px dashed var(--line);font-weight:850;color:var(--muted);line-height:1.7}
+.block-diff{white-space:nowrap;font-variant-numeric:tabular-nums}
+.block-comparison-summary{grid-template-columns:1fr;margin:.8rem 0}
+.blocks-tile.is-comparison{border-top-color:#6a4bb5}
+.blocks-tile.is-comparison b{font-size:1.15rem;line-height:1.7}
+.blocks-tile.is-comparison small{display:block;font-size:1rem}
+@media(max-width:760px){.tank-partition-controls .well-ctl-btn{flex:1 1 40%}.blocks-tile.is-comparison b{font-size:1.05rem}}
