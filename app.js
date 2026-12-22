@@ -759,7 +759,7 @@ function wellHighlightClass(w) {
   return w && w.tag ? " well-highlight" : "";
 }
 function is99Badge(w) {
-  return w && ((w.groups || []).includes("is99") || w.name === "IS-121")
+  return w && ((w.groups || []).includes("is99") || w.name === "IS-121" || w.name === "IS-125")
     ? ' <span class="badge badge-is99">تنكات IS-99</span>' : "";
 }
 function is7Badge(w) {
@@ -771,24 +771,29 @@ function is7Badge(w) {
    برّه قوة المحطة والتحميل. جنب كل بئر في البرتشنين دول بس زرارا
    «على تنك» و«على حوض» والحالة الحالية منورة: اللي يتحول على حوض
    معدلاته تتخصم من إجمالي مجموعته وعدد الشغالة على التنك، ولو رجع
-   على تنك معدلاته وعدده يرجعوا. الافتراضي المنشور IS-120 على حوض،
+   على تنك معدلاته وعدده يرجعوا. الافتراضي المنشور IS-120 وIS-125 على حوض،
    وIS-102 واقف/عطل بمعدلات صفر ومخصوم. أي دوس محلي على جهاز اللي
    داس بس (localStorage) ومش بيكتب في الشيت أو data.json أو عند حد
    تاني. IS-7 بتاع المستخدم لوحده، مش CSS-7 بتاع محطة 3. */
 const TANK_PARTITION_KEY = "cpf2-is99-is7-route-local-v1";
 let TANK_PARTITION_MEM = null;
-const TANK_PARTITION_DEFAULTS = { "IS-120": "basin" };
+const TANK_PARTITION_DEFAULTS = { "IS-120": "basin", "IS-125": "basin" };
 function tankPartitionWells(key) {
   if (key === "is7") return [BY_NAME.get("IS-7")].filter(Boolean);
   /* قائمة IS-99 تمانية بإضافة IS-121 زي تطبيق مجموعات التنكات
      بتصحيح المستخدم «ظبطها» 2026-12-22. IS-121 بتاع المستخدم
      مش CSS-121 بتاع محطة 3. */
-  const wells = groupWells("is99");
+  const wells = groupWells("is99").filter((w) => w.name !== "IS-125");
   const is121 = BY_NAME.get("IS-121");
   if (is121 && !wells.some((w) => w.name === "IS-121")) {
     const at = wells.findIndex((w) => w.name === "IS-120");
     wells.splice(at >= 0 ? at + 1 : wells.length, 0, is121);
   }
+  /* IS-125 مضاف لمجموعة IS-99 تاسع آبارها بطلب المستخدم 2026-12-22،
+     بس شغال على حوض افتراضيًا فمخصوم من إجمالي المجموعة وعدد
+     الشغالة على التنك لحد ما يرجع على تنك من الزرار. */
+  const is125 = BY_NAME.get("IS-125");
+  if (is125) wells.push(is125);
   return wells;
 }
 function tankPartitionNames() {
@@ -843,6 +848,13 @@ function tankPartitionButtons(w) {
   return `<div class="well-controls tank-partition-controls" role="group"
       aria-label="حالة ${esc(w.name)} على تنك أو على حوض">
     ${btn("tank", "على تنك", "ctl-on-tank")}${btn("basin", "على حوض", "ctl-basin")}</div>`;
+}
+/* آبار تنكات IS-99 وIS-7 اللي على حوض دلوقتي (الافتراضي IS-120
+   وIS-125): بتظهر في برتشن الأحواض بكل بياناتها وزرايرها، بس خصمها
+   من إجمالي مجموعتها مش من قوة المحطة لأنها برّه القوة أصلًا. */
+function tankPartitionBasinWells() {
+  return [...tankPartitionWells("is99"), ...tankPartitionWells("is7")]
+    .filter((w) => tankPartitionRoute(w) === "basin");
 }
 function tankPartitionSection(key) {
   const wells = tankPartitionWells(key);
@@ -1269,7 +1281,7 @@ function viewOverview() {
       "آبار المحطة 31 في العرض ولوح SRP وتنكات IS-99 وIS-7 والأحواض",
       fmt(totalsFor(groupWells("station")).bopd), "BOPD")}
     ${sectionCard("#/tank-is99", "is99", `تنكات IS-99 (${fmtInt(tankPartitionTotals("is99").count)})`,
-      "الشغالة على التنك فعليًا · IS-120 على حوض وIS-102 واقف/عطل مخصومين",
+      "الشغالة على التنك فعليًا · IS-120 وIS-125 على حوض وIS-102 واقف/عطل مخصومين",
       fmt(tankPartitionTotals("is99").bopd), "BOPD")}
     ${sectionCard("#/tank-is7", "is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`,
       "IS-7 لوحده على تنك · برّه قوة المحطة والتحميل",
@@ -1885,6 +1897,8 @@ function viewBasins() {
   const wells = uniqueWells([...basinWells(), ...basinOnWells()]);
   const choices = loadBasinChoices();
   const onBasin = totalsFor(basinOnWells());
+  const tankBasinWells = tankPartitionBasinWells();
+  const tankBasin = totalsFor(tankBasinWells);
   const returned = totalsFor(basinReturnedWells());
   const g = generalAccounting();
   const summaryCard = (title, t, cls) => `<div class="tank-summary-card ${cls}">
@@ -1937,9 +1951,31 @@ function viewBasins() {
   <div class="tank-summary basin-totals">
     ${summaryCard("على أحواض — مخصومة من قوة المحطة", onBasin, "basin-on-card")}
     ${summaryCard("رجعت للمحطة — داخلة في قوتها", returned, "basin-returned-card")}
+    ${tankBasinWells.length ? summaryCard("على أحواض من تنكات IS-99 وIS-7 — مخصومة من مجموعتها", tankBasin, "basin-on-card") : ""}
   </div>
   <div class="tank-summary basin-summary">${cards}</div>
+  ${tankBasinWells.length ? `<h3 class="sub">على أحواض من تنكات IS-99 وIS-7</h3>
+  <p class="note">دي آبار مجموعات التنكات اللي على حوض دلوقتي (الافتراضي IS-120 وIS-125 من IS-99): معدلاتها مخصومة من إجمالي مجموعتها وعدد الشغالة على التنك، وهي برّه قوة المحطة أصلًا. دوس «على تنك» يرجّعها لمجموعتها، والدوس محلي على جهاز اللي داس بس.</p>
+  <div class="unified-list">${tankBasinWells.map((w, i) => `<article class="unified-well tank-partition-well is-deducted">
+      <div class="unified-well-head">
+        <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
+        <button type="button" class="unified-well-name" data-well-card="${esc(w.name)}">${esc(w.name)}</button>
+        ${stoppedLamp(w)}${tankPartitionBadge(w)}${is99Badge(w)}${is7Badge(w)}
+      </div>
+      <div class="unified-rates">
+        <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
+        <span>صافي الزيت <b>${fmt(w.bopd)}</b> BOPD</span>
+        <span>المياه <b>${fmt(w.water)}</b></span>
+        <span>الواتر كات <b>${w.wc === null || w.wc === undefined ? "—" : fmt(w.wc) + "%"}</b></span>
+        <span>الحرارة <b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</b></span>
+        <span>سيكل البخار <b>${fmtInt(w.steam)}</b></span>
+        <span>الحالة <b>${esc(w.status || "—")}</b></span>
+      </div>
+      ${tankPartitionButtons(w)}
+      <p class="note tank-partition-state">على حوض — معدلاته مخصومة من إجمالي مجموعة التنكات وعدد الشغالة على التنك، ودوس «على تنك» يرجّعها. أي دوس محلي على جهاز اللي داس بس.</p>
+    </article>`).join("")}</div>` : ""}
   ${partitionBlock("إجمالي اللي على أحواض", onBasin, "basins")}
+  ${tankBasinWells.length ? partitionBlock("إجمالي اللي على أحواض من تنكات IS-99 وIS-7", tankBasin, "basins") : ""}
   ${returned.count ? partitionBlock("إجمالي اللي رجع للمحطة من الأحواض", returned, "cpf2") : ""}`;
 }
 
@@ -2809,11 +2845,19 @@ function tankGroupsData() {
 }
 function namedTankGroupWells(group) {
   const byName = new Map((tankGroupsData().wells || []).map((w) => [w.name, w]));
-  return (group.wells || []).map((n) => byName.get(n)).filter(Boolean)
+  const names = [...(group.wells || [])];
+  /* IS-125 تاسع آبار IS-99 بطلب المستخدم 2026-12-22، شغال على حوض. */
+  if (group.id === "IS-99" && !names.includes("IS-125")) names.push("IS-125");
+  return names.map((n) => byName.get(n) || BY_NAME.get(n)).filter(Boolean)
     .filter((w) => !isEastHidden(w.name));
 }
 function namedTankGroupTotals(group) {
-  const wells = namedTankGroupWells(group);
+  /* إجمالي IS-99 وIS-7 للشغالة على التنك فعليًا بس: اللي على حوض
+     (الافتراضي IS-120 وIS-125) والواقف/العطل (IS-102) مخصومين من
+     الإجمالي والعدد، ويرجعوا وقت الرجوع على التنك والتشغيل. */
+  const wells = namedTankGroupWells(group).filter((w) =>
+    (group.id !== "IS-99" && group.id !== "IS-7") ||
+    (tankPartitionRoute(w) === "tank" && Number(w.bfpd || 0) > 0));
   const sum = (k) => wells.reduce((a, w) => a + (Number(w[k]) || 0), 0);
   const bfpd = sum("bfpd"), bopd = sum("bopd");
   return { count: wells.length, bfpd, bopd, water: bfpd - bopd,
@@ -2880,6 +2924,7 @@ function viewNamedTankGroup(id) {
   const wellCards = wells.map((w, i) => `<article class="unified-well">
     <div class="unified-well-head"><span class="well-serial">${i + 1}</span>
       <span class="unified-well-name">${esc(w.name)}</span>
+      ${Number(w.bfpd || 0) === 0 && (group.id === "IS-99" || group.id === "IS-7") ? `<span class="stopped-lamp${alarmOn() ? " is-lit" : " is-off"}" role="status"><i aria-hidden="true"></i>${w.name === "IS-102" ? "واقف / عطل" : "واقف"}</span>` : ""}${tankPartitionBadge(w)}
       <span class="unified-badges"><span class="badge badge-block">${esc(group.name)}</span></span></div>
     <div class="unified-rates">
       <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
@@ -2888,7 +2933,7 @@ function viewNamedTankGroup(id) {
       <span>الواتر كات <b>${w.wc === null || w.wc === undefined ? "—" : fmt(w.wc) + "%"}</b></span>
       <span>الحرارة <b>${w.temp === null || w.temp === undefined ? "—" : fmt(w.temp, 0) + "°"}</b></span>
       <span>سيكل البخار <b>${fmtInt(w.steam)}</b></span>
-    </div></article>`).join("");
+    </div>${tankPartitionButtons(w)}</article>`).join("");
   return `<p><a class="back" href="#/named-tank-groups">← ${esc(tankGroupsLabel())}</a></p>
   <h2 class="section">${esc(group.name)}</h2>
   <p class="note">${esc(group.note || "")} بيانات ${esc(tankGroupsData().date_ar || tankGroupsData().date)}.</p>
