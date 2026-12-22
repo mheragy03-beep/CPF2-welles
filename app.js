@@ -1072,6 +1072,137 @@ function sectionCard(href, tone, title, sub, value, unit) {
     </a>`;
 }
 
+/* تنظيم فولدرات زي تقسيم اللاب (2026-12-23): تنظيم عرض بس،
+   من غير أي تغيير في الداتا أو الحسابات أو حالات الآبار أو
+   إدخالات أي زائر المحلية. كل فولدر يفتح على برتشناته، وجنب كل
+   برتشن عدده الشغال فعليًا من نفس دوال الحساب الحالية، فيتغير
+   مع التحويل والوقوف والرجوع على جهاز اللي داس بس. */
+function folderCard(route, tone, title, sub, value, unit) {
+  return `<a class="folder-card tone-${tone}" href="#/${route}">
+    <span class="folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+    <span class="section-card-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
+    <span class="section-card-value">${esc(value)}${unit ? ` <small>${esc(unit)}</small>` : ""}</span>
+    <span class="section-card-open" aria-hidden="true">افتح الفولدر ‹</span>
+  </a>`;
+}
+function folderLegend() {
+  return `<div class="folder-legend" aria-label="دليل الألوان">
+    <span><i class="legend-dot is-running"></i>أخضر شغال</span>
+    <span><i class="legend-dot is-stopped"></i>أحمر واقف</span>
+    <span><i class="legend-dot is-basin"></i>برتقالي على حوض</span>
+    <span><i class="legend-dot is-station3"></i>دهبي محطة 3</span>
+  </div>`;
+}
+function folderGrid() {
+  const g = generalAccounting();
+  const basinCount = basinOnWells().length + tankPartitionBasinWells().length;
+  const field = blockProductionTotals(rawBlockWellsAll(), blocksData().date);
+  return `<div class="folder-grid">
+    ${folderCard("folder-station", "green", "شغل المحطة",
+      "جميع الآبار وCPF2 ومحطة 3 وEast/West والتحميل وحساب الاحتياطي",
+      fmtInt(g.final.count), "بئر شغالة")}
+    ${folderCard("folder-tanks", "teal", "التنكات والأحواض",
+      `IS-99 وIS-7 ومعدلات ومجموعات التنكات والأحواض وIS-140 وZS-35`,
+      fmtInt(tankPartitionTotals("is99").count + tankPartitionTotals("is7").count), "على التنك")}
+    ${folderCard("folder-field", "gold", "الحقل",
+      "البلوكات ومعدلات انتاج الحقل وأفضل 30 وتوتال المتابعة",
+      fmtInt(field.count), "بئر شغالة")}
+    ${folderCard("folder-files", "files", "الملفات",
+      "ملفات الشغل",
+      "افتح", "")}
+  </div>${folderLegend()}`;
+}
+function folderHead(title, sub) {
+  return `<p><a class="back" href="#/overview">← رجوع للرئيسية والفولدرات</a></p>
+  <h2 class="section">📁 ${esc(title)}</h2>
+  <p class="page-sub">${esc(sub)} · بيانات ${esc(DATA.meta.data_date_ar)} · أي دوس محلي على جهاز اللي داس بس.</p>
+  ${folderLegend()}`;
+}
+function viewFolderStation() {
+  const g = generalAccounting();
+  const all = unifiedWells();
+  const running = all.filter(wellIsRunning).length;
+  const east = directionTransferState("east");
+  const west = directionTransferState("west");
+  const currentM3 = g.final.bopd * BARREL_M3;
+  return `${folderHead("شغل المحطة", "آبار المحطة والتحويلات والتحميل وحساب الاحتياطي")}
+  <div class="section-grid">
+    ${sectionCard("#/all", "green", `جميع الآبار (${fmtInt(running)})`,
+      `${fmtInt(running)} شغالة ظاهرة · ${fmtInt(all.length - running)} واقفة · قوة المحطة ${fmtInt(g.final.count)} بئر`,
+      fmt(g.final.bopd), "BOPD")}
+    ${sectionCard("#/cpf2", "green", "آبار CPF2",
+      "آبار المحطة 31 في العرض ولوح SRP وتنكات IS-99 وIS-7 والأحواض",
+      fmt(totalsFor(groupWells("station")).bopd), "BOPD")}
+    ${sectionCard("#/station3", "gold", `محطة 3 (${fmtInt(destinationWells("station3").length)})`,
+      `East ${fmtInt(east.moved)} على CPF3 و${fmtInt(east.active)} على CPF2 · West ${fmtInt(west.active)} على CPF2 و${fmtInt(west.moved)} على CPF3`,
+      fmtInt(destinationWells("station3").length), "متحولة")}
+    ${sectionCard("#/all", "east", `East / West`,
+      `East ${fmtInt(east.total)} · West ${fmtInt(west.total)} · التحويل والرجوع من جميع الآبار وبرتشن الربط`,
+      `${fmtInt(east.active + west.active)}`, "على CPF2")}
+    ${sectionCard("#/loading", "green", "التحميل",
+      "متر مكعب في 24 ساعة بعد التحويلات · العداد والألارم والبطاقات",
+      fmt(currentM3), "م³")}
+    ${sectionCard("#/reserve", "teal", "حساب الاحتياطي",
+      "مقاسات الاستورج وبلوف التريتينج والمأخوذ من الاحتياطي",
+      fmt(cpf2Rates().net, 2), "م³/ساعة صافي")}
+  </div>
+  <h3 class="sub home-sub">وجهات التحويل</h3>
+  ${destinationCards()}
+  ${eastLinkageBlock()}`;
+}
+function viewFolderTanks() {
+  const basinCount = basinOnWells().length + tankPartitionBasinWells().length;
+  const basinTotals = totalsFor(basinOnWells());
+  return `${folderHead("التنكات والأحواض", "مجموعات التنكات ومعدلاتها وآبار الأحواض ووجهات التنكات")}
+  <div class="section-grid">
+    ${sectionCard("#/tank-is99", "is99", `تنكات IS-99 (${fmtInt(tankPartitionTotals("is99").count)})`,
+      "الشغالة على التنك فعليًا · IS-120 وIS-125 على حوض وIS-102 واقف/عطل مخصومين",
+      fmt(tankPartitionTotals("is99").bopd), "BOPD")}
+    ${sectionCard("#/tank-is7", "is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`,
+      "IS-7 لوحده على تنك · برّه قوة المحطة والتحميل",
+      fmt(tankPartitionTotals("is7").bopd), "BOPD")}
+    ${sectionCard("#/tank-groups", "teal", `معدلات التنكات (${fmtInt(TANK_GROUPS.length)})`,
+      "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
+      tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
+      tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
+    ${namedTankGroupsHomeCard()}
+    ${sectionCard("#/basins", "teal", `آبار على أحواض (${fmtInt(basinCount)})`,
+      `${fmtInt(basinOnWells().length)} من المحطة و${fmtInt(tankPartitionBasinWells().length)} من IS-99/IS-7 على حوض ومخصومة من إجمالياتها`,
+      fmt(basinTotals.bopd), "BOPD")}
+    ${sectionCard("#/tank-is140", "teal", `تنكات IS-140 (${fmtInt(destinationWells("is140").length)})`,
+      destinationWells("is140").length ? "آبار متحولة ظاهرة بكل بياناتها" : "فاضية — مفيش تحويل",
+      fmtInt(destinationWells("is140").length), "متحولة")}
+    ${sectionCard("#/tank-zs35", "teal", `تنكات ZS-35 (${fmtInt(destinationWells("zs35").length)})`,
+      destinationWells("zs35").length ? "آبار متحولة ظاهرة بكل بياناتها" : "فاضية — مفيش تحويل",
+      fmtInt(destinationWells("zs35").length), "متحولة")}
+  </div>`;
+}
+function viewFolderField() {
+  const field = blockProductionTotals(rawBlockWellsAll(), blocksData().date);
+  const followRunning = followListWells().filter((w) => followIsRunning(w)).length;
+  return `${folderHead("الحقل", "البلوكات وإنتاج الحقل وأفضل الآبار والمتابعة")}
+  <div class="section-grid">
+    ${blocksHomeCard()}
+    ${sectionCard("#/blocks", "gold", "معدلات انتاج الحقل",
+      `${fmtInt(field.count)} بئر شغالة حاليًا · جروس ${fmt(field.bfpd)} BFPD · التفاصيل والمؤشرات في البلوكات`,
+      fmt(field.bopd), "BOPD")}
+    ${sectionCard("#/top30", "srp", "أفضل 30",
+      "قائمة واحدة كاملة على بعضها من غير تصنيف محطة 2 و3",
+      "30", "بئر")}
+    ${sectionCard("#/follow", "green", `توتال آبار المتابعة (${fmtInt(followRunning)})`,
+      `${fmtInt(followRunning)} تعمل من ${fmtInt(followListWells().length)} بئر متابعة · مغلق ${fmtInt(followClosedWells().length)}`,
+      fmt(followTotals().bopd), "BOPD")}
+  </div>`;
+}
+function viewFolderFiles() {
+  return `${folderHead("الملفات", "ملفات الشغل")}
+  <div class="section-grid">
+    ${sectionCard("files/", "files", "ملفات الشغل",
+      "شيتات وملفات الشغل على Google بصلاحيات كل واحد",
+      "افتح", "")}
+  </div>`;
+}
+
 /* التنظيم الجديد زي الداخلي: برتشن واحد يضم جميع الآبار الظاهرة على
    محطة 2 (53 ببيانات 18 ديسمبر بعد إخفاء الـ5 اللي على أحواض من
    البرتشن وظهورهم في برتشن الأحواض)، وجنب كل بئر تسلسل وأزرار
@@ -1275,43 +1406,9 @@ function viewOverview() {
   ${destinationCards()}
   ${eastLinkageBlock()}
   ${unifiedPartition()}
-  <h3 class="sub home-sub">برتشن آبار المحطة والمتابعة</h3>
-  <div class="section-grid">
-    ${sectionCard("#/cpf2", "green", "آبار CPF2",
-      "آبار المحطة 31 في العرض ولوح SRP وتنكات IS-99 وIS-7 والأحواض",
-      fmt(totalsFor(groupWells("station")).bopd), "BOPD")}
-    ${sectionCard("#/tank-is99", "is99", `تنكات IS-99 (${fmtInt(tankPartitionTotals("is99").count)})`,
-      "الشغالة على التنك فعليًا · IS-120 وIS-125 على حوض وIS-102 واقف/عطل مخصومين",
-      fmt(tankPartitionTotals("is99").bopd), "BOPD")}
-    ${sectionCard("#/tank-is7", "is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`,
-      "IS-7 لوحده على تنك · برّه قوة المحطة والتحميل",
-      fmt(tankPartitionTotals("is7").bopd), "BOPD")}
-    ${sectionCard("#/top30", "srp", "أفضل 30",
-      "أعلى الآبار في تطبيق Scimitar",
-      `${fmtInt(t.top30_cpf2 ? t.top30_cpf2.count : 0)} من المحطة`, "")}
-    ${sectionCard("#/follow", "green", "توتال آبار المتابعة",
-      `${fmtInt(followListWells().length)} بئر متابعة في قائمة واحدة · مغلق ${fmtInt(followClosedWells().length)}`,
-      fmt(followTotals().bopd), "BOPD")}
-    ${sectionCard("#/basins", "teal", "آبار على أحواض",
-      `${fmtInt(basinTotals.count)} على حوض${basinReturned.count ? ` · ${fmtInt(basinReturned.count)} رجعت للمحطة` : ""}`,
-      fmt(basinTotals.bopd), "BOPD")}
-  </div>
-  <h3 class="sub home-sub">${esc(blocksLabel())} و${esc(tankGroupsLabel())}</h3>
-  <div class="section-grid">
-    ${blocksHomeCard()}
-    ${namedTankGroupsHomeCard()}
-    ${sectionCard("#/tank-groups", "teal", `مجموع التنكات (${fmtInt(TANK_GROUPS.length)})`,
-      "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
-      tankGroupsTotalBbl() === null ? "3" : fmt(tankGroupsTotalBbl()),
-      tankGroupsTotalBbl() === null ? "مجموعات" : "BBL")}
-    ${sectionCard("#/loading", "green", "التحميل",
-      "متر مكعب في 24 ساعة بعد التحويلات",
-      fmt(currentM3), "م³")}
-    ${sectionCard("#/reserve", "teal", "حساب الاحتياطي",
-      "مقاسات الاستورج وبلوف التريتينج والمأخوذ من الاحتياطي",
-      fmt(cpf2Rates().net, 2), "م³/ساعة صافي")}
-  </div>
-  <p class="note home-note">الدوس على أي بطاقة يفتح قسمها، وأي دوس في التطبيق محلي على جهاز اللي داس بس. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
+  <h3 class="sub home-sub">فولدرات التطبيق</h3>
+  ${folderGrid()}
+  <p class="note home-note">الدوس على أي فولدر يفتح اللي جواه، وأي دوس في التطبيق محلي على جهاز اللي داس بس. بيانات ${esc(DATA.meta.data_date_ar)}.</p>
   <h3 class="sub">أعلى الآبار صافي زيت</h3>
   ${wellsTable(top, { station: true })}
   <h3 class="sub">أكبر التغيرات في صافي الزيت</h3>
@@ -2552,7 +2649,7 @@ function viewTankGroups() {
       <td class="tank-group-bbl" id="tank-group-bbl-${g.id}">${tankGroupResultHtml(row)}</td>
     </tr>`;
   }).join("");
-  return `<h2 class="section">مجموع التنكات (${fmtInt(TANK_GROUPS.length)})</h2>
+  return `<h2 class="section">معدلات التنكات (${fmtInt(TANK_GROUPS.length)})</h2>
   <p class="page-sub">معدلات Group-7 وGroup-102 وGroup-zs-35 — دي غير ${esc(tankGroupsLabel())}</p>
   <form id="tank-groups-form">
     <div class="table-wrap tank-groups-wrap">
@@ -2905,7 +3002,7 @@ function viewNamedTankGroups() {
       <span class="block-card-rates">${esc(g.note || "")}${bbl === null ? "" : ` · BBL ${fmt(bbl)}`}</span></a>`;
   }).join("");
   return `<h2 class="section">${esc(tankGroupsLabel())}</h2>
-  <p class="note">الـ${fmtInt(tankGroupsCount())} مجموعة، كل مجموعة في صفحة لوحدها: معدل M3 وعدد الساعات وFactor بيبدأ بـ1، وBBL بيتحسب بصيغة معدل M3 × 24 × 6.2898 × Factor ÷ عدد الساعات. إدخالاتك محلية على جهازك بس ومش بتظهر عند حد تاني. بيانات الآبار ${esc(tankGroupsData().date_ar || tankGroupsData().date)} من Scimitar قراءة فقط. دي غير «مجموع التنكات (${fmtInt(TANK_GROUPS.length)})» Group-7 وGroup-102 وGroup-zs-35.</p>
+  <p class="note">الـ${fmtInt(tankGroupsCount())} مجموعة، كل مجموعة في صفحة لوحدها: معدل M3 وعدد الساعات وFactor بيبدأ بـ1، وBBL بيتحسب بصيغة معدل M3 × 24 × 6.2898 × Factor ÷ عدد الساعات. إدخالاتك محلية على جهازك بس ومش بتظهر عند حد تاني. بيانات الآبار ${esc(tankGroupsData().date_ar || tankGroupsData().date)} من Scimitar قراءة فقط. دي غير «معدلات التنكات (${fmtInt(TANK_GROUPS.length)})» Group-7 وGroup-102 وGroup-zs-35.</p>
   <div class="blocks-summary"><div class="blocks-tile is-current"><span>إجمالي BBL لكل المجموعات</span>
     <b id="named-tank-total">${total === null ? "—" : fmt(total)} BBL</b>
     <small>بيتحسب من إدخالاتك المحلية على الجهاز ده بس</small></div></div>
@@ -3092,7 +3189,9 @@ function viewWell(name) {
       <tbody>${histRows}</tbody></table></div>` : ""}`;
 }
 
-const ROUTES = { overview: viewOverview, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
+const ROUTES = { overview: viewOverview, "folder-station": viewFolderStation,
+                 "folder-tanks": viewFolderTanks, "folder-field": viewFolderField,
+                 "folder-files": viewFolderFiles, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  station3: viewStation3, "tank-is140": viewTankIs140,
                  "tank-zs35": viewTankZs35,
                  cpf3: viewStation3, transfer: viewAll, tanks: viewAll,
@@ -3111,7 +3210,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "loading", "reserve", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
+    ["folder-station", "folder-tanks", "folder-field", "folder-files", "top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "loading", "reserve", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
@@ -3432,17 +3531,12 @@ async function loadData() {
   /* عدد مجموعات التنكات وعدد البلوكات جنب أساميهم في التنقل وقائمة
      المزيد، من البيانات الفعلية وبيتحدث مع كل تحميل بيانات. */
   const navLabels = { blocks: blocksLabel(), "named-tank-groups": tankGroupsLabel(),
-    "tank-groups": `مجموع التنكات (${fmtInt(TANK_GROUPS.length)})` };
+    "tank-groups": `معدلات التنكات (${fmtInt(TANK_GROUPS.length)})` };
   document.querySelectorAll("[data-route]").forEach((a) => {
     const label = navLabels[a.dataset.route];
     if (!label) return;
     const span = a.querySelector("span");
     if (span) span.textContent = label; else a.textContent = label;
-  });
-  document.querySelectorAll(".more-group-title").forEach((el) => {
-    if (el.textContent.includes("البلوكات")) {
-      el.textContent = `${blocksLabel()} و${tankGroupsLabel()}`;
-    }
   });
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body>
 <header class="topbar">
@@ -35,18 +35,12 @@
   </div>
 </header>
 
-<nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
+<nav class="tabs" id="tabs" aria-label="فولدرات التطبيق">
   <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>الرئيسية</span></a>
-  <a href="#/all" data-route="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>الآبار</span></a>
-  <a href="#/top30" data-route="top30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg><span>أفضل 30</span></a>
-  <a href="#/cpf2" data-route="cpf2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg><span>CPF2</span></a>
-  <a href="#/basins" data-route="basins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2.5 0 2.5 1.6 5 1.6S10.5 18 13 18s2.5 1.6 5 1.6 2.5-1.6 3-1.6"/><path d="M3 12c2.5 0 2.5 1.6 5 1.6S10.5 12 13 12s2.5 1.6 5 1.6 2.5-1.6 3-1.6"/><path d="M5 8V5h14v3"/></svg><span>آبار على أحواض</span></a>
-  <a href="#/follow" data-route="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>توتال المتابعة</span></a>
-  <a href="#/blocks" data-route="blocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>برتشن البلوكات (14)</span></a>
-  <a href="#/named-tank-groups" data-route="named-tank-groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9"/><path d="M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3v11"/><path d="M4 20c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 14.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>مجموعات التنكات (12)</span></a>
-  <a href="#/tank-groups" data-route="tank-groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9"/><path d="M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3v11"/><path d="M4 20c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 14.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>مجموع التنكات (3)</span></a>
-  <a href="#/loading" data-route="loading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span>التحميل</span></a>
-  <a href="#/reserve" data-route="reserve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span>حساب الاحتياطي</span></a>
+  <a href="#/folder-station" data-route="folder-station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>شغل المحطة</span></a>
+  <a href="#/folder-tanks" data-route="folder-tanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>التنكات والأحواض</span></a>
+  <a href="#/folder-field" data-route="folder-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>الحقل</span></a>
+  <a href="#/folder-files" data-route="folder-files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>الملفات</span></a>
   <a href="#/search" data-route="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span>بحث</span></a>
 </nav>
 
@@ -65,26 +59,34 @@
 
 <div class="more-sheet" id="more-sheet" hidden>
   <div class="more-backdrop" id="more-backdrop"></div>
-  <div class="more-panel" role="dialog" aria-label="باقي أقسام التطبيق">
-    <div class="more-head"><b>باقي الأقسام</b>
+  <div class="more-panel" role="dialog" aria-label="فولدرات التطبيق">
+    <div class="more-head"><b>فولدرات التطبيق</b>
       <button type="button" id="more-close" aria-label="اقفل">✕</button></div>
     <div class="more-grid">
-      <span class="more-group-title">آبار المحطة والمتابعة</span>
-      <a href="#/top30" data-route="top30">أفضل 30</a>
+      <span class="more-group-title">📁 شغل المحطة</span>
+      <a href="#/folder-station" data-route="folder-station">افتح فولدر شغل المحطة</a>
+      <a href="#/all" data-route="all">جميع الآبار</a>
       <a href="#/cpf2" data-route="cpf2">آبار CPF2</a>
-      <a href="#/basins" data-route="basins">آبار على أحواض</a>
-      <a href="#/follow" data-route="follow">توتال آبار المتابعة</a>
-      <span class="more-group-title">وجهات التحويل</span>
       <a href="#/station3" data-route="station3">صفحة محطة 3</a>
-      <a href="#/tank-is140" data-route="tank-is140">صفحة تنكات IS-140</a>
-      <a href="#/tank-zs35" data-route="tank-zs35">صفحة تنكات ZS-35</a>
-      <span class="more-group-title">التحميل والاحتياطي</span>
       <a href="#/loading" data-route="loading">التحميل</a>
       <a href="#/reserve" data-route="reserve">حساب الاحتياطي</a>
-      <span class="more-group-title">برتشن البلوكات (14) ومجموعات التنكات (12)</span>
-      <a href="#/blocks" data-route="blocks">برتشن البلوكات (14)</a>
+      <span class="more-group-title">📁 التنكات والأحواض</span>
+      <a href="#/folder-tanks" data-route="folder-tanks">افتح فولدر التنكات والأحواض</a>
+      <a href="#/tank-is99" data-route="tank-is99">تنكات IS-99</a>
+      <a href="#/tank-is7" data-route="tank-is7">تنكات IS-7</a>
+      <a href="#/tank-groups" data-route="tank-groups">معدلات التنكات (3)</a>
       <a href="#/named-tank-groups" data-route="named-tank-groups">مجموعات التنكات (12)</a>
-      <a href="#/tank-groups" data-route="tank-groups">مجموع التنكات (3)</a>
+      <a href="#/basins" data-route="basins">آبار على أحواض</a>
+      <a href="#/tank-is140" data-route="tank-is140">صفحة تنكات IS-140</a>
+      <a href="#/tank-zs35" data-route="tank-zs35">صفحة تنكات ZS-35</a>
+      <span class="more-group-title">📁 الحقل</span>
+      <a href="#/folder-field" data-route="folder-field">افتح فولدر الحقل</a>
+      <a href="#/blocks" data-route="blocks">برتشن البلوكات (14)</a>
+      <a href="#/top30" data-route="top30">أفضل 30</a>
+      <a href="#/follow" data-route="follow">توتال آبار المتابعة</a>
+      <span class="more-group-title">📁 الملفات</span>
+      <a href="#/folder-files" data-route="folder-files">افتح فولدر الملفات</a>
+      <a href="files/">ملفات الشغل</a>
     </div>
   </div>
 </div>
@@ -94,6 +96,6 @@
   <p id="counting-note"></p>
 </footer>
 
-<script src="app.js?v=64"></script>
+<script src="app.js?v=65"></script>
 </body>
 </html>

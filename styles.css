@@ -1623,3 +1623,27 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .blocks-tile.is-comparison b{font-size:1.15rem;line-height:1.7}
 .blocks-tile.is-comparison small{display:block;font-size:1rem}
 @media(max-width:760px){.tank-partition-controls .well-ctl-btn{flex:1 1 40%}.blocks-tile.is-comparison b{font-size:1.05rem}}
+
+
+/* تنظيم فولدرات زي تقسيم اللاب (2026-12-23) */
+.folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.8rem 0 1rem}
+.folder-card{position:relative;display:flex;flex-direction:column;gap:.65rem;min-height:168px;background:linear-gradient(180deg,#fff8e6,#fff);border:2px solid #e5c15c;border-radius:22px;padding:1rem;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);overflow:hidden}
+.folder-card::before{content:"";position:absolute;inset-inline-start:1rem;top:0;width:72px;height:10px;background:#e5a83c;border-radius:0 0 10px 10px}
+.folder-card:active{filter:brightness(.97)}
+.folder-icon{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#fff3d6;color:#9a6500}
+.folder-icon svg{width:34px;height:34px}
+.folder-card .section-card-text b{font-size:1.3rem}
+.folder-card .section-card-value{margin-top:auto}
+.folder-card.tone-green{border-color:#9fd8b4;background:linear-gradient(180deg,#f2fbf5,#fff)}
+.folder-card.tone-green::before{background:#20b558}.folder-card.tone-green .folder-icon{background:#dff5e7;color:#0d7a36}
+.folder-card.tone-teal{border-color:#9fd3e8;background:linear-gradient(180deg,#eef8fd,#fff)}
+.folder-card.tone-teal::before{background:#1677a8}.folder-card.tone-teal .folder-icon{background:#dff1fa;color:#0d5b82}
+.folder-card.tone-gold{border-color:#e5c15c}
+.folder-card.tone-files{border-color:#c9d6ce;background:linear-gradient(180deg,#f6f8f7,#fff)}
+.folder-card.tone-files::before{background:var(--deep)}.folder-card.tone-files .folder-icon{background:#e7f0ea;color:var(--deep)}
+.folder-legend{display:flex;flex-wrap:wrap;gap:.55rem;margin:.7rem 0 1rem}
+.folder-legend span{display:inline-flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .75rem;font-weight:900;color:var(--navy)}
+.legend-dot{width:14px;height:14px;border-radius:50%;flex:none}
+.legend-dot.is-running{background:#159947}.legend-dot.is-stopped{background:#d92d20}
+.legend-dot.is-basin{background:#f79009}.legend-dot.is-station3{background:#d9a406}
+@media(max-width:640px){.folder-grid{grid-template-columns:1fr}.folder-card{min-height:150px}}
