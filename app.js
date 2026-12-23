@@ -1107,9 +1107,6 @@ function folderGrid() {
     ${folderCard("folder-field", "gold", "الحقل",
       "البلوكات ومعدلات انتاج الحقل وأفضل 30 وتوتال المتابعة",
       fmtInt(field.count), "بئر شغالة")}
-    ${folderCard("folder-files", "files", "الملفات",
-      "ملفات الشغل",
-      "افتح", "")}
   </div>${folderLegend()}`;
 }
 function folderHead(title, sub) {
@@ -1194,15 +1191,6 @@ function viewFolderField() {
       fmt(followTotals().bopd), "BOPD")}
   </div>`;
 }
-function viewFolderFiles() {
-  return `${folderHead("الملفات", "ملفات الشغل")}
-  <div class="section-grid">
-    ${sectionCard("files/", "files", "ملفات الشغل",
-      "شيتات وملفات الشغل على Google بصلاحيات كل واحد",
-      "افتح", "")}
-  </div>`;
-}
-
 /* التنظيم الجديد زي الداخلي: برتشن واحد يضم جميع الآبار الظاهرة على
    محطة 2 (53 ببيانات 18 ديسمبر بعد إخفاء الـ5 اللي على أحواض من
    البرتشن وظهورهم في برتشن الأحواض)، وجنب كل بئر تسلسل وأزرار
@@ -3191,7 +3179,7 @@ function viewWell(name) {
 
 const ROUTES = { overview: viewOverview, "folder-station": viewFolderStation,
                  "folder-tanks": viewFolderTanks, "folder-field": viewFolderField,
-                 "folder-files": viewFolderFiles, all: viewAll, top30: viewTop30, cpf2: viewCpf2,
+                 all: viewAll, top30: viewTop30, cpf2: viewCpf2,
                  station3: viewStation3, "tank-is140": viewTankIs140,
                  "tank-zs35": viewTankZs35,
                  cpf3: viewStation3, transfer: viewAll, tanks: viewAll,
@@ -3210,7 +3198,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["folder-station", "folder-tanks", "folder-field", "folder-files", "top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "loading", "reserve", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
+    ["folder-station", "folder-tanks", "folder-field", "top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "loading", "reserve", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
