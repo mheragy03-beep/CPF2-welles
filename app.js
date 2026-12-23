@@ -2493,6 +2493,13 @@ function reserveDurationText(hours) {
   const m = totalMinutes % 60;
   return `${fmtInt(h)} ساعة و${fmtInt(m)} دقيقة`;
 }
+function reserveClockText(hours) {
+  if (hours === null || hours === undefined || Number.isNaN(hours)) return "—";
+  const totalMinutes = Math.round(hours * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${h}:${String(m).padStart(2, "0")}`;
+}
 function reserveResultsHtml(inputs) {
   const c = reserveCalc(inputs);
   const tile = (label, value, unit) => `<div class="load-tile">
@@ -2523,8 +2530,8 @@ function reserveResultsHtml(inputs) {
       ${tile("رفع الاستورج", c.raise === null ? "—" : fmt(c.raise), "مقاس بعد الرفع − مقاس بعد التحميل")}
       ${tile("إنتاج الجروس", c.grossProduction === null ? "—" : fmt(c.grossProduction), "الجروس × ساعات الرفع")}
       ${tile("تغير بلف التريتينج", c.valveDiff === null ? "—" : (c.valveDiff > 0 ? "+" : "") + fmt(c.valveDiff, 0), "البلف بعد − البلف قبل")}
-      ${tile("زمن رجوع فرق البلوف", c.valveReturnHours === null ? "—" : fmt(c.valveReturnHours, 2), c.valveReturnHours === null ? "على صافي الزيت" : reserveDurationText(c.valveReturnHours) + " على صافي الزيت")}
-      ${tile("زمن تعويض المأخوذ", c.compensateHours === null ? "—" : fmt(c.compensateHours, 2), c.compensateHours === null ? "مفيش مأخوذ من الاحتياطي" : reserveDurationText(c.compensateHours) + " على صافي الزيت")}
+      ${tile("زمن رجوع فرق البلوف", reserveClockText(c.valveReturnHours), c.valveReturnHours === null ? "ساعة:دقيقة على صافي الزيت" : "ساعة:دقيقة — " + reserveDurationText(c.valveReturnHours) + " على صافي الزيت")}
+      ${tile("زمن تعويض المأخوذ", reserveClockText(c.compensateHours), c.compensateHours === null ? "مفيش مأخوذ من الاحتياطي" : "ساعة:دقيقة — " + reserveDurationText(c.compensateHours) + " على صافي الزيت")}
     </div>
   </section>`;
 }
@@ -2564,7 +2571,8 @@ function viewReserve() {
   <p class="note">الحساب: التحميل = مقاس قبل − مقاس بعد التحميل، ورفع الاستورج =
     مقاس بعد الرفع − مقاس بعد التحميل، وإنتاج الجروس = الجروس × ساعات الرفع،
     والمأخوذ من الاحتياطي = رفع الاستورج − إنتاج الجروس. زمن رجوع فرق بلوف
-    التريتينج وزمن تعويض المأخوذ على صافي الزيت الداخل للمحطة.
+    التريتينج وزمن تعويض المأخوذ على صافي الزيت الداخل للمحطة،
+    والأزمنة معروضة بصيغة ساعة:دقيقة.
     إدخالاتك محلية على جهازك بس — مش بتتكتب في الشيت ولا في البيانات
     ولا بتظهر عند حد تاني.</p>`;
 }
