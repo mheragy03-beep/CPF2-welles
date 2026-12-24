@@ -1566,8 +1566,20 @@ function viewTop30() {
       <td>${esc(w.status || "—")}</td>
     </tr>`;
   }).join("");
+  const subs = (DATA.top30_substitutions || {}).pairs || [];
+  const subsBlock = `<div class="subs-box">
+    <h3 class="sub">التبديلات</h3>
+    ${subs.length ? subs.map((p) => `<div class="sub-row">
+      <span class="cmp-down">▼ خرج ${esc(p.out.name)}</span>
+      <span class="sub-meta">مركز ${p.out.rank}، زيت ${fmt(p.out.bopd)}</span>
+      <span class="sub-arrow">⬅</span>
+      <span class="cmp-up">▲ دخل ${esc(p.in.name)}</span>
+      <span class="sub-meta">مركز ${p.in.rank}، زيت ${fmt(p.in.bopd)}</span>
+    </div>`).join("") : `<p class="note">مفيش تبديلات</p>`}
+  </div>`;
   return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر</h2>
   <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت وكاملة على بعضها من غير تصنيف محطة 2 ومحطة 3. مقارنة الزيت قصاد اليوم اللي قبله: ▲ صعود، ▼ نزول، ■ تساوي.</p>
+  ${subsBlock}
   <div class="table-wrap" style="margin-top:1rem"><table>
     <thead><tr><th>الترتيب</th><th>البئر</th>
       <th class="num">الجروس BFPD</th><th class="num">صافي الزيت BOPD</th>

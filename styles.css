@@ -198,6 +198,17 @@ td.num, th.num { direction: ltr; text-align: left; }
 .cmp-up { color: var(--up); font-weight: 800; }
 .cmp-down { color: var(--down); font-weight: 800; }
 .cmp-flat { color: var(--flat); font-weight: 800; }
+.subs-box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: .8rem 1rem; margin-top: .8rem; box-shadow: var(--shadow);
+}
+.sub-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem;
+  padding: .35rem 0; border-bottom: 1px dashed var(--line);
+}
+.sub-row:last-child { border-bottom: none; }
+.sub-meta { color: var(--muted); font-size: .88rem; }
+.sub-arrow { color: var(--muted); font-weight: 900; }
 .totals {
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
   padding: .8rem 1rem; margin-top: .8rem; box-shadow: var(--shadow);

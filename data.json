@@ -1037,6 +1037,84 @@
    "comparison": "▲ صعود +6.1"
   }
  ],
+ "top30_substitutions": {
+  "date": "2026-12-23",
+  "previous_date": "2026-12-22",
+  "pairs": [
+   {
+    "out": {
+     "rank": 4,
+     "name": "CSS-25",
+     "bopd": 140.8
+    },
+    "in": {
+     "rank": 22,
+     "name": "ISS-216",
+     "bopd": 34.7
+    }
+   },
+   {
+    "out": {
+     "rank": 5,
+     "name": "ISS-153",
+     "bopd": 116.9
+    },
+    "in": {
+     "rank": 24,
+     "name": "ISS-404",
+     "bopd": 30.9
+    }
+   },
+   {
+    "out": {
+     "rank": 21,
+     "name": "CSS-42",
+     "bopd": 41.5
+    },
+    "in": {
+     "rank": 26,
+     "name": "ISS-365",
+     "bopd": 29.9
+    }
+   },
+   {
+    "out": {
+     "rank": 26,
+     "name": "CSS-116",
+     "bopd": 31.5
+    },
+    "in": {
+     "rank": 27,
+     "name": "ISS-140",
+     "bopd": 28.8
+    }
+   },
+   {
+    "out": {
+     "rank": 28,
+     "name": "CSS-97",
+     "bopd": 30.8
+    },
+    "in": {
+     "rank": 28,
+     "name": "ISS-295",
+     "bopd": 28.4
+    }
+   },
+   {
+    "out": {
+     "rank": 29,
+     "name": "CSS-18",
+     "bopd": 30.6
+    },
+    "in": {
+     "rank": 30,
+     "name": "ISS-241",
+     "bopd": 26.6
+    }
+   }
+  ]
+ },
  "wells": [
   {
    "name": "CS-25",
