@@ -625,7 +625,10 @@
    "bopd": 450.1,
    "water": 96.4,
    "wc": 17.6,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 455.5,
+   "oil_diff": -5.4,
+   "comparison": "▼ نزول -5.4"
   },
   {
    "rank": 2,
@@ -636,7 +639,10 @@
    "bopd": 144.2,
    "water": 2.9,
    "wc": 2.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 144.2,
+   "oil_diff": 0.0,
+   "comparison": "■ تساوي"
   },
   {
    "rank": 3,
@@ -647,7 +653,10 @@
    "bopd": 114.2,
    "water": 55.8,
    "wc": 32.8,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 150.8,
+   "oil_diff": -36.6,
+   "comparison": "▼ نزول -36.6"
   },
   {
    "rank": 4,
@@ -658,7 +667,10 @@
    "bopd": 98.0,
    "water": 265.0,
    "wc": 73.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 97.9,
+   "oil_diff": 0.1,
+   "comparison": "▲ صعود +0.1"
   },
   {
    "rank": 5,
@@ -669,7 +681,10 @@
    "bopd": 92.7,
    "water": 395.4,
    "wc": 81.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 96.9,
+   "oil_diff": -4.2,
+   "comparison": "▼ نزول -4.2"
   },
   {
    "rank": 6,
@@ -680,7 +695,10 @@
    "bopd": 83.4,
    "water": 31.5,
    "wc": 27.4,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 87.7,
+   "oil_diff": -4.3,
+   "comparison": "▼ نزول -4.3"
   },
   {
    "rank": 7,
@@ -691,7 +709,10 @@
    "bopd": 76.9,
    "water": 328.0,
    "wc": 81.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 77.6,
+   "oil_diff": -0.7,
+   "comparison": "▼ نزول -0.7"
   },
   {
    "rank": 8,
@@ -702,7 +723,10 @@
    "bopd": 74.4,
    "water": 421.7,
    "wc": 85.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 74.4,
+   "oil_diff": 0.0,
+   "comparison": "■ تساوي"
   },
   {
    "rank": 9,
@@ -713,7 +737,10 @@
    "bopd": 72.5,
    "water": 290.1,
    "wc": 80.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 70.7,
+   "oil_diff": 1.8,
+   "comparison": "▲ صعود +1.8"
   },
   {
    "rank": 10,
@@ -724,7 +751,10 @@
    "bopd": 68.9,
    "water": 281.8,
    "wc": 80.4,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 68.9,
+   "oil_diff": 0.0,
+   "comparison": "■ تساوي"
   },
   {
    "rank": 11,
@@ -735,7 +765,10 @@
    "bopd": 68.6,
    "water": 58.5,
    "wc": 46.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 64.8,
+   "oil_diff": 3.8,
+   "comparison": "▲ صعود +3.8"
   },
   {
    "rank": 12,
@@ -746,7 +779,10 @@
    "bopd": 68.2,
    "water": 445.7,
    "wc": 86.7,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 70.7,
+   "oil_diff": -2.5,
+   "comparison": "▼ نزول -2.5"
   },
   {
    "rank": 13,
@@ -757,7 +793,10 @@
    "bopd": 63.9,
    "water": 202.3,
    "wc": 76.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 63.8,
+   "oil_diff": 0.1,
+   "comparison": "▲ صعود +0.1"
   },
   {
    "rank": 14,
@@ -768,7 +807,10 @@
    "bopd": 62.9,
    "water": 330.4,
    "wc": 84.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 65.5,
+   "oil_diff": -2.6,
+   "comparison": "▼ نزول -2.6"
   },
   {
    "rank": 15,
@@ -779,7 +821,10 @@
    "bopd": 61.7,
    "water": 119.8,
    "wc": 66.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 75.0,
+   "oil_diff": -13.3,
+   "comparison": "▼ نزول -13.3"
   },
   {
    "rank": 16,
@@ -790,7 +835,10 @@
    "bopd": 56.6,
    "water": 1075.2,
    "wc": 95.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 56.7,
+   "oil_diff": -0.1,
+   "comparison": "▼ نزول -0.1"
   },
   {
    "rank": 17,
@@ -801,7 +849,10 @@
    "bopd": 49.1,
    "water": 126.4,
    "wc": 72.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 47.9,
+   "oil_diff": 1.2,
+   "comparison": "▲ صعود +1.2"
   },
   {
    "rank": 18,
@@ -812,7 +863,10 @@
    "bopd": 48.3,
    "water": 181.6,
    "wc": 79.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 48.2,
+   "oil_diff": 0.1,
+   "comparison": "▲ صعود +0.1"
   },
   {
    "rank": 19,
@@ -823,7 +877,10 @@
    "bopd": 42.7,
    "water": 52.1,
    "wc": 55.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 40.4,
+   "oil_diff": 2.3,
+   "comparison": "▲ صعود +2.3"
   },
   {
    "rank": 20,
@@ -834,7 +891,10 @@
    "bopd": 40.8,
    "water": 7.6,
    "wc": 15.7,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 34.0,
+   "oil_diff": 6.8,
+   "comparison": "▲ صعود +6.8"
   },
   {
    "rank": 21,
@@ -845,7 +905,10 @@
    "bopd": 38.3,
    "water": 7.6,
    "wc": 16.7,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 37.8,
+   "oil_diff": 0.5,
+   "comparison": "▲ صعود +0.5"
   },
   {
    "rank": 22,
@@ -856,7 +919,10 @@
    "bopd": 34.7,
    "water": 29.5,
    "wc": 46.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 26.2,
+   "oil_diff": 8.5,
+   "comparison": "▲ صعود +8.5"
   },
   {
    "rank": 23,
@@ -867,7 +933,10 @@
    "bopd": 32.8,
    "water": 245.3,
    "wc": 88.2,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 41.0,
+   "oil_diff": -8.2,
+   "comparison": "▼ نزول -8.2"
   },
   {
    "rank": 24,
@@ -878,7 +947,10 @@
    "bopd": 30.9,
    "water": 5.4,
    "wc": 14.7,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 28.0,
+   "oil_diff": 2.9,
+   "comparison": "▲ صعود +2.9"
   },
   {
    "rank": 25,
@@ -889,7 +961,10 @@
    "bopd": 30.9,
    "water": 72.0,
    "wc": 70.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 30.8,
+   "oil_diff": 0.1,
+   "comparison": "▲ صعود +0.1"
   },
   {
    "rank": 26,
@@ -900,7 +975,10 @@
    "bopd": 29.9,
    "water": 9.4,
    "wc": 24.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 29.5,
+   "oil_diff": 0.4,
+   "comparison": "▲ صعود +0.4"
   },
   {
    "rank": 27,
@@ -911,7 +989,10 @@
    "bopd": 28.8,
    "water": 140.6,
    "wc": 83.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 25.4,
+   "oil_diff": 3.4,
+   "comparison": "▲ صعود +3.4"
   },
   {
    "rank": 28,
@@ -922,7 +1003,10 @@
    "bopd": 28.4,
    "water": 26.2,
    "wc": 48.0,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 28.3,
+   "oil_diff": 0.1,
+   "comparison": "▲ صعود +0.1"
   },
   {
    "rank": 29,
@@ -933,7 +1017,10 @@
    "bopd": 26.8,
    "water": 200.0,
    "wc": 88.2,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 30.6,
+   "oil_diff": -3.8,
+   "comparison": "▼ نزول -3.8"
   },
   {
    "rank": 30,
@@ -944,7 +1031,10 @@
    "bopd": 26.6,
    "water": 21.8,
    "wc": 45.1,
-   "status": "Producer"
+   "status": "Producer",
+   "compared_bopd": 20.5,
+   "oil_diff": 6.1,
+   "comparison": "▲ صعود +6.1"
   }
  ],
  "wells": [

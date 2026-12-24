@@ -1551,20 +1551,27 @@ function viewTop30() {
   const rows = [...(DATA.top30 || [])].sort((a, b) => (a.rank || 0) - (b.rank || 0));
   const total = totalsFor(rows.map((w) => ({
     bfpd: w.bfpd, bopd: w.bopd, water: w.water })));
-  const body = rows.map((w) => `<tr class="${w.local_name ? "clickable" : ""}"${w.local_name ? ` data-well="${esc(w.local_name)}"` : ""}>
+  const body = rows.map((w) => {
+    const d = (typeof w.oil_diff === "number") ? Math.round(w.oil_diff * 10) / 10 : null;
+    const cmp = d === null ? "—" : d > 0 ? `▲ +${fmt(d)}` : d < 0 ? `▼ ${fmt(d)}` : "■ 0.0";
+    const cls = d === null ? "" : d > 0 ? "cmp-up" : d < 0 ? "cmp-down" : "cmp-flat";
+    return `<tr class="${w.local_name ? "clickable" : ""}"${w.local_name ? ` data-well="${esc(w.local_name)}"` : ""}>
       <td>${w.rank}</td>
       <td class="well">${esc(w.name)}</td>
       <td class="num">${fmt(w.bfpd)}</td>
       <td class="num"><b>${fmt(w.bopd)}</b></td>
+      <td class="num ${cls}">${cmp}</td>
       <td class="num">${fmt(w.water)}</td>
       <td class="num">${w.wc === null ? "—" : fmt(w.wc) + "%"}</td>
       <td>${esc(w.status || "—")}</td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
   return `<h2 class="section">أفضل 30 بئر — ${rows.length} بئر</h2>
-  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت وكاملة على بعضها من غير تصنيف محطة 2 ومحطة 3.</p>
+  <p class="note">قائمة أفضل 30 بئر من تطبيق Scimitar الأصلي، بيانات ${esc(DATA.meta.data_date_ar)}، مرتبة بصافي الزيت وكاملة على بعضها من غير تصنيف محطة 2 ومحطة 3. مقارنة الزيت قصاد اليوم اللي قبله: ▲ صعود، ▼ نزول، ■ تساوي.</p>
   <div class="table-wrap" style="margin-top:1rem"><table>
     <thead><tr><th>الترتيب</th><th>البئر</th>
       <th class="num">الجروس BFPD</th><th class="num">صافي الزيت BOPD</th>
+      <th class="num">مقارنة الزيت</th>
       <th class="num">المياه</th><th class="num">الواتر كات</th><th>الحالة</th></tr></thead>
     <tbody>${body}</tbody></table></div>
   ${partitionBlock("إجمالي أفضل 30 بئر على بعضهم", total, "all")}`;
