@@ -1,4 +1,4 @@
-const CACHE = "cpf2-station-v2-dashboard";
+const CACHE = "cpf2-station-v3-dashboard";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });
