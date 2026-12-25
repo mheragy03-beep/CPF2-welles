@@ -30,27 +30,39 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font-family:inherit;cursor:pointer;min-height:44px}
 .num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
-.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 10px 34px}
 
-/* ===== home ===== */
-.intro{background:var(--green);color:#fff;border-radius:18px;padding:20px 18px;box-shadow:var(--shadow)}
-.intro h1{margin:0;font-size:clamp(24px,5vw,36px);font-weight:900;line-height:1.25}
-.intro p{margin:6px 0 0;color:#d7ecd9;font-size:15.5px;font-weight:700;line-height:1.7}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
-.flow span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 13px;font-weight:800;font-size:14px}
-.flow i{font-style:normal;color:#bfe3c6;font-weight:900}
-h2.sec{font-size:20px;font-weight:900;margin:24px 2px 12px;color:var(--green)}
-@media (prefers-color-scheme:dark){h2.sec{color:#7fd6a0}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.tank-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);text-align:right;padding:0;width:100%;color:var(--ink)}
-.tank-card:active{transform:scale(.99)}
-.tank-card img{width:100%;height:230px;object-fit:contain;display:block;background:#fff;border-bottom:1px solid var(--line)}
-.tank-card .body{padding:12px 16px 14px}
-.tank-card h3{margin:0;font-size:20px;font-weight:900}
-.tank-card .tag{color:var(--green2);font-weight:800;font-size:14px;direction:ltr;text-align:right}
-.tank-card p{margin:6px 0 0;color:var(--muted);font-size:14.5px;font-weight:700;line-height:1.7}
-.tank-card .go{margin-top:10px;display:inline-block;background:var(--soft);color:var(--green);font-weight:900;border-radius:999px;padding:5px 16px;font-size:14px}
-@media (prefers-color-scheme:dark){.tank-card .go{color:#8fe0ae}}
+/* ===== dashboard home ===== */
+.dash-head{background:var(--green);color:#fff;border-radius:16px;padding:13px 16px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dash-head h1{margin:0;font-size:clamp(23px,5vw,32px);font-weight:900;line-height:1.2}
+.dash-head p{margin:2px 0 0;color:#d7ecd9;font-size:13.5px;font-weight:700;line-height:1.55}
+.dash-badge{flex:0 0 auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:7px 14px;text-align:center}
+.dash-badge b{display:block;font-size:24px;font-weight:900;line-height:1}
+.dash-badge small{font-size:12px;font-weight:800;color:#d7ecd9}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px 6px;text-align:center;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:19px;font-weight:900;color:var(--green);line-height:1.15}
+@media (prefers-color-scheme:dark){.kpi b{color:#8fe0ae}}
+.kpi small{color:var(--muted);font-weight:800;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:12px}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tank-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent,var(--green2));border-radius:15px;overflow:hidden;box-shadow:var(--shadow);text-align:right;padding:0;width:100%;color:var(--ink);display:flex;flex-direction:column}
+.tank-card:active{transform:scale(.985)}
+.tank-card img{width:100%;height:66px;object-fit:contain;display:block;background:#fff;border-bottom:1px solid var(--line)}
+@media (min-width:700px){.tank-card img{height:104px}}
+.tank-card .body{padding:8px 11px 10px;display:block;flex:1}
+.tank-card .tag{color:var(--green2);font-weight:800;font-size:10.5px;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tank-card h3{margin:1px 0 5px;font-size:17px;font-weight:900;line-height:1.3;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tank-card h3 .arr{color:var(--accent,var(--green2));font-size:18px}
+.metric{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:var(--muted);line-height:1.65;border-top:1px dashed var(--line)}
+.metric b{color:var(--ink);font-weight:900;white-space:nowrap}
+.flow-card{background:var(--soft);border:1px solid var(--line);border-top:5px solid var(--green);border-radius:15px;box-shadow:var(--shadow);padding:11px 13px;color:var(--ink)}
+.flow-card h3{margin:0 0 7px;font-size:16px;font-weight:900;color:var(--green)}
+@media (prefers-color-scheme:dark){.flow-card h3{color:#8fe0ae}}
+.flow-card .frow{font-size:12.5px;font-weight:800;line-height:1.9;color:var(--muted)}
+.flow-card .frow b{color:var(--ink)}
+.flow-card .frow i{font-style:normal;color:var(--green2);font-weight:900}
 
 /* ===== tank page ===== */
 .hidden{display:none!important}
@@ -99,8 +111,6 @@ tr.hl-teal td{background:#e0f2f1} tr.hl-teal td:first-child{color:#0d7a6e;font-w
 .zoom .bar{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:rgba(8,20,12,.9)}
 .zoom .bar button{flex:1;background:#fff;border:none;border-radius:12px;font-weight:900;font-size:16px;padding:10px;color:#14532d}
 @media (max-width:520px){
-  .grid{grid-template-columns:1fr}
-  .tank-card img{height:210px}
   table{font-size:15px} th,td{padding:9px 10px}
   td.v,th.v{white-space:normal}
   .chip{min-width:calc(50% - 6px);flex:1}
@@ -334,20 +344,38 @@ var app = document.getElementById("app");
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 
 function home(){
+  var ACCENT = ["#c0272d","#145da0","#0d7a6e","#6d28a8","#b26a00","#1d6b3c","#8a6100"];
+  var DASH = {
+    "separator":[["الهاي هاي","240 سم"],["كنترول الزيت","90 سم"]],
+    "free-water":[["السعة","160 م³"],["كل متر","17.05 م³"]],
+    "skim":[["وير خروج المياه","100 سم"],["كل متر","17.05 م³"]],
+    "surge":[["السعة","160 م³"],["كل متر","17.05 م³"]],
+    "treating":[["السعة","499.20 م³"],["كل متر","51.2 م³"]],
+    "storage-a":[["بلف العينة","200"],["ليزر التحميل","270 سم"]],
+    "storage-b":[["بلف العينة","150"],["ليزر التحميل","150 سم"]]
+  };
   var cards = TANKS.map(function(t,i){
-    return '<button class="tank-card" type="button" data-open="'+i+'">'
+    var ms = (DASH[t.id]||[]).map(function(m){
+      return '<span class="metric"><span>'+esc(m[0])+'</span><b class="num">'+esc(m[1])+'</b></span>';
+    }).join("");
+    return '<button class="tank-card" type="button" data-open="'+i+'" style="--accent:'+ACCENT[i%ACCENT.length]+'" aria-label="افتح شرح '+esc(t.ar)+'">'
       + '<img src="'+t.img+'" alt="رسمة '+esc(t.ar)+'">'
-      + '<span class="body" style="display:block"><span class="tag">'+esc(t.en)+'</span>'
-      + '<h3>'+esc(t.ar)+'</h3><p>'+esc(t.short)+'</p>'
-      + '<span class="go">افتح الشرح ←</span></span></button>';
+      + '<span class="body"><span class="tag">'+esc(t.en)+'</span>'
+      + '<h3>'+esc(t.ar)+'<span class="arr">←</span></h3>'+ms+'</span></button>';
   }).join("");
+  var flowCard = '<div class="flow-card"><h3>مسار المحطة</h3>'
+    + '<div class="frow"><b>الزيت:</b> السبريتور <i>←</i> الفري ووتر <i>←</i> التريتينج <i>←</i> الاستورج A وB</div>'
+    + '<div class="frow"><b>المياه:</b> السكيم A وB <i>←</i> السيرج</div>'
+    + '<div class="frow">المستويات بالمليمتر والسنتي، زي <b class="num">900 مم = 90 سم</b></div></div>';
   app.innerHTML =
-    '<div class="intro"><h1>شرح المحطة</h1>'
-    + '<p>كل تنك في صفحة لوحده: الرسمة الملونة، وتحتّها جدول المستويات والحجوم والشرح. دوس على أي تنك. والمستويات مكتوبة بالمليمتر والسنتي مع بعض على الرسمة وفي الجدول، زي 900 مم = 90 سم.</p>'
-    + '<div class="flow"><span>السبريتور</span><i>←</i><span>الفري ووتر</span><i>←</i><span>التريتينج</span><i>←</i><span>الاستورج</span></div>'
-    + '<div class="flow"><span>المياه: السكيم</span><i>←</i><span>السيرج</span></div></div>'
-    + '<h2 class="sec">تنكات المحطة ('+TANKS.length+')</h2>'
-    + '<div class="grid">'+cards+'</div>';
+    '<div class="dash-head"><div><h1>شرح المحطة</h1>'
+    + '<p>داشبورد تنكات المحطة — دوس على أي كارت يفتح رسمته وجدول شرحه.</p></div>'
+    + '<div class="dash-badge"><b class="num">'+TANKS.length+'</b><small>تنكات</small></div></div>'
+    + '<div class="kpis">'
+    + '<div class="kpi"><b class="num">7</b><small>تنكات في الداشبورد</small></div>'
+    + '<div class="kpi"><b class="num">5</b><small>في مسار الزيت</small></div>'
+    + '<div class="kpi"><b class="num">2</b><small>في مسار المياه</small></div></div>'
+    + '<div class="grid">'+cards+flowCard+'</div>';
   bindOpen();
   window.scrollTo(0,0);
 }
