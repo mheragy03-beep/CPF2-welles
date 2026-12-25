@@ -64,6 +64,36 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 .flow-card .frow b{color:var(--ink)}
 .flow-card .frow i{font-style:normal;color:var(--green2);font-weight:900}
 
+
+/* ===== animated levels page ===== */
+.levels-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+@media (min-width:760px){.levels-grid{grid-template-columns:1fr 1fr}}
+.level-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px 14px}
+.level-card h3{margin:0;font-size:20px;font-weight:900}
+.level-card .en{color:var(--green2);font-weight:800;font-size:12.5px;direction:ltr;text-align:right}
+.tank-svg{width:100%;height:auto;display:block}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.readout .ro{background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center}
+.readout .ro b{display:block;font-size:19px;font-weight:900;color:var(--green);line-height:1.2}
+@media (prefers-color-scheme:dark){.readout .ro b{color:#8fe0ae}}
+.readout .ro small{color:var(--muted);font-weight:800;font-size:11.5px}
+input[type=range].lvl{width:100%;height:38px;accent-color:var(--green2);cursor:pointer}
+.lvl-row{display:flex;gap:8px;align-items:center}
+.lvl-row input[type=number]{width:92px;padding:9px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-weight:900;font-size:16px;text-align:center;background:var(--card);color:var(--ink)}
+.lvl-note{color:var(--muted);font-weight:800;font-size:13px;line-height:1.8;margin-top:4px}
+.ab-toggle{display:flex;gap:8px;margin-top:8px}
+.ab-toggle button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:8px;font-weight:900;font-size:15px}
+.ab-toggle button.on{background:var(--green);border-color:var(--green);color:#fff}
+.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-top:14px}
+.calc h3{margin:0 0 10px;font-size:19px;font-weight:900;color:var(--green)}
+@media (prefers-color-scheme:dark){.calc h3{color:#8fe0ae}}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calc label{font-weight:800;font-size:13px;color:var(--muted);display:block}
+.calc input{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-weight:900;font-size:16px;text-align:center;background:var(--card);color:var(--ink)}
+.calc-out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.apply-btn{width:100%;margin-top:10px;background:var(--green);color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;font-size:16px}
+.levels-btn{width:100%;margin-top:8px;background:var(--green);color:#fff;border:none;border-radius:11px;padding:9px;font-weight:900;font-size:14.5px}
+
 /* ===== tank page ===== */
 .hidden{display:none!important}
 .back{background:var(--card);border:1.5px solid var(--line);color:var(--green);border-radius:999px;padding:8px 20px;font-weight:900;font-size:16px;box-shadow:var(--shadow)}
@@ -366,7 +396,8 @@ function home(){
   var flowCard = '<div class="flow-card"><h3>مسار المحطة</h3>'
     + '<div class="frow"><b>الزيت:</b> السبريتور <i>←</i> الفري ووتر <i>←</i> التريتينج <i>←</i> الاستورج A وB</div>'
     + '<div class="frow"><b>المياه:</b> السكيم A وB <i>←</i> السيرج</div>'
-    + '<div class="frow">المستويات بالمليمتر والسنتي، زي <b class="num">900 مم = 90 سم</b></div></div>';
+    + '<div class="frow">المستويات بالمليمتر والسنتي، زي <b class="num">900 مم = 90 سم</b></div>'
+    + '<button class="levels-btn" type="button" id="levelsBtn">المستويات المتحركة: الاستورج والتريتينج ←</button></div>';
   app.innerHTML =
     '<div class="dash-head"><div><h1>شرح المحطة</h1>'
     + '<p>داشبورد تنكات المحطة — دوس على أي كارت يفتح رسمته وجدول شرحه.</p></div>'
@@ -377,6 +408,7 @@ function home(){
     + '<div class="kpi"><b class="num">2</b><small>في مسار المياه</small></div></div>'
     + '<div class="grid">'+cards+flowCard+'</div>';
   bindOpen();
+  document.getElementById("levelsBtn").addEventListener("click", function(){ location.hash = "levels"; });
   window.scrollTo(0,0);
 }
 
@@ -421,6 +453,202 @@ function tankPage(i){
   window.scrollTo(0,0);
 }
 
+
+/* ===== animated levels: storage + treating ===== */
+var LV = { storage: 270, treating: 515, ab: "A" };
+var LV_MAX = 975, LV_K = 51.2;
+function lvY(cm){ return 382 - (cm / LV_MAX) * 338; }
+function lvVol(cm){ return cm / 100 * LV_K; }
+function fmt(n,d){ return n.toFixed(d === undefined ? 2 : d); }
+function tankSVG(kind){
+  var cm = LV[kind], y = lvY(cm);
+  var isS = kind === "storage";
+  var liquid1 = isS ? "#e8a33d" : "#2e9e8b", liquid2 = isS ? "#b26a00" : "#145da0", surf = isS ? "#f6c66b" : "#7fd8c4";
+  var valves = isS
+    ? [[100,90],[150,110],[200,210],[250,310],[300,410],[350,510]]
+    : [[100,215],[150,315],[200,415],[250,515],[300,615],[350,715],[400,815],[450,915]];
+  var marks = "";
+  // scale ticks every 100 cm with volume, minor every 10 cm
+  for (var c = 0; c <= 900; c += 100){
+    var ty = lvY(c);
+    marks += '<line x1="258" y1="'+ty+'" x2="272" y2="'+ty+'" stroke="#5a6d5e" stroke-width="1.6"/>'
+      + '<text x="276" y="'+(ty+4)+'" font-size="11" font-weight="700" fill="#5a6d5e">'+c+'</text>'
+      + '<text x="276" y="'+(ty+16)+'" font-size="9.5" fill="#8aa48e">'+fmt(lvVol(c),1)+' م³</text>';
+  }
+  for (var m = 10; m < 975; m += 10){
+    if (m % 100 === 0) continue;
+    var my = lvY(m);
+    marks += '<line x1="264" y1="'+my+'" x2="272" y2="'+my+'" stroke="#b9cdb9" stroke-width="1"/>';
+  }
+  marks += '<line x1="258" y1="'+lvY(975)+'" x2="272" y2="'+lvY(975)+'" stroke="#5a6d5e" stroke-width="1.6"/>'
+    + '<text x="276" y="'+(lvY(975)+4)+'" font-size="11" font-weight="700" fill="#5a6d5e">975</text>'
+    + '<text x="276" y="'+(lvY(975)+16)+'" font-size="9.5" fill="#8aa48e">499.20 م³</text>';
+  // valves on the left shell
+  valves.forEach(function(v){
+    var vy = lvY(v[1]);
+    var sample = isS && ((LV.ab === "A" && v[0] === 200) || (LV.ab === "B" && v[0] === 150));
+    marks += '<line x1="52" y1="'+vy+'" x2="74" y2="'+vy+'" stroke="'+(sample ? "#b26a00" : "#46604d")+'" stroke-width="5" stroke-linecap="round"/>'
+      + '<circle cx="48" cy="'+vy+'" r="7" fill="none" stroke="'+(sample ? "#b26a00" : "#46604d")+'" stroke-width="3"/>'
+      + '<line x1="42" y1="'+vy+'" x2="54" y2="'+vy+'" stroke="'+(sample ? "#b26a00" : "#46604d")+'" stroke-width="2.4"/>'
+      + '<line x1="48" y1="'+(vy-6)+'" x2="48" y2="'+(vy+6)+'" stroke="'+(sample ? "#b26a00" : "#46604d")+'" stroke-width="2.4"/>'
+      + '<text x="38" y="'+(vy+4)+'" font-size="11.5" font-weight="900" text-anchor="end" fill="'+(sample ? "#b26a00" : "#46604d")+'">'+v[0]+'</text>';
+  });
+  // special lines
+  function hline(cm2,color,label,dy){
+    var ly = lvY(cm2);
+    return '<line x1="74" y1="'+ly+'" x2="252" y2="'+ly+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="7 5"/>'
+      + '<text x="248" y="'+(ly+(dy||-5))+'" font-size="11" font-weight="900" text-anchor="end" fill="'+color+'">'+label+'</text>';
+  }
+  if (isS){
+    marks += hline(955,"#c0272d","هاي ليفيل 955");
+    marks += hline(LV.ab === "A" ? 270 : 150,"#6d28a8","ليزر التحميل "+(LV.ab === "A" ? 270 : 150));
+    marks += hline(15,"#145da0","سحب رسيكل 15",14);
+  } else {
+    marks += hline(955,"#c0272d","هاي ليفيل 955");
+    marks += hline(925,"#145da0","وير أوفر فلو 925",15);
+    marks += hline(120,"#46604d","الداخل 120");
+    marks += hline(52.9,"#145da0","خروج المياه 52.9",15);
+  }
+  // ladder rungs
+  var ladder = "";
+  for (var ly2 = 70; ly2 <= 370; ly2 += 22){
+    ladder += '<line x1="238" y1="'+ly2+'" x2="252" y2="'+ly2+'" stroke="#7d9683" stroke-width="2.4"/>';
+  }
+  return '<svg class="tank-svg" viewBox="0 0 330 430" role="img" aria-label="رسمة '+(isS ? "الاستورج" : "التريتينج")+' بمستوى متحرك">'
+    + '<defs>'
+    + '<linearGradient id="shell-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="#9db8a4"/><stop offset=".18" stop-color="#e6efe7"/><stop offset=".45" stop-color="#c3d6c7"/><stop offset=".78" stop-color="#8fae97"/><stop offset="1" stop-color="#6f8f79"/></linearGradient>'
+    + '<linearGradient id="liq-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="'+liquid2+'"/><stop offset=".35" stop-color="'+liquid1+'"/><stop offset="1" stop-color="'+liquid2+'"/></linearGradient>'
+    + '<clipPath id="clip-'+kind+'"><path d="M74 58 L74 382 A89 16 0 0 0 252 382 L252 58 A89 16 0 0 1 74 58 Z"/></clipPath>'
+    + '</defs>'
+    // ground + shadow
+    + '<ellipse cx="163" cy="404" rx="112" ry="10" fill="rgba(20,60,35,.18)"/>'
+    + '<rect x="34" y="402" width="262" height="5" rx="2.5" fill="#b9cdb9"/>'
+    // inlet pipe over the roof
+    + '<path d="M120 8 L120 34 Q120 44 132 44 L150 44" fill="none" stroke="#46604d" stroke-width="9" stroke-linecap="round"/>'
+    + '<rect x="108" y="2" width="24" height="9" rx="3" fill="#46604d"/>'
+    // vent on roof
+    + '<path d="M205 30 L205 16" stroke="#46604d" stroke-width="7" stroke-linecap="round"/><path d="M193 16 Q205 4 217 16" fill="none" stroke="#46604d" stroke-width="5" stroke-linecap="round"/>'
+    // tank shell
+    + '<path d="M74 58 L74 382 A89 16 0 0 0 252 382 L252 58 A89 16 0 0 1 74 58 Z" fill="url(#shell-'+kind+')" stroke="#46604d" stroke-width="2.5"/>'
+    // liquid
+    + '<g clip-path="url(#clip-'+kind+')">'
+    + '<rect x="74" y="'+y+'" width="178" height="'+(398-y)+'" fill="url(#liq-'+kind+')" opacity=".88" style="transition:y .35s ease,height .35s ease"/>'
+    + '<ellipse cx="163" cy="'+y+'" rx="89" ry="13" fill="'+surf+'" opacity=".95" style="transition:cy .35s ease"/>'
+    // shell horizontal seams
+    + [140,220,300].map(function(sy){ return '<path d="M74 '+sy+' A89 13 0 0 0 252 '+sy+'" fill="none" stroke="rgba(70,96,77,.35)" stroke-width="2"/>'; }).join("")
+    // vertical highlight
+    + '<rect x="98" y="52" width="20" height="338" fill="rgba(255,255,255,.28)"/>'
+    + '</g>'
+    // roof ellipse
+    + '<ellipse cx="163" cy="58" rx="89" ry="16" fill="#d9e7db" stroke="#46604d" stroke-width="2.5"/>'
+    + '<ellipse cx="163" cy="58" rx="34" ry="7" fill="#b9cdb9" stroke="#46604d" stroke-width="2"/>'
+    // bottom outlet pipe
+    + '<path d="M163 396 L163 414 L120 414" fill="none" stroke="#46604d" stroke-width="9" stroke-linecap="round"/>'
+    + '<circle cx="163" cy="405" r="7" fill="none" stroke="#46604d" stroke-width="3"/>'
+    // ladder
+    + '<line x1="238" y1="58" x2="238" y2="382" stroke="#7d9683" stroke-width="3"/>'
+    + '<line x1="252" y1="58" x2="252" y2="382" stroke="#7d9683" stroke-width="3"/>' + ladder
+    + marks
+    // level pointer
+    + '<path d="M252 '+y+' L266 '+(y-7)+' L266 '+(y+7)+' Z" fill="#c0272d" style="transition:all .35s ease"/>'
+    + '</svg>';
+}
+function lvCard(kind){
+  var isS = kind === "storage", cm = LV[kind];
+  var note = "";
+  if (isS){
+    note = LV.ab === "A"
+      ? "استورج A: بلف العينة 200 (210 سم)، ليزر التحميل 270 سم، والسحب بيقطع على 140 متر."
+      : "استورج B: بلف العينة 150 (110 سم)، ليزر التحميل 150 سم، وانتهاء السحب على 75 متر.";
+  } else {
+    var vs = [[100,215],[150,315],[200,415],[250,515],[300,615],[350,715],[400,815],[450,915]];
+    var below = null, above = null;
+    vs.forEach(function(v){ if (v[1] <= cm) below = v; if (v[1] > cm && !above) above = v; });
+    note = "أقرب بلف تحت المستوى: " + (below ? "بلف "+below[0]+" على "+below[1]+" سم" : "مفيش")
+      + " — وأقرب بلف فوقه: " + (above ? "بلف "+above[0]+" على "+above[1]+" سم" : "مفيش") + ".";
+  }
+  return '<section class="level-card"><h3>'+(isS ? "الاستورج" : "التريتينج")+'</h3>'
+    + '<div class="en">'+(isS ? "STORAGE TRAIN "+LV.ab : "TREATING TRAIN A & B")+'</div>'
+    + (isS ? '<div class="ab-toggle"><button type="button" data-ab="A" class="'+(LV.ab==="A"?"on":"")+'">استورج A</button><button type="button" data-ab="B" class="'+(LV.ab==="B"?"on":"")+'">استورج B</button></div>' : "")
+    + '<div id="svg-'+kind+'">'+tankSVG(kind)+'</div>'
+    + '<div class="readout">'
+    + '<div class="ro"><b class="num" id="cm-'+kind+'">'+cm+' سم</b><small>المقاس</small></div>'
+    + '<div class="ro"><b class="num" id="vol-'+kind+'">'+fmt(lvVol(cm))+' م³</b><small>الحجم</small></div>'
+    + '<div class="ro"><b class="num" id="pct-'+kind+'">'+fmt(cm/LV_MAX*100,1)+'%</b><small>من السعة 499.20 م³</small></div>'
+    + '</div>'
+    + '<div class="lvl-row"><input class="lvl" type="range" id="rng-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="مستوى '+(isS?"الاستورج":"التريتينج")+' بالسم">'
+    + '<input type="number" id="num-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="المقاس بالسم"></div>'
+    + '<div class="lvl-note">التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
+    + '</section>';
+}
+function lvUpdate(kind, cm){
+  cm = Math.max(0, Math.min(LV_MAX, Math.round(+cm || 0)));
+  LV[kind] = cm;
+  document.getElementById("svg-"+kind).innerHTML = tankSVG(kind);
+  document.getElementById("cm-"+kind).textContent = cm + " سم";
+  document.getElementById("vol-"+kind).textContent = fmt(lvVol(cm)) + " م³";
+  document.getElementById("pct-"+kind).textContent = fmt(cm/LV_MAX*100,1) + "%";
+  document.getElementById("rng-"+kind).value = cm;
+  document.getElementById("num-"+kind).value = cm;
+  var card = document.getElementById("svg-"+kind).closest(".level-card");
+  var noteEl = card.querySelector(".lvl-note");
+  if (kind === "treating"){
+    var vs = [[100,215],[150,315],[200,415],[250,515],[300,615],[350,715],[400,815],[450,915]];
+    var below = null, above = null;
+    vs.forEach(function(v){ if (v[1] <= cm) below = v; if (v[1] > cm && !above) above = v; });
+    noteEl.textContent = "التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. أقرب بلف تحت المستوى: "
+      + (below ? "بلف "+below[0]+" على "+below[1]+" سم" : "مفيش")
+      + " — وأقرب بلف فوقه: " + (above ? "بلف "+above[0]+" على "+above[1]+" سم" : "مفيش") + ".";
+  }
+}
+function levelsPage(){
+  app.innerHTML =
+    '<button class="back" type="button" id="backBtn">→ الداشبورد</button>'
+    + '<div class="banner"><div class="en">STORAGE & TREATING LEVELS</div><div class="ar">المستويات المتحركة — الاستورج والتريتينج</div></div>'
+    + '<div class="levels-grid">' + lvCard("storage") + lvCard("treating") + '</div>'
+    + '<section class="calc"><h3>تست الجروس والحمولات</h3>'
+    + '<div class="calc-grid">'
+    + '<label>الجروس م³/ساعة<input type="number" id="calcGross" step="0.01" value="50.79"></label>'
+    + '<label>عدد الساعات<input type="number" id="calcHours" step="0.25" value="3"></label>'
+    + '<label>الحمولات م³<input type="number" id="calcLoad" step="1" value="225"></label>'
+    + '</div><div class="calc-out">'
+    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcGrossVol">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">حجم الجروس م³</small></div>'
+    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcNet">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">الصافي بعد الحمولات م³</small></div>'
+    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcCm">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">يعادل سم على تنك واحد</small></div>'
+    + '</div>'
+    + '<button class="apply-btn" type="button" id="calcApply">طبّق الصافي على مستوى الاستورج</button>'
+    + '<div class="lvl-note">الصافي = الجروس × الساعات − الحمولات. وكل 51.2 م³ = 100 سم على التنك الواحد، وكل 5.12 م³ = 10 سم.</div>'
+    + '</section>';
+  document.getElementById("backBtn").addEventListener("click", function(){ location.hash = ""; });
+  ["storage","treating"].forEach(function(kind){
+    document.getElementById("rng-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
+    document.getElementById("num-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
+  });
+  var abBtns = app.querySelectorAll("[data-ab]");
+  for (var i = 0; i < abBtns.length; i++){
+    abBtns[i].addEventListener("click", function(){ LV.ab = this.getAttribute("data-ab"); levelsPage(); });
+  }
+  function calc(){
+    var g = +document.getElementById("calcGross").value || 0;
+    var h = +document.getElementById("calcHours").value || 0;
+    var l = +document.getElementById("calcLoad").value || 0;
+    var gv = g * h, net = gv - l;
+    document.getElementById("calcGrossVol").textContent = fmt(gv) + " م³";
+    document.getElementById("calcNet").textContent = fmt(net) + " م³";
+    document.getElementById("calcCm").textContent = fmt(net / LV_K * 100, 1) + " سم";
+    return net;
+  }
+  ["calcGross","calcHours","calcLoad"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", calc);
+  });
+  calc();
+  document.getElementById("calcApply").addEventListener("click", function(){
+    lvUpdate("storage", LV.storage + calc() / LV_K * 100);
+    window.scrollTo(0,0);
+  });
+  window.scrollTo(0,0);
+}
+
 function bindOpen(){
   var btns = app.querySelectorAll("[data-open]");
   for (var k=0;k<btns.length;k++){
@@ -449,6 +677,7 @@ zoomImg.addEventListener("click", function(){
 
 function route(){
   var id = location.hash.replace("#","");
+  if (id === "levels"){ levelsPage(); return; }
   for (var i=0;i<TANKS.length;i++){ if (TANKS[i].id === id){ tankPage(i); return; } }
   home();
 }
