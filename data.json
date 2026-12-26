@@ -3,10 +3,10 @@
   "title": "تطبيق آبار CPF2 و CPF-3",
   "data_date": "2026-12-25",
   "data_date_ar": "25 ديسمبر 2026",
-  "generated_at": "2026-12-26T19:43:51+02:00",
+  "generated_at": "2026-12-26T20:03:15+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر وبلوكات الآبار ومجموعات التنكات من تطبيق Scimitar الأصلي قراءة فقط",
   "top30_date": "2026-12-25",
-  "counting_note": "حساب CPF2 على آبار المحطة الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 68 = 27 محطة CPF2 + 41 CPF-3 (East ‏14 منهم CSS-327 وCSS-322، وWest ‏27). CSS-327 وCSS-322 East ومتحولين افتراضيًا على محطة 3 بتصحيح المستخدم 2026-12-20 زي الداخلي، فبرّه قوة محطة 2 الحالية وداخلين كامل القوة؛ وأي رجوع أو تحويل بعد كده محلي على جهاز اللي داس بس. زرار «على حوض» جنب كل آبار محطة 2 بس في جميع الآبار: الدوس يخفي البئر من جميع الآبار ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة وكامل قوتها والتحميل، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. آبار الأحواض الافتراضية IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض من أول فتح. أي بئر واقفة (جروسها صفر في البيانات أو إيقاف باختيار المستخدم) مخصومة من القوة بجروسها وزيتها، و«تشغيل» يرجّعها. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع. وIS-7 وIS-121 آبار متابعة بس، ظاهرين في صفحة المتابعة والبحث وبرّه حساب المحطة وجميع الآبار وقوة المحطة والتحميل. برتشن البلوكات ومجموعات التنكات أقسام عرض منفصلة برّه قوة المحطة والتحميل؛ الشغالة حاليًا في البلوكات بس اللي Producer وآخر سجلها بتاريخ البيانات، والسجل القديم برّه الإنتاج الحالي.",
+  "counting_note": "حساب CPF2 على آبار المحطة الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 68 = 27 محطة CPF2 + 41 CPF-3 (East ‏14 منهم CSS-327 وCSS-322، وWest ‏27). CSS-327 وCSS-322 East ومتحولين افتراضيًا على محطة 3 بتصحيح المستخدم 2026-12-20 زي الداخلي، فبرّه قوة محطة 2 الحالية وداخلين كامل القوة؛ وأي رجوع أو تحويل بعد كده محلي على جهاز اللي داس بس. زرار «على حوض» جنب كل آبار محطة 2 بس في جميع الآبار: الدوس يخفي البئر من جميع الآبار ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة وكامل قوتها والتحميل، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. آبار الأحواض الافتراضية IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض من أول فتح. أي بئر واقفة (جروسها صفر في البيانات أو إيقاف باختيار المستخدم) مخصومة من القوة بجروسها وزيتها، و«تشغيل» يرجّعها. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع. وIS-7 وIS-121 آبار متابعة بس، ظاهرين في صفحة المتابعة والبحث وبرّه حساب المحطة وجميع الآبار وقوة المحطة والتحميل. برتشن البلوكات ومجموعات التنكات أقسام عرض منفصلة برّه قوة المحطة والتحميل؛ الشغالة حاليًا في البلوكات بس اللي Producer وآخر سجلها بتاريخ البيانات، والسجل القديم برّه الإنتاج الحالي. وISS-377 واقف WO بطلب المستخدم 2026-12-26: ظاهر في القوائم والبحث وصفحة البئر بلمبة حمرا وكلمة «واقف WO» وحالته الأصلية Producer باينة، لكنه مخصوم افتراضيًا بعدده وجروسه وصافي زيته من قوة المحطة الحالية وكامل القوة والتحميل وكل إجماليات West/CPF3/all66، وزرار «تشغيل» يرجّعه محليًا على جهاز اللي داس بس، والحالة ثابتة مع كل مزامنة/تصدير.",
   "transferred_count": 14
  },
  "groups": {
@@ -525,22 +525,22 @@
    "bopd_m3h": 0.27
   },
   "cpf3": {
-   "count": 27,
-   "bfpd": 2839.6,
-   "bopd": 501.7,
-   "water": 2337.9,
-   "wc": 82.3,
-   "bfpd_m3h": 18.81,
-   "bopd_m3h": 3.32
+   "count": 26,
+   "bfpd": 2579.1,
+   "bopd": 496.5,
+   "water": 2082.6,
+   "wc": 80.7,
+   "bfpd_m3h": 17.08,
+   "bopd_m3h": 3.29
   },
   "cpf3_srp": {
-   "count": 24,
-   "bfpd": 2691.7,
-   "bopd": 405.8,
-   "water": 2285.9,
-   "wc": 84.9,
-   "bfpd_m3h": 17.83,
-   "bopd_m3h": 2.69
+   "count": 23,
+   "bfpd": 2431.2,
+   "bopd": 400.6,
+   "water": 2030.6,
+   "wc": 83.5,
+   "bfpd_m3h": 16.1,
+   "bopd_m3h": 2.65
   },
   "east": {
    "count": 0,
@@ -552,22 +552,22 @@
    "bopd_m3h": 0.0
   },
   "west": {
-   "count": 27,
-   "bfpd": 2839.6,
-   "bopd": 501.7,
-   "water": 2337.9,
-   "wc": 82.3,
-   "bfpd_m3h": 18.81,
-   "bopd_m3h": 3.32
+   "count": 26,
+   "bfpd": 2579.1,
+   "bopd": 496.5,
+   "water": 2082.6,
+   "wc": 80.7,
+   "bfpd_m3h": 17.08,
+   "bopd_m3h": 3.29
   },
   "all66": {
-   "count": 54,
-   "bfpd": 6943.2,
-   "bopd": 1643.9,
-   "water": 5299.3,
-   "wc": 76.3,
-   "bfpd_m3h": 45.99,
-   "bopd_m3h": 10.89
+   "count": 53,
+   "bfpd": 6682.7,
+   "bopd": 1638.7,
+   "water": 5044.0,
+   "wc": 75.5,
+   "bfpd_m3h": 44.27,
+   "bopd_m3h": 10.85
   },
   "transferred": {
    "count": 14,
@@ -1247,7 +1247,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-24",
@@ -1452,7 +1455,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-30",
@@ -1657,7 +1663,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-34",
@@ -1862,7 +1871,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-35",
@@ -2067,7 +2079,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-50",
@@ -2272,7 +2287,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-52",
@@ -2477,7 +2495,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-53",
@@ -2682,7 +2703,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-155",
@@ -2887,7 +2911,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CS-18",
@@ -3044,7 +3071,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-164",
@@ -3249,7 +3279,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-56",
@@ -3454,7 +3487,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-131",
@@ -3659,7 +3695,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-404",
@@ -3865,7 +3904,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-406",
@@ -4071,7 +4113,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-407",
@@ -4277,7 +4322,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-240",
@@ -4482,7 +4530,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-241",
@@ -4688,7 +4739,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-242",
@@ -4893,7 +4947,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-243",
@@ -5099,7 +5156,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-244",
@@ -5305,7 +5365,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-415",
@@ -5511,7 +5574,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-369",
@@ -5717,7 +5783,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-373",
@@ -5923,7 +5992,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-152",
@@ -6128,7 +6200,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-375",
@@ -6334,7 +6409,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-151",
@@ -6358,7 +6436,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": "مكتب 7"
+   "tag": "مكتب 7",
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-340",
@@ -6444,7 +6525,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-342",
@@ -6531,7 +6615,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-169",
@@ -6618,7 +6705,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-329",
@@ -6705,7 +6795,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-328",
@@ -6792,7 +6885,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-136",
@@ -6879,7 +6975,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-327",
@@ -6966,7 +7065,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-116",
@@ -7053,7 +7155,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-323",
@@ -7140,7 +7245,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-324",
@@ -7226,7 +7334,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-115",
@@ -7313,7 +7424,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-49",
@@ -7400,7 +7514,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-44",
@@ -7487,7 +7604,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-7",
@@ -7574,7 +7694,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-47",
@@ -7661,7 +7784,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-14",
@@ -7748,7 +7874,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-13",
@@ -7835,7 +7964,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-11",
@@ -7922,7 +8054,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-9",
@@ -8009,7 +8144,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-15",
@@ -8096,7 +8234,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-153",
@@ -8183,7 +8324,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-157",
@@ -8270,7 +8414,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-447",
@@ -8357,7 +8504,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-449",
@@ -8444,7 +8594,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-129",
@@ -8531,7 +8684,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-252",
@@ -8618,7 +8774,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-154",
@@ -8705,7 +8864,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-411",
@@ -8792,7 +8954,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-162",
@@ -8879,7 +9044,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-162",
@@ -8966,7 +9134,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-128",
@@ -9053,7 +9224,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-175",
@@ -9140,7 +9314,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-121",
@@ -9227,7 +9404,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-72",
@@ -9314,7 +9494,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-132",
@@ -9400,7 +9583,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-132",
@@ -9487,7 +9673,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-118",
@@ -9574,7 +9763,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-377",
@@ -9582,7 +9774,7 @@
    "bopd": 5.2,
    "water": 255.3,
    "wc": 98.0,
-   "status": "Producer",
+   "status": "Producer — واقف WO",
    "dfl": null,
    "comparison": "▼ هبوط -10.4",
    "compared_bopd": 15.6,
@@ -9661,7 +9853,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": "stopped_wo",
+   "manual_status_ar": "واقف WO",
+   "manual_note": "ISS-377 متوقف عليه WO بطلب المستخدم 2026-12-26، مخصوم افتراضيًا من قوة المحطة وكامل القوة والتحميل وإجماليات West/CPF3/all66 بعدده وجروسه وصافي زيته، وحالة Scimitar الأصلية Producer باينة؛ و«تشغيل» يرجّعه محليًا على جهاز اللي داس بس."
   },
   {
    "name": "ISS-419",
@@ -9747,7 +9942,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ISS-418",
@@ -9833,7 +10031,10 @@
    "transferred": false,
    "transfer_direction": "west",
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "CSS-322",
@@ -9871,7 +10072,10 @@
    "transferred": true,
    "transfer_direction": "east",
    "transferred_at": "2026-12-21 1:03:30",
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-412",
@@ -10077,7 +10281,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-295",
@@ -10282,7 +10489,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-401",
@@ -10487,7 +10697,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-292",
@@ -10692,7 +10905,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-102",
@@ -10897,7 +11113,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-120",
@@ -11102,7 +11321,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-99",
@@ -11307,7 +11529,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "ZS-45",
@@ -11512,7 +11737,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-125",
@@ -11717,7 +11945,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-293",
@@ -11922,7 +12153,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-22",
@@ -12127,7 +12361,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-414",
@@ -12332,7 +12569,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-413",
@@ -12537,7 +12777,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-7",
@@ -12574,7 +12817,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   },
   {
    "name": "IS-121",
@@ -12611,7 +12857,10 @@
    "transferred": false,
    "transfer_direction": null,
    "transferred_at": null,
-   "tag": null
+   "tag": null,
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
   }
  ],
  "blocks": {

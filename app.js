@@ -655,6 +655,22 @@ function loadRunChoices() {
 function isWorkoverReturned(w) {
   return !!w && w.name === "IS-406" && Number(w.bfpd || 0) === 0;
 }
+/* طلب المستخدم 2026-12-26: ISS-377 (IS-377) متوقف عليه WO، فيخرج
+   افتراضيًا من قوة المحطة الحالية وكامل القوة والتحميل وكل
+   إجماليات West/CPF3/all66 بعدده وجروسه وصافي زيته، رغم إن حالة
+   Scimitar لسه Producer ومعدلاته ظاهرة. يفضل في القوائم والبحث
+   وصفحة البئر بلمبة حمرا وكلمة «واقف WO» وحالته الأصلية باينة،
+   وزرار «تشغيل» يرجّعه محليًا على جهاز اللي داس بس والافتراضي
+   المنشور للكل واقف. الحالة جاية من data.json (manual_status من
+   المصدّر) ومثبتة هنا كمان عشان تفضل مع كل مزامنة/تصدير. */
+const MANUAL_STOPPED_WELLS = { "ISS-377": "واقف WO" };
+function isManualStopped(w) {
+  return !!w && (w.manual_status === "stopped_wo"
+    || Object.prototype.hasOwnProperty.call(MANUAL_STOPPED_WELLS, w.name));
+}
+function manualStoppedLabel(w) {
+  return (w && (w.manual_status_ar || MANUAL_STOPPED_WELLS[w.name])) || "واقف WO";
+}
 function workoverBadge(w) {
   return isWorkoverReturned(w)
     ? ' <span class="badge badge-workover">رجع من ورك أوفر، معدلاته لسه ما ظهرتش</span>' : "";
@@ -663,6 +679,7 @@ function wellIsRunning(w) {
   if (!w) return true;
   const choices = loadRunChoices();
   if (choices[w.name] !== undefined) return !!choices[w.name];
+  if (isManualStopped(w)) return false;
   if (isWorkoverReturned(w)) return true;
   return Number(w.bfpd || 0) > 0;
 }
@@ -690,6 +707,9 @@ function isStoppedInData(w) {
   return !!w && Number(w.bfpd || 0) === 0 && !isWorkoverReturned(w);
 }
 function stoppedLamp(w) {
+  if (isManualStopped(w) && !wellIsRunning(w)) {
+    return ` <span class="stopped-lamp${alarmOn() ? " is-lit" : " is-off"}" role="status"><i aria-hidden="true"></i>${esc(manualStoppedLabel(w))}</span>`;
+  }
   if (!isStoppedInData(w)) return "";
   const label = w.name === "IS-102" ? "واقف / عطل" : "واقف";
   return ` <span class="stopped-lamp${alarmOn() ? " is-lit" : " is-off"}" role="status"><i aria-hidden="true"></i>${label}</span>`;
@@ -1477,7 +1497,7 @@ function groupedWellsTable(wells, groupKey, badgeLabel) {
     <tbody>${rows}</tbody></table></div>`;
 }
 function wellGroupSection(title, wells, groupKey, badgeLabel) {
-  const t = totalsFor(wells);
+  const t = totalsFor(wells.filter((w) => !(isManualStopped(w) && !wellIsRunning(w))));
   return `<section class="well-group well-group-${groupKey}">
     <div class="well-group-head">
       <h3>${esc(title)}</h3>
@@ -1658,9 +1678,10 @@ function transferTable(dir) {
         data-transfer-well="${esc(w.name)}" data-to="${moved ? "0" : "1"}">${moved ? "رجوع" : "تحويل"}</button></td>
     </tr>`;
   }).join("");
-  const active = totalsFor(wells.filter((w) => !isTransferred(w.name)));
-  const movedT = totalsFor(wells.filter((w) => isTransferred(w.name)));
-  const before = totalsFor(wells);
+  const countedWells = wells.filter((w) => !(isManualStopped(w) && !wellIsRunning(w)));
+  const active = totalsFor(countedWells.filter((w) => !isTransferred(w.name)));
+  const movedT = totalsFor(countedWells.filter((w) => isTransferred(w.name)));
+  const before = totalsFor(countedWells);
   return `<section class="well-group well-group-${dir}">
   <div class="well-group-head"><h3>آبار ${dir === "east" ? "East" : "West"}</h3>
     <span class="well-group-total">${active.count} على 2 من ${wells.length}${movedT.count ? ` · ${movedT.count} متحول على 3` : " · صفر متحول"}</span></div>
@@ -3173,6 +3194,8 @@ function viewWell(name) {
       ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
     </div>
     <p>بيانات ${esc(DATA.meta.data_date_ar)} — ${esc(groups)}</p>
+    ${isManualStopped(w) ? `<p class="note">${esc(w.manual_note || "البئر واقف WO بطلب المستخدم ومخصوم افتراضيًا من قوة المحطة وكامل القوة والتحميل وإجماليات West/CPF3/all66، وحالته الأصلية في البيانات باينة فوق؛ و«تشغيل» يرجّعه محليًا على جهاز اللي داس بس.")}</p>` : ""}
+    <div class="well-controls">${runButtons(w)}</div>
     <div class="hero-big">${fmt(w.bopd)} <span>BOPD صافي زيت</span></div>
   </div>
   <div class="detail-grid">
