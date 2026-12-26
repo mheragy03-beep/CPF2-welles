@@ -2746,8 +2746,20 @@ function blockStatusLabel(w) {
     : k === "soaking" ? "نقع" : k === "venting" ? "تنفيس"
     : k === "troubleshooting" ? "أعطال" : (w.status || "—");
 }
+/* ISS-377 واقف WO بطلب المستخدم 2026-12-26 زي الداخلي: ظاهر في
+   بلوكه F ببياناته وحالته الأصلية Producer ولمبة حمرا «واقف WO»،
+   لكنه مخصوم من الشغالة حاليًا وإجماليات البلوك والحقل الحالية
+   ومؤشراتها. سجل اليوم اللي قبله في المقارنة يفضل محسوب زي ما هو
+   (مفيش عليه ختم manual_status وتاريخه مش تاريخ البيانات الحالي)،
+   ولو الختم اتنقل مع السجل في مزامنة جاية يفضل مخصوم في يومه.
+   زرار «تشغيل» المحلي يرجّعه على جهاز اللي داس بس زي قوة المحطة. */
+function isBlockManualStopped(w) {
+  if (!w || !isManualStopped(w) || wellIsRunning(w)) return false;
+  return w.manual_status === "stopped_wo" || w.recordDate === blocksData().date;
+}
 function blockCategory(w) {
   if (w.recordDate !== blocksData().date) return "old";
+  if (isBlockManualStopped(w)) return "today";
   return blockStatusKey(w) === "producer" ? "current" : "today";
 }
 function blockTotals(wells) {
@@ -2764,14 +2776,17 @@ function blockTotals(wells) {
    والمقارنة السابقة محفوظة في data.json تحت blocks.previous عشان
    تتجدد مع كل نشر بيانات جديد. الحساب على إنتاج البلوك كله بنفس
    تعريف الشغالة حاليًا: Producer وآخر سجلها بتاريخ البيانات،
-   والواقفة والسجل القديم برّه الإنتاج في اليومين. */
+   والواقفة والسجل القديم برّه الإنتاج في اليومين، والواقف WO
+   (ISS-377) مخصوم من اليوم الحالي ومؤشره، وسجل اليوم اللي قبله
+   من غير ختم الإيقاف يفضل محسوب في المقارنة زي ما هو. */
 function previousBlocksData() {
   const prev = blocksData().previous;
   return prev && Array.isArray(prev.wells) && prev.wells.length ? prev : null;
 }
 function blockProductionTotals(wells, date) {
   const current = (wells || []).filter((w) =>
-    String(w.status || "").toLowerCase() === "producer" && w.recordDate === date);
+    String(w.status || "").toLowerCase() === "producer" && w.recordDate === date
+    && !isBlockManualStopped(w));
   const round1 = (v) => Math.round(v * 10) / 10;
   return { count: current.length,
     bfpd: round1(current.reduce((a, w) => a + (Number(w.bfpd) || 0), 0)),
@@ -2841,7 +2856,8 @@ function filteredBlockWells(wells) {
     } else if (f !== "all" && blockStatusKey(w) !== f) return false;
     if (!q && !raw) return true;
     return normalizeName(w.name).includes(q) || normalizeName(w.block) === q
-      || blockStatusLabel(w).includes(raw);
+      || blockStatusLabel(w).includes(raw)
+      || (isBlockManualStopped(w) && manualStoppedLabel(w).includes(raw));
   });
   const num = (w, k) => Number(w[k]) || 0;
   out = [...out].sort((a, b) =>
@@ -2881,10 +2897,10 @@ function blockWellCard(w, i) {
   return `<article class="unified-well block-well is-${cat}">
     <div class="unified-well-head">
       <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
-      <span class="unified-well-name">${esc(w.name)}</span>
+      <span class="unified-well-name">${esc(w.name)}</span>${isBlockManualStopped(w) ? stoppedLamp(w) : ""}
       ${catBadge}
       <span class="unified-badges"><span class="badge badge-block">بلوك ${esc(w.block)}</span>
-      <span class="badge badge-block-status status-${esc(blockStatusKey(w))}">${esc(blockStatusLabel(w))}</span></span>
+      <span class="badge badge-block-status status-${esc(blockStatusKey(w))}">${esc(isBlockManualStopped(w) ? (w.status || blockStatusLabel(w)) : blockStatusLabel(w))}</span></span>
     </div>
     <div class="unified-rates">
       <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
@@ -2897,6 +2913,7 @@ function blockWellCard(w, i) {
       <span>ضغط الحقن InjP <b>${w.injP === null || w.injP === undefined ? "—" : fmtInt(w.injP)} PSI</b></span>
       <span>آخر سجل <b>${esc(w.recordDate || "—")}</b></span>
     </div>
+    ${isBlockManualStopped(w) ? `<p class="note block-old-note">${esc(manualStoppedLabel(w))} — حالته الأصلية في البيانات ${esc(w.status || "Producer")} ومعدلاته ظاهرة، لكنه مخصوم من الشغالة حاليًا وإجمالي البلوك والحقل الحالي.</p>` : ""}
     ${cat === "old" ? `<p class="note block-old-note">سجل قديم — آخر حالة ${esc(blockStatusLabel(w))} بتاريخ ${esc(w.recordDate)}، ومعدلاته برّه الإنتاج الحالي.</p>` : ""}
     ${blockStatusKey(w) === "troubleshooting" ? `<p class="note">سبب العطل مش مسجل في Scimitar؛ المسجل حالة أعطال بس.</p>` : ""}
   </article>`;
@@ -2906,7 +2923,7 @@ function blockSummaryTiles(t, totalLabel) {
     <div class="blocks-tile is-current"><span>شغالة حاليًا</span><b>${fmtInt(t.current)} بئر</b>
       <small>جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} · واتر كات ${t.wc === null ? "—" : fmt(t.wc) + "%"}</small></div>
     <div class="blocks-tile is-today"><span>مش شغالة في بيانات اليوم</span><b>${fmtInt(t.today)} بئر</b>
-      <small>حقن ونقع وتنفيس وأعطال بتاريخ البيانات</small></div>
+      <small>حقن ونقع وتنفيس وأعطال وواقف WO بتاريخ البيانات</small></div>
     <div class="blocks-tile is-old"><span>سجل قديم</span><b>${fmtInt(t.old)} بئر</b>
       <small>آخر سجلها أقدم من تاريخ البيانات ومعدلاتها برّه الإنتاج الحالي</small></div>
     <div class="blocks-tile"><span>${esc(totalLabel)}</span><b>${fmtInt(t.count)} بئر</b>
@@ -2927,7 +2944,7 @@ function viewBlocks() {
   }).join("");
   const hiddenEast = eastHiddenWells();
   return `<h2 class="section">${esc(blocksLabel())}</h2>
-  <p class="note">كل بلوك من الـ${fmtInt(blocksCount())} في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)})؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(rawBlockWellsAll().length)}${hiddenEast.length ? `، والظاهر هنا ${fmtInt(wells.length)} لأن ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية من البلوكات وبرّه إجمالياتها الظاهرة: ${hiddenEast.map((w) => esc(w.name)).join("، ")}` : ""}. مؤشرات المقارنة محسوبة على إنتاج كل بلوك وإجمالي الحقل كله في اليومين بنفس تعريف الشغالة حاليًا.</p>
+  <p class="note">كل بلوك من الـ${fmtInt(blocksCount())} في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)}) ما عدا الواقف WO (ISS-377 ظاهر في بلوك F بحالته الأصلية Producer ومخصوم من الشغالة وإجماليات البلوك والحقل الحالية والمؤشرات، ومقارنة اليوم اللي قبله تفضل زي ما هي)؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(rawBlockWellsAll().length)}${hiddenEast.length ? `، والظاهر هنا ${fmtInt(wells.length)} لأن ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية من البلوكات وبرّه إجمالياتها الظاهرة: ${hiddenEast.map((w) => esc(w.name)).join("، ")}` : ""}. مؤشرات المقارنة محسوبة على إنتاج كل بلوك وإجمالي الحقل كله في اليومين بنفس تعريف الشغالة حاليًا.</p>
   ${hiddenEast.length ? eastLinkageBlock() : ""}
   ${blockComparisonTile(null, "إجمالي الحقل")}
   ${blockSummaryTiles(t, "كل آبار البلوكات")}
