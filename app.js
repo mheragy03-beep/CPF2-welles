@@ -791,13 +791,14 @@ function is7Badge(w) {
    برّه قوة المحطة والتحميل. جنب كل بئر في البرتشنين دول بس زرارا
    «على تنك» و«على حوض» والحالة الحالية منورة: اللي يتحول على حوض
    معدلاته تتخصم من إجمالي مجموعته وعدد الشغالة على التنك، ولو رجع
-   على تنك معدلاته وعدده يرجعوا. الافتراضي المنشور IS-120 وIS-125 على حوض،
+   على تنك معدلاته وعدده يرجعوا. الافتراضي المنشور IS-120 وIS-125 رجعوا على التنك بطلب المستخدم 2026-12-29،
    وIS-102 واقف/عطل بمعدلات صفر ومخصوم. أي دوس محلي على جهاز اللي
    داس بس (localStorage) ومش بيكتب في الشيت أو data.json أو عند حد
    تاني. IS-7 بتاع المستخدم لوحده، مش CSS-7 بتاع محطة 3. */
 const TANK_PARTITION_KEY = "cpf2-is99-is7-route-local-v1";
 let TANK_PARTITION_MEM = null;
-const TANK_PARTITION_DEFAULTS = { "IS-120": "basin", "IS-125": "basin" };
+const TANK_PARTITION_DEFAULTS = {};
+const TANK_PARTITION_VERSION = 2;
 function tankPartitionWells(key) {
   if (key === "is7") return [BY_NAME.get("IS-7")].filter(Boolean);
   /* قائمة IS-99 تمانية بإضافة IS-121 زي تطبيق مجموعات التنكات
@@ -810,8 +811,8 @@ function tankPartitionWells(key) {
     wells.splice(at >= 0 ? at + 1 : wells.length, 0, is121);
   }
   /* IS-125 مضاف لمجموعة IS-99 تاسع آبارها بطلب المستخدم 2026-12-22،
-     بس شغال على حوض افتراضيًا فمخصوم من إجمالي المجموعة وعدد
-     الشغالة على التنك لحد ما يرجع على تنك من الزرار. */
+     ورجع على التنك بطلب المستخدم 2026-12-29 فداخل في إجمالي
+     المجموعة وعدد الشغالة على التنك. */
   const is125 = BY_NAME.get("IS-125");
   if (is125) wells.push(is125);
   return wells;
@@ -832,13 +833,20 @@ function loadTankPartitionChoices() {
     choices[name] = (savedChoices[name] === "basin" || savedChoices[name] === "tank")
       ? savedChoices[name] : (TANK_PARTITION_DEFAULTS[name] || "tank");
   }
+  /* رجوع IS-120 وIS-125 على التنك بطلب المستخدم 2026-12-29 يلغي أي
+     اختيار حوض محفوظ قديم على الجهاز مرة واحدة، وبعدها الدوس المحلي
+     يفضل شغال عادي. */
+  if (!saved || saved.version !== TANK_PARTITION_VERSION) {
+    choices["IS-120"] = "tank";
+    choices["IS-125"] = "tank";
+  }
   return choices;
 }
 function setTankPartitionChoice(name, choice) {
   if (!tankPartitionNames().includes(name)) return;
   const choices = loadTankPartitionChoices();
   choices[name] = choice === "basin" ? "basin" : "tank";
-  TANK_PARTITION_MEM = JSON.stringify({ choices });
+  TANK_PARTITION_MEM = JSON.stringify({ version: TANK_PARTITION_VERSION, choices });
   try { window.localStorage.setItem(TANK_PARTITION_KEY, TANK_PARTITION_MEM); } catch (e) { /* in-memory */ }
 }
 function tankPartitionRoute(w) {
@@ -869,8 +877,7 @@ function tankPartitionButtons(w) {
       aria-label="حالة ${esc(w.name)} على تنك أو على حوض">
     ${btn("tank", "على تنك", "ctl-on-tank")}${btn("basin", "على حوض", "ctl-basin")}</div>`;
 }
-/* آبار تنكات IS-99 وIS-7 اللي على حوض دلوقتي (الافتراضي IS-120
-   وIS-125): بتظهر في برتشن الأحواض بكل بياناتها وزرايرها، بس خصمها
+/* آبار تنكات IS-99 وIS-7 اللي على حوض دلوقتي: بتظهر في برتشن الأحواض بكل بياناتها وزرايرها، بس خصمها
    من إجمالي مجموعتها مش من قوة المحطة لأنها برّه القوة أصلًا. */
 function tankPartitionBasinWells() {
   return [...tankPartitionWells("is99"), ...tankPartitionWells("is7")]
@@ -1173,7 +1180,7 @@ function viewFolderTanks() {
   return `${folderHead("التنكات والأحواض", "مجموعات التنكات ومعدلاتها وآبار الأحواض ووجهات التنكات")}
   <div class="section-grid">
     ${sectionCard("#/tank-is99", "is99", `تنكات IS-99 (${fmtInt(tankPartitionTotals("is99").count)})`,
-      "الشغالة على التنك فعليًا · IS-120 وIS-125 على حوض وIS-102 واقف/عطل مخصومين",
+      "الشغالة على التنك فعليًا · IS-120 وIS-125 رجعوا على التنك",
       fmt(tankPartitionTotals("is99").bopd), "BOPD")}
     ${sectionCard("#/tank-is7", "is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`,
       "IS-7 لوحده على تنك · برّه قوة المحطة والتحميل",
@@ -2080,7 +2087,7 @@ function viewBasins() {
   </div>
   <div class="tank-summary basin-summary">${cards}</div>
   ${tankBasinWells.length ? `<h3 class="sub">على أحواض من تنكات IS-99 وIS-7</h3>
-  <p class="note">دي آبار مجموعات التنكات اللي على حوض دلوقتي (الافتراضي IS-120 وIS-125 من IS-99): معدلاتها مخصومة من إجمالي مجموعتها وعدد الشغالة على التنك، وهي برّه قوة المحطة أصلًا. دوس «على تنك» يرجّعها لمجموعتها، والدوس محلي على جهاز اللي داس بس.</p>
+  <p class="note">دي آبار مجموعات التنكات اللي على حوض دلوقتي: معدلاتها مخصومة من إجمالي مجموعتها وعدد الشغالة على التنك، وهي برّه قوة المحطة أصلًا. دوس «على تنك» يرجّعها لمجموعتها، والدوس محلي على جهاز اللي داس بس.</p>
   <div class="unified-list">${tankBasinWells.map((w, i) => `<article class="unified-well tank-partition-well is-deducted">
       <div class="unified-well-head">
         <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
@@ -2996,14 +3003,14 @@ function tankGroupsData() {
 function namedTankGroupWells(group) {
   const byName = new Map((tankGroupsData().wells || []).map((w) => [w.name, w]));
   const names = [...(group.wells || [])];
-  /* IS-125 تاسع آبار IS-99 بطلب المستخدم 2026-12-22، شغال على حوض. */
+  /* IS-125 تاسع آبار IS-99 بطلب المستخدم 2026-12-22، ورجع على التنك 2026-12-29. */
   if (group.id === "IS-99" && !names.includes("IS-125")) names.push("IS-125");
   return names.map((n) => byName.get(n) || BY_NAME.get(n)).filter(Boolean)
     .filter((w) => !isEastHidden(w.name));
 }
 function namedTankGroupTotals(group) {
   /* إجمالي IS-99 وIS-7 للشغالة على التنك فعليًا بس: اللي على حوض
-     (الافتراضي IS-120 وIS-125) والواقف/العطل (IS-102) مخصومين من
+     والواقف/العطل مخصومين من
      الإجمالي والعدد، ويرجعوا وقت الرجوع على التنك والتشغيل. */
   const wells = namedTankGroupWells(group).filter((w) =>
     (group.id !== "IS-99" && group.id !== "IS-7") ||
