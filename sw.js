@@ -1,6 +1,6 @@
 /* Service worker: network-first for data and pages so new well data is
    never trapped behind an old cache; cache is only an offline fallback. */
-const CACHE = "cpf2-wells-v76";
+const CACHE = "cpf2-wells-v77";
 const SHELL = ["./", "index.html", "styles.css?v=75", "app.js?v=75",
                "manifest.webmanifest", "icon.svg"];
 

@@ -37,7 +37,8 @@
    "IS-373",
    "IS-152",
    "IS-375",
-   "IS-151"
+   "IS-151",
+   "CS-17"
   ],
   "is99": [
    "IS-412",
@@ -223,6 +224,7 @@
    "IS-152",
    "IS-375",
    "IS-151",
+   "CS-17",
    "CSS-340",
    "CSS-342",
    "CSS-169",
@@ -489,7 +491,7 @@
  },
  "totals": {
   "station": {
-   "count": 27,
+   "count": 28,
    "bfpd": 4141.1,
    "bopd": 1128.1,
    "water": 3013.0,
@@ -6630,6 +6632,33 @@
    "transfer_direction": null,
    "transferred_at": null,
    "tag": "مكتب 7",
+   "manual_status": null,
+   "manual_status_ar": null,
+   "manual_note": null
+  },
+  {
+   "name": "CS-17",
+   "bfpd": 0,
+   "bopd": 0,
+   "water": 0,
+   "wc": null,
+   "status": "بياناتها لسه ما ظهرتش",
+   "dfl": null,
+   "comparison": "—",
+   "compared_bopd": null,
+   "top30": "لا",
+   "rank": null,
+   "steam": null,
+   "temp": null,
+   "station": "CPF2",
+   "groups": [
+    "station"
+   ],
+   "history": [],
+   "transferred": false,
+   "transfer_direction": null,
+   "transferred_at": null,
+   "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
    "manual_note": null

@@ -1658,3 +1658,6 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .legend-dot.is-running{background:#159947}.legend-dot.is-stopped{background:#d92d20}
 .legend-dot.is-basin{background:#f79009}.legend-dot.is-station3{background:#d9a406}
 @media(max-width:640px){.folder-grid{grid-template-columns:1fr}.folder-card{min-height:150px}}
+.well-ctl-btn.ctl-np{color:#9a3412;border-color:#ea580c}
+.well-ctl-btn.ctl-producing{color:#fff;border-color:#15803d;background:linear-gradient(135deg,#15803d,#22c55e)}
+.badge-np{background:#ffedd5;color:#9a3412;border:1px solid #ea580c}
