@@ -3,11 +3,11 @@
   "title": "تطبيق آبار CPF2 و CPF-3",
   "data_date": "2026-12-28",
   "data_date_ar": "28 ديسمبر 2026",
-  "generated_at": "2026-12-29T19:52:07+02:00",
+  "generated_at": "2026-12-30T15:12:07+02:00",
   "source_note": "البيانات من شيتات الشغل المتزامنة، وأفضل 30 بئر وبلوكات الآبار ومجموعات التنكات من تطبيق Scimitar الأصلي قراءة فقط",
   "top30_date": "2026-12-28",
-  "counting_note": "حساب CPF2 على آبار المحطة الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 68 = 27 محطة CPF2 + 41 CPF-3 (East ‏14 منهم CSS-327 وCSS-322، وWest ‏27). CSS-327 وCSS-322 East ومتحولين افتراضيًا على محطة 3 بتصحيح المستخدم 2026-12-20 زي الداخلي، فبرّه قوة محطة 2 الحالية وداخلين كامل القوة؛ وأي رجوع أو تحويل بعد كده محلي على جهاز اللي داس بس. زرار «على حوض» جنب كل آبار محطة 2 بس في جميع الآبار: الدوس يخفي البئر من جميع الآبار ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة وكامل قوتها والتحميل، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. آبار الأحواض الافتراضية IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض من أول فتح. أي بئر واقفة (جروسها صفر في البيانات أو إيقاف باختيار المستخدم) مخصومة من القوة بجروسها وزيتها، و«تشغيل» يرجّعها. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع. وIS-7 وIS-121 آبار متابعة بس، ظاهرين في صفحة المتابعة والبحث وبرّه حساب المحطة وجميع الآبار وقوة المحطة والتحميل. برتشن البلوكات ومجموعات التنكات أقسام عرض منفصلة برّه قوة المحطة والتحميل؛ الشغالة حاليًا في البلوكات بس اللي Producer وآخر سجلها بتاريخ البيانات، والسجل القديم برّه الإنتاج الحالي. وISS-377 واقف WO بطلب المستخدم 2026-12-26: ظاهر في القوائم والبحث وصفحة البئر بلمبة حمرا وكلمة «واقف WO» وحالته الأصلية Producer باينة، لكنه مخصوم افتراضيًا بعدده وجروسه وصافي زيته من قوة المحطة الحالية وكامل القوة والتحميل وكل إجماليات West/CPF3/all66، وفي برتشن البلوكات ظاهر في بلوك F ببياناته وحالته الأصلية Producer ومتعلم «واقف WO» ومخصوم من الشغالة حاليًا وإجماليات البلوك والحقل الحالية والمؤشرات ومقارنة اليوم اللي قبله تفضل زي ما هي، وزرار «تشغيل» يرجّعه محليًا على جهاز اللي داس بس، والحالة ثابتة مع كل مزامنة/تصدير.",
-  "transferred_count": 14
+  "counting_note": "حساب CPF2 على آبار المحطة الشغالة بس؛ مجموعة تنكات IS-99 والأحواض ولوح SRP أقسام عرض منفصلة برّه الحساب. جميع الآبار 69 = 28 محطة CPF2 شامل CS-17 صفر + 41 CPF-3 (East ‏14 منهم CSS-327 وCSS-322، وWest ‏27). East الـ14 رجعت على محطة 2 بطلب المستخدم 2026-12-30 وظاهرة بكل بياناتها وداخلة القوة الحالية وكاملها والتحميل (الواقف منها بصفر برّه العدد والقوة)، والألارم مطفي افتراضيًا (لمبات/توهج بس وكلمة واقف وحساباته باقية)؛ وأي تحويل أو تشغيل ألارم بعد كده محلي على جهاز اللي داس بس. زرار «على حوض» جنب كل آبار محطة 2 بس في جميع الآبار: الدوس يخفي البئر من جميع الآبار ويظهرها في برتشن الأحواض ويخصم عددها وجروسها وصافي زيتها من توتال المحطة وكامل قوتها والتحميل، و«رجوع للمحطة» من برتشن الأحواض يرجّعها. آبار الأحواض الافتراضية IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض من أول فتح. أي بئر واقفة (جروسها صفر في البيانات أو إيقاف باختيار المستخدم) مخصومة من القوة بجروسها وزيتها، و«تشغيل» يرجّعها. والآبار المتحولة (حالة التحويل في شيت CPF-3) برّه حساب جميع الآبار وإجماليات المحطة لحد ما ترجع. وIS-7 وIS-121 آبار متابعة بس، ظاهرين في صفحة المتابعة والبحث وبرّه حساب المحطة وجميع الآبار وقوة المحطة والتحميل. برتشن البلوكات ومجموعات التنكات أقسام عرض منفصلة برّه قوة المحطة والتحميل؛ الشغالة حاليًا في البلوكات بس اللي Producer وآخر سجلها بتاريخ البيانات، والسجل القديم برّه الإنتاج الحالي. وISS-377 واقف WO بطلب المستخدم 2026-12-26: ظاهر في القوائم والبحث وصفحة البئر بلمبة حمرا وكلمة «واقف WO» وحالته الأصلية Producer باينة، لكنه مخصوم افتراضيًا بعدده وجروسه وصافي زيته من قوة المحطة الحالية وكامل القوة والتحميل وكل إجماليات West/CPF3/all66، وفي برتشن البلوكات ظاهر في بلوك F ببياناته وحالته الأصلية Producer ومتعلم «واقف WO» ومخصوم من الشغالة حاليًا وإجماليات البلوك والحقل الحالية والمؤشرات ومقارنة اليوم اللي قبله تفضل زي ما هي، وزرار «تشغيل» يرجّعه محليًا على جهاز اللي داس بس، والحالة ثابتة مع كل مزامنة/تصدير.",
+  "transferred_count": 0
  },
  "groups": {
   "station": [
@@ -273,107 +273,8 @@
   ]
  },
  "transfer": {
-  "source": "شيت CPF-3 — صفحة «تحويل»: حالة التحويل المشتركة وسجل التحويل والرجوع، وCSS-327 وCSS-322 East متحولين افتراضيًا على محطة 3 بتصحيح المستخدم 2026-12-20 زي الداخلي",
-  "transferred": [
-   {
-    "name": "CSS-342",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-169",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-328",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-329",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-136",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-116",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-49",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "ISS-44",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-115",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-323",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-324",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-340",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East متحولة على محطة 3 بتأكيد المستخدم 2026-12-18؛ اتسجلت في الشيت 2026-12-20 بموافقته"
-   },
-   {
-    "name": "CSS-327",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East على محطة 3 بتأكيد المستخدم 2026-12-20"
-   },
-   {
-    "name": "CSS-322",
-    "direction": "east",
-    "transferred_at": "2026-12-21 1:03:30",
-    "returned_at": null,
-    "note": "East على محطة 3 بتأكيد المستخدم 2026-12-20"
-   }
-  ],
+  "source": "شيت CPF-3 — صفحة «تحويل»: حالة التحويل المشتركة وسجل التحويل والرجوع؛ East الـ14 على محطة 2 (مش متحولة) بطلب المستخدم 2026-12-30 والألارم مطفي افتراضيًا",
+  "transferred": [],
   "log": [
    {
     "at": "2026-12-18",
@@ -486,6 +387,118 @@
     "event": "transfer",
     "note": "CSS-322 East متحولة على محطة 3 بتصحيح المستخدم 2026-12-20 (زي الداخلي)",
     "source": "correction"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-342",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-169",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-328",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-329",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-136",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-116",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-49",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "ISS-44",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-115",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-323",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-324",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-340",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-327",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
+   },
+   {
+    "at": "2026-12-30",
+    "name": "CSS-322",
+    "direction": "east",
+    "event": "return",
+    "note": "East رجعت على محطة 2 بطلب المستخدم 2026-12-30 والألارم مطفي",
+    "source": "sheet"
    }
   ]
  },
@@ -527,31 +540,31 @@
    "bopd_m3h": 0.27
   },
   "cpf3": {
-   "count": 26,
-   "bfpd": 2607.3,
-   "bopd": 436.3,
-   "water": 2171.0,
-   "wc": 83.3,
-   "bfpd_m3h": 17.27,
-   "bopd_m3h": 2.89
+   "count": 40,
+   "bfpd": 5383.1,
+   "bopd": 633.9,
+   "water": 4749.2,
+   "wc": 88.2,
+   "bfpd_m3h": 35.66,
+   "bopd_m3h": 4.2
   },
   "cpf3_srp": {
-   "count": 23,
-   "bfpd": 2516.4,
-   "bopd": 376.7,
-   "water": 2139.7,
-   "wc": 85.0,
-   "bfpd_m3h": 16.67,
-   "bopd_m3h": 2.5
+   "count": 34,
+   "bfpd": 4538.7,
+   "bopd": 540.4,
+   "water": 3998.3,
+   "wc": 88.1,
+   "bfpd_m3h": 30.06,
+   "bopd_m3h": 3.58
   },
   "east": {
-   "count": 0,
-   "bfpd": 0,
-   "bopd": 0,
-   "water": 0,
-   "wc": null,
-   "bfpd_m3h": 0.0,
-   "bopd_m3h": 0.0
+   "count": 14,
+   "bfpd": 2775.8,
+   "bopd": 197.6,
+   "water": 2578.2,
+   "wc": 92.9,
+   "bfpd_m3h": 18.39,
+   "bopd_m3h": 1.31
   },
   "west": {
    "count": 26,
@@ -563,22 +576,22 @@
    "bopd_m3h": 2.89
   },
   "all66": {
-   "count": 53,
-   "bfpd": 6748.4,
-   "bopd": 1564.4,
-   "water": 5184.0,
-   "wc": 76.8,
-   "bfpd_m3h": 44.7,
-   "bopd_m3h": 10.36
+   "count": 68,
+   "bfpd": 9524.2,
+   "bopd": 1762.0,
+   "water": 7762.2,
+   "wc": 81.5,
+   "bfpd_m3h": 63.09,
+   "bopd_m3h": 11.67
   },
   "transferred": {
-   "count": 14,
-   "bfpd": 2775.8,
-   "bopd": 197.6,
-   "water": 2578.2,
-   "wc": 92.9,
-   "bfpd_m3h": 18.39,
-   "bopd_m3h": 1.31
+   "count": 0,
+   "bfpd": 0,
+   "bopd": 0,
+   "water": 0,
+   "wc": null,
+   "bfpd_m3h": 0.0,
+   "bopd_m3h": 0.0
   },
   "cpf2_all": {
    "count": 40,
@@ -6762,9 +6775,9 @@
      "wc": 98.0
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -6870,9 +6883,9 @@
      "wc": 56.8
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -6978,9 +6991,9 @@
      "wc": 69.6
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7086,9 +7099,9 @@
      "wc": 62.7
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7194,9 +7207,9 @@
      "wc": 70.6
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7302,9 +7315,9 @@
      "wc": 91.1
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7410,9 +7423,9 @@
      "wc": 98.0
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7518,9 +7531,9 @@
      "wc": 87.2
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7626,9 +7639,9 @@
      "wc": null
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7733,9 +7746,9 @@
      "wc": null
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7841,9 +7854,9 @@
      "wc": 88.2
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -7949,9 +7962,9 @@
      "wc": 98.0
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -8057,9 +8070,9 @@
      "wc": 82.3
     }
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,
@@ -11011,9 +11024,9 @@
     "cpf3",
     "east"
    ],
-   "transferred": true,
+   "transferred": false,
    "transfer_direction": "east",
-   "transferred_at": "2026-12-21 1:03:30",
+   "transferred_at": null,
    "tag": null,
    "manual_status": null,
    "manual_status_ar": null,

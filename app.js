@@ -48,7 +48,21 @@ function groupWells(key) {
    الحالة المشتركة بتتظبط من الشيت وبتوصل مع التصدير/المزامنة.
    لو حالة الشيت اتغيرت، التعديلات المحلية القديمة بتتلغي والشيت يكسب. */
 const TRANSFER_KEY = "cpf2-transfer-local-v1";
+/* ترحيل 2026-12-30 مرة واحدة: East الـ14 رجعت على محطة 2 والألارم
+   اتفك (مطفي) بطلب المستخدم. أي اختيار محلي قديم حاطط East على
+   CPF3 أو ألارم شغال بيتلغي مرة واحدة عشان الزائر يشوف الحالة
+   الجديدة، وباقي الإدخالات المحلية (تحميل/تنكات/NP/West وغيرها)
+   بتفضل زي ما هي. بعد الترحيل أي دوس جديد محلي ويتحفظ. */
+const EAST_RETURN_VERSION = 1;
+const EAST_RETURN_KEY = "cpf2-east-return-2026-12-30-v1";
 let LOCAL_MEM = null;
+function migrateEastReturnOnce() {
+  try {
+    if (window.localStorage.getItem(EAST_RETURN_KEY)) return;
+    window.localStorage.setItem("cpf2-alarm-local-v1", "off");
+    window.localStorage.setItem(EAST_RETURN_KEY, "1");
+  } catch (e) { /* in-memory */ }
+}
 
 function sheetTransferred() {
   return (DATA && DATA.transfer && DATA.transfer.transferred) || [];
@@ -64,11 +78,24 @@ function loadLocalTransfer() {
   try { raw = window.localStorage.getItem(TRANSFER_KEY) || raw; } catch (e) { /* in-memory */ }
   let local = null;
   try { local = raw ? JSON.parse(raw) : null; } catch (e) { local = null; }
-  if (!local || local.baseKey !== transferBaseKey()) {
-    local = { baseKey: transferBaseKey(), overrides: {}, log: [] };
+  if (!local || typeof local !== "object") {
+    local = { baseKey: transferBaseKey(), overrides: {}, log: [],
+              version: EAST_RETURN_VERSION };
   }
   if (!local.overrides || typeof local.overrides !== "object") local.overrides = {};
   if (!Array.isArray(local.log)) local.log = [];
+  if (local.version !== EAST_RETURN_VERSION) {
+    const eastNames = new Set((DATA && DATA.groups && DATA.groups.east) || []);
+    for (const name of Object.keys(local.overrides)) {
+      if (eastNames.has(name)) delete local.overrides[name];
+    }
+    local.baseKey = transferBaseKey();
+    local.version = EAST_RETURN_VERSION;
+    saveLocalTransfer(local);
+  } else if (local.baseKey !== transferBaseKey()) {
+    local = { baseKey: transferBaseKey(), overrides: {}, log: [],
+              version: EAST_RETURN_VERSION };
+  }
   return local;
 }
 function saveLocalTransfer(local) {
@@ -79,16 +106,17 @@ function clearLocalTransfer() {
   LOCAL_MEM = null;
   try { window.localStorage.removeItem(TRANSFER_KEY); } catch (e) { /* in-memory */ }
 }
-/* تصحيح المستخدم 2026-12-20 (زي الداخلي بالظبط): CSS-327 وCSS-322
-   East مش West، والبئرين متحولين افتراضيًا على محطة 3 (سجل التحويلات
-   الداخلي 14 بئرًا: الـ12 الأصلية + CSS-327 + CSS-322)، فبرّه قوة
-   محطة 2 الحالية وداخلين كامل القوة. التصحيح بيتنفذ على القراءة حتى
-   لو الشيت/التصدير فضل حاطط CSS-327 West أو مش حاطط CSS-322 أصلًا
-   أو مش مسجل تحويلهم، عشان الحالة تثبت مع كل تصدير/تحديث. دي
-   الحالة الافتراضية المشتركة بس: أي دوس بعد كده (رجوع/تحويل) محلي
-   على جهاز اللي داس (localStorage) ومش بيكتب في الشيت أو data.json
-   أو حالة حد تاني. قيم CSS-322 الاحتياطية بيانات 18 ديسمبر 2026
-   وبتتستخدم بس لو التصدير لسه مفيهوش البئر؛ التصدير بيجددها. */
+/* تصحيح المستخدم 2026-12-20: CSS-327 وCSS-322 East مش West.
+   وفي 2026-12-30 قال «رجع ابار الاست على محطة 2 وفك الالرمات
+   واظهرهم على قوة 2» ثم «حدث»، فEast الـ14 كلها على محطة 2
+   افتراضيًا منشورة وظاهرة وداخلة القوة، والألارم مطفي افتراضيًا.
+   التصحيح بيتنفذ على القراءة حتى لو الشيت/التصدير فضل حاطط
+   CSS-327 West أو مش حاطط CSS-322 أصلًا، عشان العضوية تثبت مع
+   كل تصدير/تحديث، من غير ما يفرض أي تحويل. أي دوس بعد كده
+   (تحويل/رجوع) محلي على جهاز اللي داس (localStorage) ومش بيكتب
+   في الشيت أو data.json أو حالة حد تاني. قيم CSS-322 الاحتياطية
+   بيانات 18 ديسمبر 2026 وبتتستخدم بس لو التصدير لسه مفيهوش
+   البئر؛ التصدير بيجددها. */
 const DIRECTION_CORRECTIONS = { "CSS-327": "east", "CSS-322": "east" };
 const CORRECTION_WELLS = [
   { name: "CSS-322", bfpd: 121.4, bopd: 21.5, water: 99.9, wc: 82.3,
@@ -96,19 +124,10 @@ const CORRECTION_WELLS = [
     top30: null, rank: null, steam: 10005, temp: 73, station: "CPF-3",
     groups: ["cpf3", "east"],
     history: [{ date: "2026-12-18", bfpd: 121.4, bopd: 21.5, wc: 82.3 }],
-    transferred: true, transfer_direction: "east",
-    transferred_at: "2026-12-20T20:18:57Z", tag: null },
+    transferred: false, transfer_direction: "east",
+    transferred_at: null, tag: null },
 ];
-const DEFAULT_TRANSFERRED = [
-  { name: "CSS-327", direction: "east",
-    transferred_at: "2026-12-20T20:02:04Z", returned_at: null,
-    note: "CSS-327 East متحولة على محطة 3 بتصحيح المستخدم 2026-12-20 (زي الداخلي)",
-    source: "correction" },
-  { name: "CSS-322", direction: "east",
-    transferred_at: "2026-12-20T20:18:57Z", returned_at: null,
-    note: "CSS-322 East متحولة على محطة 3 بتصحيح المستخدم 2026-12-20 (زي الداخلي)",
-    source: "correction" },
-];
+const DEFAULT_TRANSFERRED = [];
 /* CS-17 أضافها المستخدم لآبار محطة 2 في 2026-12-29 لحد ما تظهر
    بياناتها: مش موجودة في Scimitar لا CSS-17 ولا ISS-17، فمعدلاتها
    صفر وحالتها «بياناتها لسه ما ظهرتش» وبرّه القوة طول ما جروسها صفر.
@@ -234,8 +253,9 @@ function isTransferred(name) {
   const e = effectiveTransfer().get(name);
   return !!(e && e.transferred);
 }
-/* ربط آبار East بين CPF2 وCPF3 زي الداخلي: الافتراضي المنشور إن
-   الـ14 على CPF3، فبياناتهم مخفية خالص من تطبيق آبار CPF2 هنا —
+/* ربط آبار East بين CPF2 وCPF3 زي الداخلي: الافتراضي المنشور من
+   2026-12-30 إن الـ14 على محطة 2 وظاهرة بكل بياناتها وداخلة
+   القوة. لو اتحولت على CPF3 بياناتها بتتخفى من تطبيق آبار CPF2 —
    القوائم والبحث وصفحة البئر وأفضل 30 والعدد والإجماليات والقوة
    الحالية والتحميل بعد التحويلات — وظاهرة رسالة نصية بعددهم
    وأسمائهم بس، مع زراير CPF2 وCPF3 للمجموعة ولكل بئر: اللي البئر
@@ -244,7 +264,7 @@ function isTransferred(name) {
    CPF3 يحوّلها تاني فتختفي بياناتها وتظهر الرسالة. أي دوس محلي
    على جهاز اللي داس بس (localStorage فوق الحالة الافتراضية) —
    ممنوع يكتب في الشيت أو data.json أو حالة أي حد تاني، والافتراضي
-   المنشور يفضل الـ14 على CPF3. */
+   المنشور يفضل الـ14 على محطة 2. */
 function eastWells() { return transferGroupWells("east"); }
 function isEastName(name) {
   return eastWells().some((w) => w.name === name);
@@ -720,9 +740,13 @@ function stoppedByChoiceNames() {
   return Object.keys(choices).filter((n) => choices[n] === false && BY_NAME.has(n));
 }
 function alarmOn() {
+  /* الافتراضي المنشور من 2026-12-30: الألارم مطفي (لمبات/توهج
+     بس، كلمة «واقف» وحسابات الواقف باقية). التشغيل اختيار محلي
+     صريح على جهاز اللي داس بس. */
+  migrateEastReturnOnce();
   let raw = ALARM_MEM;
   try { raw = window.localStorage.getItem(ALARM_KEY) || raw; } catch (e) { /* in-memory */ }
-  return raw !== "off";
+  return raw === "on";
 }
 function setAlarm(on) {
   ALARM_MEM = on ? "on" : "off";
@@ -2571,7 +2595,7 @@ function viewLoading() {
    الداخلي hsb-lhtyty): مقاسات الاستورج قبل/بعد التحميل وبعد الرفع،
    وجروس المحطة وصافي الزيت الداخل جاهزين من قوة المحطة الحالية في
    data.json المنشور (generalAccounting().final بعد خصم الواقف والأحواض
-   وEast المتحولة) وبيتغيروا مع كل تحديث/نشر بيانات، وساعات الرفع
+   والمتحول على CPF3؛ East على محطة 2 من 2026-12-30) وبيتغيروا مع كل تحديث/نشر بيانات، وساعات الرفع
    وبلف زيت التريتينج قبل وبعد. الخانتان قابلتان للتعديل اليدوي، وزرار
    «حدّث من CPF2» يرجعهم لقيم المحطة الحالية. إدخالات أي زائر محلية
    على جهازه بس (localStorage) — ممنوع الكتابة في الشيت أو data.json
@@ -3725,9 +3749,9 @@ async function loadData() {
   document.getElementById("source-note").textContent = DATA.meta.source_note + " — آخر بيانات " + DATA.meta.data_date_ar + ".";
   document.getElementById("counting-note").textContent = DATA.meta.counting_note +
     " وآبار التنكات المختارة (IS-140 أو ZS-35) بتتخصم من توتال محطة 2 بعددها وجروسها وزيتها، والأربعة افتراضيًا على محطة 2 ومجموعة IS-140 فاضية." +
-    ` ربط East: الـ${fmtInt(eastWells().length)} افتراضيًا على CPF3 وبياناتهم مخفية خالص من تطبيق آبار CPF2 هنا وظاهر عددهم وأسمائهم وزراير CPF2 وCPF3 للمجموعة ولكل بئر بس؛ دوس CPF2 يرجّعهم محليًا بكل بياناتهم والألارم ويدخلهم الحسابات، ودوس CPF3 يخفيهم تاني.` +
+    ` ربط East: الـ${fmtInt(eastWells().length)} افتراضيًا على محطة 2 من 2026-12-30 وظاهرة بكل بياناتها وداخلة القوة، مع زراير CPF2 وCPF3 للمجموعة ولكل بئر؛ دوس CPF3 يحوّلهم محليًا فتتخفى بياناتهم ويتخصموا من الحسابات المحلية، ودوس CPF2 يرجّعهم.` +
     ` ${tankGroupsLabel()} و${blocksLabel()} العدد جنب الاسم من البيانات الفعلية.` +
-    " أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا في data.json ولا عند حد تاني، والافتراضي المنشور يفضل East على CPF3.";
+    " أي دوس في التطبيق محلي على جهاز اللي داس بس ومش بيكتب في الشيت ولا في data.json ولا عند حد تاني، والافتراضي المنشور يفضل East على محطة 2 والألارم مطفي.";
 }
 
 /* تنقل مبسط: رجوع واضح + قائمة «المزيد» لباقي الأقسام.
