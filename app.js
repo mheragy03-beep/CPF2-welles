@@ -152,6 +152,117 @@ function applyCs17() {
     }
   }
 }
+/* طلب المستخدم 2026-12-31: IS-377 (المسجل ISS-377) رجع تشغيل على
+   محطة 2 من غير أي معدلات. يظهر في آبار محطة 2 وجميع الآبار والبحث
+   بالبادئتين IS-377 وISS-377، وحالته «تشغيل على محطة 2 — معدلاتها
+   لسه ما ظهرتش» طول ما جروسه صفر، وبرّه القوة الحالية وكاملها
+   والتحميل عددًا وجروسًا وزيتًا، ويدخل طبيعيًا أول ما تظهر معدلاته
+   أكبر من صفر. رجوعه مش زيادة إنتاج. هو أصلًا West فعضويته في
+   West/CPF-3 باقية للتصنيف، وظهوره في آبار محطة 2 من غير تكرار في
+   جميع الآبار أو القوة. أي ختم إيقاف يدوي قديم بيتمسح هنا وفي
+   البلوكات، فالمزامنة/التصدير ما يرجّعوش واقف ولا يحذفه. */
+const RETURNED_377_LABEL = "تشغيل على محطة 2 — معدلاتها لسه ما ظهرتش";
+const RETURNED_377_NOTE = "IS-377 (المسجل ISS-377) رجع تشغيل على محطة 2 بطلب المستخدم 2026-12-31 من غير أي معدلات: ظاهر في آبار محطة 2 وجميع الآبار والبحث، وبرّه القوة الحالية وكاملها والتحميل عددًا وجروسًا وزيتًا طول ما جروسه صفر، ويدخل طبيعيًا أول ما تظهر معدلاته. رجوعه مش زيادة إنتاج.";
+function isReturned377(w) {
+  return !!w && (w.name === "ISS-377" || w.name === "IS-377");
+}
+function isReturnedNoRates(w) {
+  return isReturned377(w) && Number(w.bfpd || 0) === 0;
+}
+function returned377Badge(w) {
+  return isReturnedNoRates(w)
+    ? ` <span class="badge badge-workover">${RETURNED_377_LABEL}</span>` : "";
+}
+function applyReturned377() {
+  if (!DATA || !DATA.groups) return;
+  if (!Array.isArray(DATA.wells)) DATA.wells = [];
+  let w = DATA.wells.find((x) => x.name === "ISS-377" || x.name === "IS-377");
+  if (!w) {
+    w = { name: "ISS-377", bfpd: 0, bopd: 0, water: 0, wc: null,
+      status: RETURNED_377_LABEL, dfl: null, comparison: "—",
+      compared_bopd: null, top30: null, rank: null, steam: 0, temp: null,
+      station: "CPF2", groups: ["station", "cpf3", "cpf3_srp", "west"],
+      history: [], transferred: false, transfer_direction: "west",
+      transferred_at: null, tag: null };
+    DATA.wells.push(w);
+  }
+  w.name = "ISS-377";
+  w.station = "CPF2";
+  w.groups = Array.isArray(w.groups) ? w.groups : [];
+  for (const key of ["station", "cpf3", "cpf3_srp", "west"]) {
+    if (!w.groups.includes(key)) w.groups.push(key);
+  }
+  delete w.manual_status; delete w.manual_status_ar; delete w.manual_note;
+  w.manual_status = null; w.manual_status_ar = null; w.manual_note = null;
+  if (Number(w.bfpd || 0) === 0) {
+    w.bfpd = 0; w.bopd = 0; w.water = 0; w.wc = null;
+    w.status = RETURNED_377_LABEL;
+    w.comparison = "—"; w.compared_bopd = null;
+    w.returned_status_ar = RETURNED_377_LABEL;
+    w.returned_note = RETURNED_377_NOTE;
+  } else {
+    w.returned_status_ar = null; w.returned_note = null;
+  }
+  w.transferred = false; w.transferred_at = null;
+  if (!w.transfer_direction) w.transfer_direction = "west";
+  for (const key of ["station", "cpf3", "cpf3_srp", "west", "all66"]) {
+    if (!Array.isArray(DATA.groups[key])) DATA.groups[key] = [];
+    DATA.groups[key] = DATA.groups[key].filter((n) => n !== "IS-377");
+    if (!DATA.groups[key].includes("ISS-377")) DATA.groups[key].push("ISS-377");
+  }
+  /* جميع الآبار من غير تكرار: ISS-377 مرة واحدة بس رغم ظهوره في
+     آبار محطة 2 وWest/CPF-3. */
+  const seenAll = new Set();
+  DATA.groups.all66 = DATA.groups.all66.filter((n) => {
+    if (seenAll.has(n)) return false;
+    seenAll.add(n); return true;
+  });
+  if (DATA.transfer && Array.isArray(DATA.transfer.transferred)) {
+    DATA.transfer.transferred = DATA.transfer.transferred
+      .filter((t) => t.name !== "ISS-377" && t.name !== "IS-377");
+    if (DATA.meta) DATA.meta.transferred_count = DATA.transfer.transferred.length;
+  }
+  /* البلوكات: شيل أي ختم إيقاف يدوي قديم، والحالة الأصلية في البيانات
+     (Troubleshooting بصفر ببيانات 28 ديسمبر) تفضل باينة من غير واقف. */
+  const blockWells = (DATA.blocks && DATA.blocks.wells) || [];
+  for (const bw of blockWells) {
+    if (bw.name === "ISS-377" || bw.name === "IS-377") {
+      delete bw.manual_status; delete bw.manual_status_ar; delete bw.manual_note;
+      if (Number(bw.bfpd || 0) === 0) {
+        bw.returned_status_ar = RETURNED_377_LABEL;
+        bw.returned_note = RETURNED_377_NOTE;
+      }
+    }
+  }
+  /* ترحيل مرة واحدة على الجهاز: أي اختيار محلي قديم (تحويل/إيقاف/NP/
+     حوض) كان مخفي البئر أو موقفه بيتلغي عشان يظهر تشغيل على محطة 2،
+     وباقي إدخالات الجهاز زي ما هي. */
+  try {
+    const migKey = "cpf2-is377-returned-2026-12-31-v1";
+    if (!window.localStorage.getItem(migKey)) {
+      for (const key of ["cpf2-well-run-local-v1",
+                         "cpf2-nonproducing-local-v1",
+                         "cpf2-basin-local-v1"]) {
+        try {
+          const saved = JSON.parse(window.localStorage.getItem(key) || "null");
+          if (saved && saved.choices) {
+            delete saved.choices["ISS-377"]; delete saved.choices["IS-377"];
+            window.localStorage.setItem(key, JSON.stringify(saved));
+          }
+        } catch (e) { /* ignore */ }
+      }
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(TRANSFER_KEY) || "null");
+        if (saved && saved.overrides) {
+          delete saved.overrides["ISS-377"]; delete saved.overrides["IS-377"];
+          window.localStorage.setItem(TRANSFER_KEY, JSON.stringify(saved));
+          LOCAL_MEM = null;
+        }
+      } catch (e) { /* ignore */ }
+      window.localStorage.setItem(migKey, "1");
+    }
+  } catch (e) { /* in-memory */ }
+}
 function applyDirectionCorrections() {
   if (!DATA || !DATA.groups) return;
   if (!Array.isArray(DATA.wells)) DATA.wells = [];
@@ -539,7 +650,7 @@ function generalAccounting() {
     if (!beforeMap.has(w.name)) beforeMap.set(w.name, w);
   }
   const membershipWells = [...beforeMap.values()];
-  const stoppedWells = membershipWells.filter((w) => !wellIsRunning(w));
+  const stoppedWells = membershipWells.filter((w) => !wellIsRunning(w) && !isReturnedNoRates(w));
   const beforeWells = membershipWells.filter((w) => wellIsRunning(w) && !isOnBasin(w));
   const movedMap = new Map();
   for (const w of [...east, ...west]) {
@@ -582,7 +693,7 @@ function tankAccountingBlock() {
   const tt = a.tt;
   return `<section class="transfer-accounting tank-accounting" aria-label="حساب آبار محطة 2 والتنكات">
     <h3>حساب آبار محطة 2 بعد خصم التنكات</h3>
-    ${acctRow("1) إجمالي آبار المحطة في العرض 32 (28 محطة شامل IS-375 وCS-17 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
+    ${acctRow("1) إجمالي آبار المحطة في العرض 33 (29 محطة شامل IS-375 وCS-17 وIS-377 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
     ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
@@ -699,22 +810,10 @@ function loadRunChoices() {
 function isWorkoverReturned(w) {
   return !!w && w.name === "IS-406" && Number(w.bfpd || 0) === 0;
 }
-/* طلب المستخدم 2026-12-26: ISS-377 (IS-377) متوقف عليه WO، فيخرج
-   افتراضيًا من قوة المحطة الحالية وكامل القوة والتحميل وكل
-   إجماليات West/CPF3/all66 بعدده وجروسه وصافي زيته، رغم إن حالة
-   Scimitar لسه Producer ومعدلاته ظاهرة. يفضل في القوائم والبحث
-   وصفحة البئر بلمبة حمرا وكلمة «واقف WO» وحالته الأصلية باينة،
-   وزرار «تشغيل» يرجّعه محليًا على جهاز اللي داس بس والافتراضي
-   المنشور للكل واقف. الحالة جاية من data.json (manual_status من
-   المصدّر) ومثبتة هنا كمان عشان تفضل مع كل مزامنة/تصدير. */
-const MANUAL_STOPPED_WELLS = { "ISS-377": "واقف WO" };
-function isManualStopped(w) {
-  return !!w && (w.manual_status === "stopped_wo"
-    || Object.prototype.hasOwnProperty.call(MANUAL_STOPPED_WELLS, w.name));
-}
-function manualStoppedLabel(w) {
-  return (w && (w.manual_status_ar || MANUAL_STOPPED_WELLS[w.name])) || "واقف WO";
-}
+/* IS-377 (ISS-377) رجع تشغيل على محطة 2 في 2026-12-31 من غير
+   معدلات (applyReturned377 فوق): طول ما جروسه صفر برّه القوة
+   الحالية وكاملها والتحميل عددًا وجروسًا وزيتًا، حتى لو اتداس
+   «تشغيل» محليًا، ويدخل طبيعيًا أول ما تظهر معدلاته أكبر من صفر. */
 function workoverBadge(w) {
   return isWorkoverReturned(w)
     ? ' <span class="badge badge-workover">رجع من ورك أوفر، معدلاته لسه ما ظهرتش</span>' : "";
@@ -722,9 +821,9 @@ function workoverBadge(w) {
 function wellIsRunning(w) {
   if (!w) return true;
   if (isNonProducing(w)) return false;
+  if (isReturnedNoRates(w)) return false;
   const choices = loadRunChoices();
   if (choices[w.name] !== undefined) return !!choices[w.name];
-  if (isManualStopped(w)) return false;
   if (isWorkoverReturned(w)) return true;
   return Number(w.bfpd || 0) > 0;
 }
@@ -753,12 +852,11 @@ function setAlarm(on) {
   try { window.localStorage.setItem(ALARM_KEY, ALARM_MEM); } catch (e) { /* in-memory */ }
 }
 function isStoppedInData(w) {
-  return !!w && Number(w.bfpd || 0) === 0 && !isWorkoverReturned(w);
+  return !!w && Number(w.bfpd || 0) === 0 && !isWorkoverReturned(w)
+    && !isReturnedNoRates(w);
 }
 function stoppedLamp(w) {
-  if (isManualStopped(w) && !wellIsRunning(w)) {
-    return ` <span class="stopped-lamp${alarmOn() ? " is-lit" : " is-off"}" role="status"><i aria-hidden="true"></i>${esc(manualStoppedLabel(w))}</span>`;
-  }
+  if (isReturnedNoRates(w)) return returned377Badge(w);
   if (!isStoppedInData(w)) return "";
   const label = w.name === "IS-102" ? "واقف / عطل" : "واقف";
   return ` <span class="stopped-lamp${alarmOn() ? " is-lit" : " is-off"}" role="status"><i aria-hidden="true"></i>${label}</span>`;
@@ -772,7 +870,7 @@ function alarmSwitchHtml() {
   </div>`;
 }
 function runButtons(w) {
-  const running = wellIsRunning(w);
+  const running = isReturnedNoRates(w) ? true : wellIsRunning(w);
   const btn = (value, label, cls) => `<button type="button" class="well-run-btn ${cls}${running === value ? " active" : ""}"
       data-run-well="${esc(w.name)}" data-running="${value ? "1" : "0"}"
       aria-pressed="${running === value}" aria-label="${label} ${esc(w.name)}">${label}</button>`;
@@ -844,7 +942,7 @@ function viewStrength() {
     return `<tr><td class="well">${label}</td>${cell(1)}${cell(12)}${cell(24)}</tr>`;
   };
   return `<h2 class="section">قوة المحطة — ${tab === "full" ? "كامل القوة" : "القوة الحالية"} ${fmtInt(t.count)} بئر</h2>
-  <p class="note">صفحة مختصرة لقوة المحطة ببيانات ${esc(DATA.meta.data_date_ar)}: الجروس وصافي الزيت بالمتر المكعب والبرميل في الساعة وفي 12 ساعة و24 ساعة. القوة الحالية بعد خصم الواقفة والأحواض وEast المتحولة وIS-377 الواقف WO والغير منتجة NP على جهازك، وكامل القوة قبل التحويلات. CS-17 صفر لحد ما تظهر بياناتها وبرّه العدد.</p>
+  <p class="note">صفحة مختصرة لقوة المحطة ببيانات ${esc(DATA.meta.data_date_ar)}: الجروس وصافي الزيت بالمتر المكعب والبرميل في الساعة وفي 12 ساعة و24 ساعة. القوة الحالية بعد خصم الواقفة والأحواض وEast المتحولة والغير منتجة NP على جهازك، وكامل القوة قبل التحويلات. CS-17 صفر لحد ما تظهر بياناتها وبرّه العدد، وIS-377 (ISS-377) تشغيل على محطة 2 من غير معدلات وبرّه العدد والقوة طول ما جروسه صفر ويدخل طبيعيًا أول ما تظهر معدلاته.</p>
   <div class="unified-chips" role="group" aria-label="القوة الحالية أو كامل القوة">
     ${chip("current", `القوة الحالية (${fmtInt(g.final.count)})`)}
     ${chip("full", `كامل القوة (${fmtInt(g.before.count)})`)}
@@ -1276,10 +1374,10 @@ function viewFolderStation() {
   return `${folderHead("شغل المحطة", "آبار المحطة والتحويلات والتحميل وحساب الاحتياطي")}
   <div class="section-grid">
     ${sectionCard("#/all", "green", `جميع الآبار (${fmtInt(running)})`,
-      `${fmtInt(running)} شغالة ظاهرة · ${fmtInt(all.length - running)} واقفة · قوة المحطة ${fmtInt(g.final.count)} بئر`,
+      `${fmtInt(running)} شغالة محسوبة ظاهرة · قوة المحطة ${fmtInt(g.final.count)} بئر`,
       fmt(g.final.bopd), "BOPD")}
     ${sectionCard("#/cpf2", "green", "آبار CPF2",
-      "آبار المحطة 32 في العرض ولوح SRP وتنكات IS-99 وIS-7 والأحواض",
+      "آبار المحطة 33 في العرض ولوح SRP وتنكات IS-99 وIS-7 والأحواض",
       fmt(totalsFor(groupWells("station")).bopd), "BOPD")}
     ${sectionCard("#/station3", "gold", `محطة 3 (${fmtInt(destinationWells("station3").length)})`,
       `East ${fmtInt(east.moved)} على CPF3 و${fmtInt(east.active)} على CPF2 · West ${fmtInt(west.active)} على CPF2 و${fmtInt(west.moved)} على CPF3`,
@@ -1402,6 +1500,9 @@ function unifiedWells() {
 }
 function wellSourceBadge(w) {
   const dir = wellDirection(w);
+  if (isReturned377(w)) {
+    return `<span class="badge badge-cpf2">محطة 2</span> <span class="badge badge-dir-west">West</span>`;
+  }
   if (w.station === "CPF-3" || dir) {
     return `<span class="badge badge-cpf3-gold">آبار 3</span>${dir ? ` <span class="badge badge-dir-${dir}">${dir === "east" ? "East" : "West"}</span>` : ""}`;
   }
@@ -1428,7 +1529,7 @@ function wellControlButtons(w) {
 function unifiedWellCard(w, i) {
   const running = wellIsRunning(w);
   const eastAlarm = isEastName(w.name) && alarmOn();
-  return `<article class="unified-well${wellHighlightClass(w)}${running ? "" : " is-stopped-choice"}${isEastName(w.name) ? " is-east-returned" : ""}${eastAlarm ? " alarm-lit" : ""}">
+  return `<article class="unified-well${wellHighlightClass(w)}${running || isReturnedNoRates(w) ? "" : " is-stopped-choice"}${isEastName(w.name) ? " is-east-returned" : ""}${eastAlarm ? " alarm-lit" : ""}">
     <div class="unified-well-head">
       <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
       <button type="button" class="unified-well-name" data-well-card="${esc(w.name)}">${esc(w.name)}</button>
@@ -1450,9 +1551,11 @@ function unifiedWellCard(w, i) {
 function unifiedPartition() {
   const all = unifiedWells();
   const running = all.filter(wellIsRunning);
-  const stopped = all.filter((w) => !wellIsRunning(w));
+  const returned = all.filter(isReturnedNoRates);
+  const stopped = all.filter((w) => !wellIsRunning(w) && !isReturnedNoRates(w));
   const filter = state.allFilter || "working";
-  const shown = filter === "stopped" ? stopped : filter === "all" ? all : running;
+  const shown = filter === "stopped" ? stopped : filter === "all" ? all
+    : [...running, ...returned].sort((a, b) => (b.bopd || 0) - (a.bopd || 0));
   const g = generalAccounting();
   const basinOn = basinOnWells();
   const basinTotals = totalsFor(basinOn);
@@ -1461,11 +1564,11 @@ function unifiedPartition() {
   return `<section class="unified-partition" aria-label="برتشن جميع الآبار">
     <div class="unified-head">
       <div><h3>جميع الآبار</h3>
-      <p>الظاهر ${fmtInt(shown.length)} · الشغالة ${fmtInt(running.length)} · الواقفة ${fmtInt(stopped.length)} · قوة المحطة الشغالة ${fmtInt(g.final.count)} بئر وزيت ${fmt(g.final.bopd)} BOPD${basinOn.length ? ` · و${fmtInt(basinOn.length)} على أحواض مخفية من هنا وبرّه الحساب` : ""}</p></div>
+      <p>الظاهر ${fmtInt(shown.length)} · الشغالة المحسوبة ${fmtInt(running.length)}${returned.length ? ` · و${fmtInt(returned.length)} تشغيل من غير معدلات برّه القوة (IS-377)` : ""} · الواقفة ${fmtInt(stopped.length)} · قوة المحطة الشغالة ${fmtInt(g.final.count)} بئر وزيت ${fmt(g.final.bopd)} BOPD${basinOn.length ? ` · و${fmtInt(basinOn.length)} على أحواض مخفية من هنا وبرّه الحساب` : ""}</p></div>
       ${alarmSwitchHtml()}
     </div>
     <div class="unified-chips" role="group" aria-label="فلتر الآبار الشغالة والواقفة">
-      ${chip("working", "الآبار الشغالة", running.length)}
+      ${chip("working", "الآبار الشغالة", running.length + returned.length)}
       ${chip("all", "الكل", all.length)}
       ${chip("stopped", "الواقفة", stopped.length)}
     </div>
@@ -1635,7 +1738,7 @@ function groupedWellsTable(wells, groupKey, badgeLabel) {
     <tbody>${rows}</tbody></table></div>`;
 }
 function wellGroupSection(title, wells, groupKey, badgeLabel) {
-  const t = totalsFor(wells.filter((w) => !(isManualStopped(w) && !wellIsRunning(w))));
+  const t = totalsFor(wells.filter((w) => !isReturnedNoRates(w)));
   return `<section class="well-group well-group-${groupKey}">
     <div class="well-group-head">
       <h3>${esc(title)}</h3>
@@ -1661,7 +1764,7 @@ function transferAccountingBlock() {
   return `<section class="transfer-accounting" aria-label="حسابات التحويل والتنكات">
     <h3>حسابات محطة 2 والتحويل والتنكات</h3>
     <h4 class="acct-subhead">أولًا: آبار محطة 2 والتنكات</h4>
-    ${acctRow("1) إجمالي آبار المحطة في العرض 32 (28 محطة شامل IS-375 وCS-17 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
+    ${acctRow("1) إجمالي آبار المحطة في العرض 33 (29 محطة شامل IS-375 وCS-17 وIS-377 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
     ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
@@ -1754,21 +1857,21 @@ function viewCpf2() {
     : isTankPartition ? tankPartitionWells(tab) : groupWells(tab)).filter((w) => isTankPartition || !isNonProducing(w));
   const shownCount = isTankPartition ? tankPartitionTotals(tab).count : wells.length;
   const notes = {
-    station: "آبار المحطة 31 في العرض والمعدل: 27 بئر محطة شامل IS-375، وIS-22 وIS-414 وIS-413 وIS-293 على أحواض بعلامة واضحة (وIS-375 على حوض كمان). اللي على حوض أو واقف برّه قوة المحطة الحالية وكامل القوة والتحميل، ولو رجع للمحطة واشتغل يدخل الحساب. المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته، والمتبقي الشغال داخل حساب المحطة بيبان تحت.",
+    station: "آبار المحطة 33 في العرض: 29 بئر محطة شامل IS-375 وCS-17 صفر وIS-377 (ISS-377) تشغيل على محطة 2 من غير معدلات، وIS-22 وIS-414 وIS-413 وIS-293 على أحواض بعلامة واضحة (وIS-375 على حوض كمان). اللي على حوض أو واقف أو جروسه صفر برّه قوة المحطة الحالية وكامل القوة والتحميل عددًا وجروسًا وزيتًا، وIS-377 يدخل طبيعيًا أول ما تظهر معدلاته. المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته، والمتبقي الشغال داخل حساب المحطة بيبان تحت.",
     srp_panel: "جدول حصر لوح SRP — 11 بئرًا، قسم عرض منفصل لا يدخل حساب CPF2 مرتين.",
     is99: "برتشن تنكات IS-99 — قسم منفصل برّه قوة المحطة والتحميل، والعدد الظاهر هو الشغالة على التنك فعليًا.",
     is7: "برتشن تنكات IS-7 — IS-7 لوحده، قسم منفصل برّه قوة المحطة والتحميل، والعدد الظاهر هو الشغالة على التنك فعليًا.",
     basins: "آبار تعمل على الأحواض — قسم عرض منفصل. IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض افتراضيًا بعلامة واضحة، وبرّه قوة المحطة وكامل القوة والتحميل طول ما زرار الحوض مضيء؛ ودوسة ترجّع أي بئر للمحطة.",
   };
   return `<h2 class="section">آبار CPF2</h2>
-  ${subtabs(tab, [["station", "آبار المحطة 32"], ["srp_panel", "لوح SRP 11"],
+  ${subtabs(tab, [["station", "آبار المحطة 33"], ["srp_panel", "لوح SRP 11"],
                   ["is99", `تنكات IS-99 (${fmtInt(tankPartitionTotals("is99").count)})`],
                   ["is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`],
                   ["basins", "الأحواض"]], "cpf2tab")}
   <h3 class="sub">${esc(GROUP_LABELS[tab])} — ${fmtInt(shownCount)} بئر${isTankPartition ? " شغالة على التنك" : ""}</h3>
   <p class="note">${esc(notes[tab])}</p>
   ${isTankPartition ? tankPartitionSection(tab) : wellsTable(wells)}
-  ${tab === "station" ? partitionBlock("إجمالي آبار المحطة 32 في العرض والمعدل (شامل اللي على أحواض)",
+  ${tab === "station" ? partitionBlock("إجمالي آبار المحطة 33 في العرض والمعدل (شامل اللي على أحواض)",
                      totalsFor(wells), "cpf2") + tankAccountingBlock() +
       partitionBlock("المتبقي الشغال داخل حساب آبار محطة 2 بعد خصم التنكات والأحواض والواقفة",
                      stationTankAccounting().remain, "cpf2")
@@ -1816,7 +1919,7 @@ function transferTable(dir) {
         data-transfer-well="${esc(w.name)}" data-to="${moved ? "0" : "1"}">${moved ? "رجوع" : "تحويل"}</button></td>
     </tr>`;
   }).join("");
-  const countedWells = wells.filter((w) => !(isManualStopped(w) && !wellIsRunning(w)));
+  const countedWells = wells.filter((w) => !isReturnedNoRates(w));
   const active = totalsFor(countedWells.filter((w) => !isTransferred(w.name)));
   const movedT = totalsFor(countedWells.filter((w) => isTransferred(w.name)));
   const before = totalsFor(countedWells);
@@ -2884,21 +2987,15 @@ function blockStatusLabel(w) {
     : k === "soaking" ? "نقع" : k === "venting" ? "تنفيس"
     : k === "troubleshooting" ? "أعطال" : (w.status || "—");
 }
-/* ISS-377 واقف WO بطلب المستخدم 2026-12-26 زي الداخلي: ظاهر في
-   بلوكه F ببياناته وحالته الأصلية Producer ولمبة حمرا «واقف WO»،
-   لكنه مخصوم من الشغالة حاليًا وإجماليات البلوك والحقل الحالية
-   ومؤشراتها. سجل اليوم اللي قبله في المقارنة يفضل محسوب زي ما هو
-   (مفيش عليه ختم manual_status وتاريخه مش تاريخ البيانات الحالي)،
-   ولو الختم اتنقل مع السجل في مزامنة جاية يفضل مخصوم في يومه.
-   زرار «تشغيل» المحلي يرجّعه على جهاز اللي داس بس زي قوة المحطة. */
-function isBlockManualStopped(w) {
-  if (!w || !isManualStopped(w) || wellIsRunning(w)) return false;
-  return w.manual_status === "stopped_wo" || w.recordDate === blocksData().date;
-}
+/* IS-377 (ISS-377) في البلوكات: رجع تشغيل على محطة 2 من غير
+   معدلات، فمفيش ختم إيقاف يدوي. حالته الأصلية في البيانات
+   (Troubleshooting بصفر ببيانات 28 ديسمبر) باينة، وهو برّه الشغالة
+   حاليًا وإجماليات البلوك والحقل طول ما جروسه صفر، ويدخل طبيعيًا
+   أول ما تظهر معدلاته Producer أكبر من صفر. */
 function blockCategory(w) {
   if (w.recordDate !== blocksData().date) return "old";
-  if (isBlockManualStopped(w)) return "today";
-  return blockStatusKey(w) === "producer" ? "current" : "today";
+  return blockStatusKey(w) === "producer" && Number(w.bfpd || 0) > 0
+    ? "current" : "today";
 }
 function blockTotals(wells) {
   const current = wells.filter((w) => blockCategory(w) === "current");
@@ -2914,9 +3011,9 @@ function blockTotals(wells) {
    والمقارنة السابقة محفوظة في data.json تحت blocks.previous عشان
    تتجدد مع كل نشر بيانات جديد. الحساب على إنتاج البلوك كله بنفس
    تعريف الشغالة حاليًا: Producer وآخر سجلها بتاريخ البيانات،
-   والواقفة والسجل القديم برّه الإنتاج في اليومين، والواقف WO
-   (ISS-377) مخصوم من اليوم الحالي ومؤشره، وسجل اليوم اللي قبله
-   من غير ختم الإيقاف يفضل محسوب في المقارنة زي ما هو. */
+   والواقفة والسجل القديم برّه الإنتاج في اليومين، وIS-377 الراجع
+   تشغيل من غير معدلات برّه إنتاج اليوم الحالي طول ما جروسه صفر،
+   وسجل اليوم اللي قبله يفضل محسوب في المقارنة زي ما هو. */
 function previousBlocksData() {
   const prev = blocksData().previous;
   return prev && Array.isArray(prev.wells) && prev.wells.length ? prev : null;
@@ -2924,7 +3021,7 @@ function previousBlocksData() {
 function blockProductionTotals(wells, date) {
   const current = (wells || []).filter((w) =>
     String(w.status || "").toLowerCase() === "producer" && w.recordDate === date
-    && !isBlockManualStopped(w));
+    && Number(w.bfpd || 0) > 0);
   const round1 = (v) => Math.round(v * 10) / 10;
   return { count: current.length,
     bfpd: round1(current.reduce((a, w) => a + (Number(w.bfpd) || 0), 0)),
@@ -2993,9 +3090,11 @@ function filteredBlockWells(wells) {
       if (blockCategory(w) !== f) return false;
     } else if (f !== "all" && blockStatusKey(w) !== f) return false;
     if (!q && !raw) return true;
-    return normalizeName(w.name).includes(q) || normalizeName(w.block) === q
+    return normalizeName(w.name).includes(q)
+      || (w.name === "ISS-377" && "IS377".includes(q))
+      || normalizeName(w.block) === q
       || blockStatusLabel(w).includes(raw)
-      || (isBlockManualStopped(w) && manualStoppedLabel(w).includes(raw));
+      || (isReturnedNoRates(w) && RETURNED_377_LABEL.includes(raw));
   });
   const num = (w, k) => Number(w[k]) || 0;
   out = [...out].sort((a, b) =>
@@ -3035,10 +3134,10 @@ function blockWellCard(w, i) {
   return `<article class="unified-well block-well is-${cat}">
     <div class="unified-well-head">
       <span class="well-serial" aria-label="تسلسل ${i + 1}">${i + 1}</span>
-      <span class="unified-well-name">${esc(w.name)}</span>${isBlockManualStopped(w) ? stoppedLamp(w) : ""}
+      <span class="unified-well-name">${esc(w.name)}</span>${isReturnedNoRates(w) ? returned377Badge(w) : ""}
       ${catBadge}
       <span class="unified-badges"><span class="badge badge-block">بلوك ${esc(w.block)}</span>
-      <span class="badge badge-block-status status-${esc(blockStatusKey(w))}">${esc(isBlockManualStopped(w) ? (w.status || blockStatusLabel(w)) : blockStatusLabel(w))}</span></span>
+      <span class="badge badge-block-status status-${esc(blockStatusKey(w))}">${esc(blockStatusLabel(w))}</span></span>
     </div>
     <div class="unified-rates">
       <span>الجروس <b>${fmt(w.bfpd)}</b> BFPD</span>
@@ -3051,7 +3150,7 @@ function blockWellCard(w, i) {
       <span>ضغط الحقن InjP <b>${w.injP === null || w.injP === undefined ? "—" : fmtInt(w.injP)} PSI</b></span>
       <span>آخر سجل <b>${esc(w.recordDate || "—")}</b></span>
     </div>
-    ${isBlockManualStopped(w) ? `<p class="note block-old-note">${esc(manualStoppedLabel(w))} — حالته الأصلية في البيانات ${esc(w.status || "Producer")} ومعدلاته ظاهرة، لكنه مخصوم من الشغالة حاليًا وإجمالي البلوك والحقل الحالي.</p>` : ""}
+    ${isReturnedNoRates(w) ? `<p class="note block-old-note">${esc(RETURNED_377_NOTE)} حالته الأصلية في بيانات البلوكات ${esc(w.status || "—")} بمعدلات صفر.</p>` : ""}
     ${cat === "old" ? `<p class="note block-old-note">سجل قديم — آخر حالة ${esc(blockStatusLabel(w))} بتاريخ ${esc(w.recordDate)}، ومعدلاته برّه الإنتاج الحالي.</p>` : ""}
     ${blockStatusKey(w) === "troubleshooting" ? `<p class="note">سبب العطل مش مسجل في Scimitar؛ المسجل حالة أعطال بس.</p>` : ""}
   </article>`;
@@ -3061,7 +3160,7 @@ function blockSummaryTiles(t, totalLabel) {
     <div class="blocks-tile is-current"><span>شغالة حاليًا</span><b>${fmtInt(t.current)} بئر</b>
       <small>جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD · مياه ${fmt(t.water)} · واتر كات ${t.wc === null ? "—" : fmt(t.wc) + "%"}</small></div>
     <div class="blocks-tile is-today"><span>مش شغالة في بيانات اليوم</span><b>${fmtInt(t.today)} بئر</b>
-      <small>حقن ونقع وتنفيس وأعطال وواقف WO بتاريخ البيانات</small></div>
+      <small>حقن ونقع وتنفيس وأعطال بتاريخ البيانات</small></div>
     <div class="blocks-tile is-old"><span>سجل قديم</span><b>${fmtInt(t.old)} بئر</b>
       <small>آخر سجلها أقدم من تاريخ البيانات ومعدلاتها برّه الإنتاج الحالي</small></div>
     <div class="blocks-tile"><span>${esc(totalLabel)}</span><b>${fmtInt(t.count)} بئر</b>
@@ -3082,7 +3181,7 @@ function viewBlocks() {
   }).join("");
   const hiddenEast = eastHiddenWells();
   return `<h2 class="section">${esc(blocksLabel())}</h2>
-  <p class="note">كل بلوك من الـ${fmtInt(blocksCount())} في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)}) ما عدا الواقف WO (ISS-377 ظاهر في بلوك F بحالته الأصلية Producer ومخصوم من الشغالة وإجماليات البلوك والحقل الحالية والمؤشرات، ومقارنة اليوم اللي قبله تفضل زي ما هي)؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(rawBlockWellsAll().length)}${hiddenEast.length ? `، والظاهر هنا ${fmtInt(wells.length)} لأن ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية من البلوكات وبرّه إجمالياتها الظاهرة: ${hiddenEast.map((w) => esc(w.name)).join("، ")}` : ""}. مؤشرات المقارنة محسوبة على إنتاج كل بلوك وإجمالي الحقل كله في اليومين بنفس تعريف الشغالة حاليًا.</p>
+  <p class="note">كل بلوك من الـ${fmtInt(blocksCount())} في صفحة لوحده بآباره وبياناتهم وإجماليه. الشغالة حاليًا بس اللي Producer بمعدلات أكبر من صفر وآخر سجلها بتاريخ البيانات (${esc(bd.date_ar || bd.date)})؛ وIS-377 (ISS-377) ظاهر في بلوك F تشغيل على محطة 2 من غير معدلات وبرّه الشغالة وإجماليات البلوك والحقل طول ما جروسه صفر، ومقارنة اليوم اللي قبله تفضل زي ما هي؛ اللي آخر سجلها أقدم «سجل قديم» بآخر حالة وتاريخ ومعدلاتها برّه الإنتاج الحالي. التطبيق الأصلي كاتب ${fmtInt(bd.sourceTotal)} لأنه حاسب ${fmtInt(bd.headerRows)} صف عنوان ضمن العدد، فالآبار الحقيقية ${fmtInt(rawBlockWellsAll().length)}${hiddenEast.length ? `، والظاهر هنا ${fmtInt(wells.length)} لأن ${fmtInt(hiddenEast.length)} بئر East متحولة على CPF3 بياناتها مخفية من البلوكات وبرّه إجمالياتها الظاهرة: ${hiddenEast.map((w) => esc(w.name)).join("، ")}` : ""}. مؤشرات المقارنة محسوبة على إنتاج كل بلوك وإجمالي الحقل كله في اليومين بنفس تعريف الشغالة حاليًا.</p>
   ${hiddenEast.length ? eastLinkageBlock() : ""}
   ${blockComparisonTile(null, "إجمالي الحقل")}
   ${blockSummaryTiles(t, "كل آبار البلوكات")}
@@ -3252,7 +3351,10 @@ function searchWells(q) {
     if (!needle) return false;
     const name = normalizeName(w.name);
     const digits = name.replace(/^[A-Z]+/, "");
-    return name.includes(needle) || digits === needle || digits.startsWith(needle);
+    /* IS-377 هو ISS-377 المسجل، فيتلاقى بالبادئتين. */
+    const alias = w.name === "ISS-377" ? "IS377" : null;
+    return name.includes(needle) || digits === needle || digits.startsWith(needle)
+      || (alias && (alias.includes(needle) || needle === alias));
   });
 }
 
@@ -3266,7 +3368,8 @@ function viewSearch() {
   const results = matched.filter((w) => !isEastHidden(w.name));
   const needle = normalizeName(q);
   const blockResults = needle ? blockWellsAll().filter((w) =>
-    normalizeName(w.name).includes(needle)) : [];
+    normalizeName(w.name).includes(needle)
+    || (w.name === "ISS-377" && "IS377".includes(needle))) : [];
   const tankResults = needle ? (tankGroupsData().groups || []).flatMap((g) =>
     namedTankGroupWells(g).filter((w) => normalizeName(w.name).includes(needle))
       .map((w) => ({ group: g, well: w }))) : [];
@@ -3349,7 +3452,7 @@ function viewWell(name) {
       ${isTransferred(w.name) ? '<span class="badge badge-transferred">متحول برّه المحطة</span>' : ""}
     </div>
     <p>بيانات ${esc(DATA.meta.data_date_ar)} — ${esc(groups)}</p>
-    ${isManualStopped(w) ? `<p class="note">${esc(w.manual_note || "البئر واقف WO بطلب المستخدم ومخصوم افتراضيًا من قوة المحطة وكامل القوة والتحميل وإجماليات West/CPF3/all66، وحالته الأصلية في البيانات باينة فوق؛ و«تشغيل» يرجّعه محليًا على جهاز اللي داس بس.")}</p>` : ""}
+    ${isReturnedNoRates(w) ? `<p class="note">${esc(w.returned_note || RETURNED_377_NOTE)}</p>` : ""}
     <div class="well-controls">${runButtons(w)}${npButton(w)}</div>
     <div class="hero-big">${fmt(w.bopd)} <span>BOPD صافي زيت</span></div>
   </div>
@@ -3724,6 +3827,7 @@ async function loadData() {
   DATA = await res.json();
   applyDirectionCorrections();
   applyCs17();
+  applyReturned377();
   /* آبار المتابعة بس (IS-7 وIS-121): لو التصدير الحالي لسه مفيهوش
      البئرين، كمّلهم بالسجلات الاحتياطية عشان يظهروا في صفحة المتابعة
      والبحث وصفحة البئر. مجموعتهم "follow" بس ومش موجودين في أي قائمة
