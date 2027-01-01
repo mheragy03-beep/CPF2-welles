@@ -601,52 +601,15 @@ tbody tr.group-is99 td:first-child { box-shadow:inset -5px 0 0 var(--is99); }
 .partition-is99 .partition-title { border-inline-start-color:var(--is99); color:#14532d; }
 .partition-is99 .partition-card { border-top-color:var(--is99); }
 
-/* صفحة التحميل: خانات إدخال كبيرة + برتشن حساب زي باقي التطبيق */
-:root { --loading:#8a5f10; --loading-bg:#fdf6e3; }
-.partition-loading .partition-title { border-inline-start-color:var(--gold); color:#6b4a08; }
-.partition-loading .partition-card { border-top-color:var(--gold); }
-.partition-loading .partition-card.loading-auto { border-top-color:var(--cpf2); background:var(--cpf2-bg); }
-.partition-loading .partition-card.loading-remain { border:2px solid var(--cpf2); border-top:5px solid var(--cpf2); background:var(--cpf2-bg); }
-.partition-loading .partition-card.loading-over { border:2px solid var(--down); border-top:5px solid var(--down); background:#fdecea; }
-.partition-loading .partition-card.loading-over .value { color:var(--down); }
-.loading-over-note { color:var(--down); font-weight:800; }
-.loading-form {
-  display:grid; gap:.8rem; margin-bottom:1rem;
-  grid-template-columns:repeat(2, minmax(0,1fr));
-  background:var(--card); border:1px solid var(--line); border-top:4px solid var(--gold);
-  border-radius:16px; padding:1rem; box-shadow:var(--shadow);
-}
-.loading-field { display:flex; flex-direction:column; gap:.35rem; }
-.loading-field span { font-weight:900; color:var(--teal); font-size:1.02rem; }
-.loading-field input {
-  font:inherit; font-size:1.5rem; font-weight:900; text-align:center;
-  direction:ltr; font-variant-numeric:tabular-nums;
-  padding:.7rem .6rem; border:2px solid var(--gold); border-radius:12px;
-  background:#fffdf4; color:var(--ink); width:100%; min-width:0;
-}
-.loading-field input:focus { outline:2px solid var(--accent); outline-offset:1px; }
-.loading-field small { color:var(--muted); font-weight:800; text-align:center; }
+/* زرار مسح إدخالات مجموعات التنكات */
 .loading-clear {
   grid-column:span 2; font:inherit; font-weight:800; cursor:pointer;
   background:var(--card); color:var(--down); border:2px solid var(--down);
   border-radius:12px; padding:.55rem 1rem; box-shadow:var(--shadow);
 }
 .loading-clear:active { transform:translateY(1px); }
-@media (max-width:640px) {
-  .loading-form { grid-template-columns:1fr; padding:.85rem .75rem; }
-  .loading-clear { grid-column:span 1; }
-  .loading-field input { font-size:1.4rem; min-height:58px; }
-  .loading-grid .partition-card:last-child { grid-column:auto; }
-  /* تبويب زيادة (التحميل) في الشريط السفلي: خط أصغر شوية عشان الكل يبان */
-  .tabs a { font-size:.58rem; }
-  .tabs a svg { width:19px; height:19px; }
-}
-.partition-loading.loading-full .partition-title { border-inline-start-color:var(--cpf2); color:#075a63; }
-.partition-loading.loading-after .partition-title { border-inline-start-color:var(--east); color:#7a3f08; }
-.partition-loading.loading-after .partition-card { border-top-color:var(--east); }
-.partition-loading.loading-after .partition-card.loading-auto { background:var(--east-bg); }
 
-/* مؤشر القوة الحالية للمحطة في النظرة العامة والتحميل */
+/* مؤشر القوة الحالية للمحطة في النظرة العامة */
 .current-power { background:var(--card); border:1px solid var(--line); border-top:5px solid var(--east); border-radius:16px; box-shadow:var(--shadow); padding:1rem; margin:1rem 0; }
 .current-power.is-full { border-top-color:var(--cpf2); }
 .current-power-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem .8rem; margin-bottom:.8rem; }
@@ -922,207 +885,6 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .menu-text b { color: var(--navy); }
 .menu-chev { color: var(--teal-2); }
 
-/* صفحة التحميل بشكل المعاينة */
-.loading-form {
-  background: transparent; border: none; box-shadow: none;
-  padding: 0; gap: .7rem; margin-bottom: .7rem;
-}
-.loading-field {
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: 20px; padding: .85rem 1rem .7rem; box-shadow: var(--shadow);
-}
-.loading-field span { color: var(--navy); font-size: .95rem; }
-.loading-field input {
-  border: none; background: transparent; padding: .15rem 0 0;
-  text-align: right; font-size: 2rem; color: var(--navy);
-}
-.loading-field input:focus { outline: none; }
-.loading-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--cream-2); }
-.loading-field small { text-align: right; color: var(--teal-2); }
-.loading-clear { border-radius: 16px; background: var(--card); }
-.load-scenario {
-  position: relative;
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: 22px; padding: 1rem 1.05rem;
-  box-shadow: var(--shadow); margin-bottom: .9rem; overflow: hidden;
-}
-.load-scenario::before {
-  content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
-  width: 6px; background: var(--gold);
-}
-.load-scenario.loading-after::before { background: var(--deep-2); }
-.load-scenario-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-  margin-bottom: .7rem;
-}
-.load-scenario-head h3 { margin: 0; font-size: 1.2rem; color: var(--navy); }
-.load-scenario-head span { color: var(--muted); font-weight: 800; font-size: .9rem; white-space: nowrap; }
-.load-tiles {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem;
-}
-.load-tile {
-  background: var(--cream); border-radius: 14px; padding: .55rem .7rem;
-  display: flex; flex-direction: column; gap: .05rem; min-width: 0;
-}
-.load-tile span { color: var(--muted); font-size: .78rem; font-weight: 800; }
-.load-tile b {
-  font-size: 1.25rem; font-weight: 900; color: var(--navy);
-  direction: ltr; text-align: right; font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.load-tile small { color: var(--muted); font-size: .75rem; font-weight: 700; }
-.load-remain {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  background: var(--cream-2); border-radius: 14px;
-  padding: .6rem .85rem; margin-top: .65rem;
-}
-.load-remain span { font-weight: 900; color: var(--navy); }
-.load-remain b {
-  font-size: 1.45rem; font-weight: 900; color: var(--deep-2);
-  direction: ltr; font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.load-remain b small { font-size: .78rem; color: var(--muted); font-weight: 800; }
-.load-remain.is-over { background: #fdecea; }
-.load-remain.is-over b { color: var(--down); }
-.load-remain.is-under { background: #e4f3e8; }
-.load-remain.is-under b { color: #075c2e; }
-.load-remain.is-equal { background: #fff4d6; }
-.load-remain.is-equal b { color: #6b4300; }
-/* خانة «المحطة تحمّل كام عربية من صافي الزيت؟» أول برتشن التحميل */
-.trucks-box {
-  background: var(--card); border: 2px solid var(--deep-2); border-radius: 22px;
-  padding: 1rem 1.05rem; box-shadow: var(--shadow); margin-bottom: .9rem;
-}
-.trucks-row {
-  background: var(--cream); border-radius: 14px;
-  padding: .65rem .85rem; margin-bottom: .55rem;
-}
-.trucks-row.trucks-current { background: #e4f3e8; border: 1px solid #2e7d4f; }
-.trucks-row-head {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  justify-content: space-between; gap: .3rem 1rem;
-}
-.trucks-row-head span { font-weight: 850; color: var(--navy); }
-.trucks-row-head b {
-  font-size: 1.45rem; font-weight: 950; color: var(--deep-2);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.trucks-row p { margin: .25rem 0 0; font-weight: 800; color: var(--muted); }
-@media (max-width: 640px) {
-  .trucks-row-head b { font-size: 1.25rem; }
-}
-/* عداد التحميل الكبير: قوس وإبرة والألارم على المؤشر نفسه
-   (أخضر القوة أعلى، أصفر متساويين، أحمر التحميل أعلى) */
-.loading-gauge {
-  background: var(--card); border: 2px solid var(--deep-2); border-radius: 22px;
-  padding: 1rem 1.05rem; box-shadow: var(--shadow); margin-bottom: .9rem;
-  text-align: center;
-}
-.loading-gauge.is-over { border-color: #b42318; background: #fff5f3; }
-.loading-gauge.is-equal { border-color: #d9a406; background: #fffaf0; }
-.loading-gauge.is-under { border-color: #1e9e6a; }
-.gauge-wrap { position: relative; max-width: 420px; margin: 0 auto; }
-.gauge-svg { width: 100%; height: auto; display: block; }
-.gauge-track, .gauge-arc {
-  fill: none; stroke-width: 26; stroke-linecap: round;
-}
-.gauge-track { stroke: #e3e8e4; }
-.gauge-arc { transition: stroke-dasharray .35s ease, stroke .2s ease; }
-.is-over .gauge-arc, .is-over .gauge-needle { filter: drop-shadow(0 0 6px rgba(180,35,24,.55)); }
-.is-equal .gauge-arc, .is-equal .gauge-needle { filter: drop-shadow(0 0 6px rgba(217,164,6,.55)); }
-.is-under .gauge-arc, .is-under .gauge-needle { filter: drop-shadow(0 0 6px rgba(30,158,106,.45)); }
-.gauge-needle { stroke-width: 7; stroke-linecap: round; transition: all .35s ease; }
-.gauge-tick {
-  font-size: 15px; font-weight: 800; fill: var(--muted);
-  text-anchor: middle; font-variant-numeric: tabular-nums;
-}
-.gauge-center {
-  position: absolute; inset: 24% 12% auto; display: flex;
-  flex-direction: column; align-items: center; gap: .05rem;
-  pointer-events: none;
-}
-.gauge-center span { color: var(--muted); font-weight: 850; font-size: 1rem; }
-.gauge-center b {
-  font-size: 3.4rem; line-height: 1.05; font-weight: 950; color: var(--navy);
-  font-variant-numeric: tabular-nums; direction: ltr;
-}
-.gauge-center small { color: var(--muted); font-weight: 800; }
-.gauge-center strong { font-size: 1.02rem; font-weight: 950; margin-top: .2rem; }
-.gauge-status { margin: .1rem 0 .8rem; font-weight: 900; color: var(--navy); }
-.is-over .gauge-status { color: #b42318; }
-.is-equal .gauge-status { color: #6b4300; }
-.is-under .gauge-status { color: #075c2e; }
-.gauge-cards {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem;
-}
-.gauge-card {
-  background: var(--cream); border-radius: 16px; padding: .7rem .6rem;
-  display: flex; flex-direction: column; gap: .1rem; min-width: 0;
-}
-.gauge-card span { color: var(--muted); font-size: .82rem; font-weight: 850; }
-.gauge-card b {
-  font-size: 1.35rem; font-weight: 950; color: var(--navy);
-  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
-}
-.gauge-card small { color: var(--muted); font-size: .75rem; font-weight: 750; }
-.gauge-card-current { background: #e4f3e8; border: 1px solid #2e7d4f; }
-.is-over .gauge-card-remain { background: #fdecea; border: 1px solid #b42318; }
-.is-over .gauge-card-remain b { color: #b42318; }
-.is-equal .gauge-card-remain { background: #fff4d6; border: 1px solid #d9a406; }
-@media (max-width: 640px) {
-  .gauge-center b { font-size: 2.6rem; }
-  .gauge-card b { font-size: 1.08rem; }
-  .gauge-card span { font-size: .74rem; }
-}
-.loading-alerts {
-  background: #fff; border: 3px solid var(--deep); border-radius: 22px;
-  padding: .9rem; margin-bottom: 1rem;
-  box-shadow: 0 8px 22px rgba(10, 77, 46, .16);
-}
-.loading-alerts-head {
-  display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: .35rem .8rem; margin-bottom: .75rem;
-}
-.loading-alerts-head h3 { margin: 0; font-size: 1.35rem; font-weight: 950; color: var(--deep); }
-.loading-alerts-head span { font-weight: 850; line-height: 1.8; }
-.alert-dot {
-  display: inline-block; width: .78rem; height: .78rem; border-radius: 50%;
-  margin-inline: .35rem .18rem; vertical-align: -.08rem; border: 1px solid rgba(0,0,0,.25);
-}
-.dot-over { background: #b42318; }
-.dot-under { background: #2e7d4f; }
-.dot-equal { background: #f2c94c; }
-.loading-alert {
-  display: flex; flex-direction: column; gap: .3rem;
-  border-radius: 18px; padding: 1rem; margin-bottom: .75rem;
-  line-height: 1.55;
-}
-.loading-alert:last-child { margin-bottom: 0; }
-.loading-alert strong { font-size: 1.22rem; font-weight: 950; }
-.loading-alert span { font-size: 1.02rem; font-weight: 850; }
-.loading-alert-waiting {
-  background: #fff8e6; color: #5c4300;
-  border: 2px dashed #d9a406;
-}
-/* ألوان حالة التحميل قدام قوة المحطة: أعلى = أحمر، القوة أعلى =
-   أخضر، متساويين = أصفر */
-.loading-alert-over {
-  background: #b42318; color: #fff;
-  border: 2px solid #7a271a; box-shadow: 0 6px 18px rgba(180, 35, 24, .28);
-}
-.loading-alert-under {
-  background: #e4f3e8; color: #075c2e;
-  border: 2px solid #2e7d4f; box-shadow: 0 4px 14px rgba(46, 125, 79, .16);
-}
-.loading-alert-equal {
-  background: #fff4d6; color: #6b4300;
-  border: 2px solid #d9a406; box-shadow: 0 4px 14px rgba(217, 164, 6, .20);
-}
-/* تجاوز كامل القوة أحمر أغمق شوية عشان يبان إنه الأخطر */
-.loading-alert-over.loading-alert-full {
-  background: #7a271a; border-color: #551c11;
-}
-
 /* موبايل: شريط سفلي أبيض مدور والنشط أخضر */
 @media (max-width: 640px) {
   main { padding-top: .8rem; }
@@ -1145,12 +907,7 @@ tbody tr.clickable:active { background: var(--cream-2); }
   .section-card { min-height: 122px; padding: .85rem .9rem; }
   .section-card-value { font-size: 1.4rem; }
   .group-card-value b { font-size: 1.32rem; }
-  .loading-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .loading-clear { grid-column: span 2; }
-  .loading-field input { font-size: 1.7rem; min-height: 0; }
-  .load-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .load-tile b { font-size: 1.15rem; }
-  .load-remain b { font-size: 1.25rem; }
 }
 
 .tabs a span { white-space: nowrap; }
@@ -1163,35 +920,6 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .section-card-chev { direction: ltr; }
 @media (max-width: 640px) {
   .tabs a { font-size: .58rem; min-width: 0; padding-inline: 0; }
-}
-
-/* تفصيلة تنك التريتينج داخل صفحة التحميل */
-.tank-fields {
-  grid-column: span 2;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
-  background: var(--cream-2); border: 1px solid var(--line);
-  border-radius: 22px; padding: .9rem;
-}
-.tank-fields h3 {
-  grid-column: span 3; margin: 0; color: var(--navy); font-size: 1.15rem;
-}
-.treating-tank {
-  position: relative;
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: 22px; padding: 1rem 1.05rem;
-  box-shadow: var(--shadow); margin-bottom: .9rem; overflow: hidden;
-}
-.treating-tank::before {
-  content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
-  width: 6px; background: var(--teal-2);
-}
-.tank-meta { color: var(--muted); font-weight: 800; margin: -.25rem 0 .7rem; line-height: 1.6; }
-.tank-alert { margin-bottom: .65rem; }
-.tank-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 640px) {
-  .tank-fields { grid-template-columns: 1fr; padding: .8rem; }
-  .tank-fields h3 { grid-column: span 1; }
-  .tank-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* صفحة مجموعات التنكات: جدول معدلات واضح على الموبايل */
@@ -1585,11 +1313,6 @@ tbody tr.clickable:active { background: var(--cream-2); }
 .unified-well.is-east-returned{border-color:#9fd8b4}
 .unified-well.alarm-lit,.well-hero.alarm-lit{box-shadow:0 0 0 3px rgba(32,181,88,.25),0 0 22px rgba(32,181,88,.45)}
 @media(max-width:760px){.east-linkage{padding:.8rem}.east-station-btn{flex:1 1 auto;min-height:56px}.east-station-choice{flex:1}.east-link-state{flex-basis:100%;order:3}}
-
-/* خانة براميل جنب خانة إجمالي التحميل بالمتر */
-.loading-barrels-output{font-size:2rem;font-weight:950;color:#0d7a36;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25;padding:.15rem 0 0}
-.loading-form .loading-field:nth-child(3){grid-column:span 2}
-@media(max-width:760px){.loading-barrels-output{font-size:1.7rem}}
 
 /* مؤشرات البلوكات وبرتشن تنكات IS-99 وIS-7 (2026-12-22) */
 :root{--is7:#7a4b00;--is7-bg:#fff3d6}

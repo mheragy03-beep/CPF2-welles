@@ -1,7 +1,7 @@
 /* Service worker: network-first for data and pages so new well data is
    never trapped behind an old cache; cache is only an offline fallback. */
-const CACHE = "cpf2-wells-v81";
-const SHELL = ["./", "index.html", "styles.css?v=81", "app.js?v=81",
+const CACHE = "cpf2-wells-v82";
+const SHELL = ["./", "index.html", "styles.css?v=82", "app.js?v=82",
                "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {

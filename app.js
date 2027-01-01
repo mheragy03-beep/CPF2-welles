@@ -51,7 +51,7 @@ const TRANSFER_KEY = "cpf2-transfer-local-v1";
 /* ترحيل 2026-12-30 مرة واحدة: East الـ14 رجعت على محطة 2 والألارم
    اتفك (مطفي) بطلب المستخدم. أي اختيار محلي قديم حاطط East على
    CPF3 أو ألارم شغال بيتلغي مرة واحدة عشان الزائر يشوف الحالة
-   الجديدة، وباقي الإدخالات المحلية (تحميل/تنكات/NP/West وغيرها)
+   الجديدة، وباقي الإدخالات المحلية (تنكات/NP/West وغيرها)
    بتفضل زي ما هي. بعد الترحيل أي دوس جديد محلي ويتحفظ. */
 const EAST_RETURN_VERSION = 1;
 const EAST_RETURN_KEY = "cpf2-east-return-2026-12-30-v1";
@@ -156,13 +156,13 @@ function applyCs17() {
    محطة 2 من غير أي معدلات. يظهر في آبار محطة 2 وجميع الآبار والبحث
    بالبادئتين IS-377 وISS-377، وحالته «تشغيل على محطة 2 — معدلاتها
    لسه ما ظهرتش» طول ما جروسه صفر، وبرّه القوة الحالية وكاملها
-   والتحميل عددًا وجروسًا وزيتًا، ويدخل طبيعيًا أول ما تظهر معدلاته
+   عددًا وجروسًا وزيتًا، ويدخل طبيعيًا أول ما تظهر معدلاته
    أكبر من صفر. رجوعه مش زيادة إنتاج. هو أصلًا West فعضويته في
    West/CPF-3 باقية للتصنيف، وظهوره في آبار محطة 2 من غير تكرار في
    جميع الآبار أو القوة. أي ختم إيقاف يدوي قديم بيتمسح هنا وفي
    البلوكات، فالمزامنة/التصدير ما يرجّعوش واقف ولا يحذفه. */
 const RETURNED_377_LABEL = "تشغيل على محطة 2 — معدلاتها لسه ما ظهرتش";
-const RETURNED_377_NOTE = "IS-377 (المسجل ISS-377) رجع تشغيل على محطة 2 بطلب المستخدم 2026-12-31 من غير أي معدلات: ظاهر في آبار محطة 2 وجميع الآبار والبحث، وبرّه القوة الحالية وكاملها والتحميل عددًا وجروسًا وزيتًا طول ما جروسه صفر، ويدخل طبيعيًا أول ما تظهر معدلاته. رجوعه مش زيادة إنتاج.";
+const RETURNED_377_NOTE = "IS-377 (المسجل ISS-377) رجع تشغيل على محطة 2 بطلب المستخدم 2026-12-31 من غير أي معدلات: ظاهر في آبار محطة 2 وجميع الآبار والبحث، وبرّه القوة الحالية وكاملها عددًا وجروسًا وزيتًا طول ما جروسه صفر، ويدخل طبيعيًا أول ما تظهر معدلاته. رجوعه مش زيادة إنتاج.";
 function isReturned377(w) {
   return !!w && (w.name === "ISS-377" || w.name === "IS-377");
 }
@@ -368,7 +368,7 @@ function isTransferred(name) {
    2026-12-30 إن الـ14 على محطة 2 وظاهرة بكل بياناتها وداخلة
    القوة. لو اتحولت على CPF3 بياناتها بتتخفى من تطبيق آبار CPF2 —
    القوائم والبحث وصفحة البئر وأفضل 30 والعدد والإجماليات والقوة
-   الحالية والتحميل بعد التحويلات — وظاهرة رسالة نصية بعددهم
+   الحالية بعد التحويلات — وظاهرة رسالة نصية بعددهم
    وأسمائهم بس، مع زراير CPF2 وCPF3 للمجموعة ولكل بئر: اللي البئر
    عليه أخضر منور والتاني أحمر. دوس CPF2 يرجّعها محليًا بكل
    بياناتها والألارم ويدخلها الحسابات المحلية ويبدل الإضاءة، ودوس
@@ -424,7 +424,7 @@ function eastLinkageBlock(opts = {}) {
     : hidden.length
       ? `آبار East الـ<b>${fmtInt(hidden.length)}</b> متحولة على <b>CPF3</b>: ${names(hidden)}.
          بياناتهم مخفية خالص من تطبيق آبار CPF2 هنا — القوائم والبحث وصفحة البئر
-         وأفضل 30 والعدد والإجماليات والقوة الحالية والتحميل بعد التحويلات —
+         وأفضل 30 والعدد والإجماليات والقوة الحالية بعد التحويلات —
          ومش داخلة حساب محطة 2، وظاهر عددهم وأسمائهم بس.`
       : `آبار East الـ<b>${fmtInt(returned.length)}</b> على <b>CPF2</b> دلوقتي على الجهاز ده:
          ${names(returned)}. بياناتهم ظاهرة بكل حاجة والألارم وداخلة الحسابات المحلية.`;
@@ -644,7 +644,7 @@ function generalAccounting() {
   /* بئر الأحواض الافتراضي اللي رجع للمحطة يرجع لكامل القوة والقوة
      الحالية؛ واللي لسه على حوض يفضل مخصوم بعدده وجروسه وزيته.
      وأي بئر واقفة — جروسها صفر في البيانات أو إيقاف باختيار المستخدم —
-     برّه كامل القوة والقوة الحالية والتحميل بعددها وجروسها وزيتها،
+     برّه كامل القوة والقوة الحالية بعددها وجروسها وزيتها،
      و«تشغيل» يرجّعها فيزيد الجروس وصافي الزيت بنفس أرقامها. */
   for (const w of basinReturnedWells()) {
     if (!beforeMap.has(w.name)) beforeMap.set(w.name, w);
@@ -696,7 +696,7 @@ function tankAccountingBlock() {
     ${acctRow("1) إجمالي آبار المحطة في العرض 33 (29 محطة شامل IS-375 وCS-17 وIS-377 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
-    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
+    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة", a.basinOn, "acct-basin")}
     ${acctRow("على محطة 2 — داخل توتال محطة 2", tt.station2, "acct-station2")}
     ${acctRow("3) المتبقي الشغال داخل حساب محطة 2 بعد خصم التنكات والأحواض والواقفة", a.remain, "acct-remain")}
     <p class="note">${esc(DEDUCTION_ORDER_NOTE)}</p>
@@ -711,7 +711,7 @@ function tankBadge(w) {
    وIS-375 وIS-293. زرار «على حوض» جنب كل آبار محطة 2 بس في برتشن
    جميع الآبار (مش جنب آبار CPF-3): الدوس يخفي البئر من جميع الآبار
    ويظهرها في برتشن الأحواض، ويخصم عددها وجروسها وصافي زيتها من توتال
-   المحطة وقوتها الحالية وكامل قوتها والتحميل. «رجوع للمحطة» من برتشن
+   المحطة وقوتها الحالية وكامل قوتها. «رجوع للمحطة» من برتشن
    الأحواض يرجّعها لجميع الآبار والحسابات. الاختيار محلي على جهاز اللي
    داس بس (localStorage) — مفيش كتابة في الشيت أو data.json. */
 const BASIN_WELLS = ["IS-22", "IS-414", "IS-413", "IS-375", "IS-293"];
@@ -788,7 +788,7 @@ function basinButton(w) {
 /* تشغيل/إيقاف كل بئر + مفتاح الألارم: اختيارات محلية على جهاز اللي
    داس بس (localStorage). أي بئر واقفة — جروسها صفر في آخر بيانات أو
    «إيقاف» باختيار المستخدم — تختفي من الآبار الشغالة وتتخصم من قوة
-   المحطة وكامل القوة والتحميل بعددها وجروسها وصافي زيتها، و«تشغيل»
+   المحطة وكامل القوة بعددها وجروسها وصافي زيتها، و«تشغيل»
    يرجّعها فيزيد الجروس والزيت بنفس أرقامها. ببيانات 18 ديسمبر وبعد
    تحويل East الـ14 وIS-375 على حوض القوة الافتراضية 47 بئرًا شغالة.
    البئر الواقف في البيانات عليه لمبة حمرا وكلمة واقف، وإيقاف الألارم
@@ -812,7 +812,7 @@ function isWorkoverReturned(w) {
 }
 /* IS-377 (ISS-377) رجع تشغيل على محطة 2 في 2026-12-31 من غير
    معدلات (applyReturned377 فوق): طول ما جروسه صفر برّه القوة
-   الحالية وكاملها والتحميل عددًا وجروسًا وزيتًا، حتى لو اتداس
+   الحالية وكاملها عددًا وجروسًا وزيتًا، حتى لو اتداس
    «تشغيل» محليًا، ويدخل طبيعيًا أول ما تظهر معدلاته أكبر من صفر. */
 function workoverBadge(w) {
   return isWorkoverReturned(w)
@@ -881,7 +881,7 @@ function runButtons(w) {
 /* زرار NP (غير منتج) جنب كل بئر محطة 2 ومحطة 3 (طلب المستخدم
    2026-12-29 ووافق «طبق برة»): الدوس يخفي البئر من جميع الآبار
    وقوائم المحطتين ويظهرها في صفحة «الآبار الغير منتجة» ويخصم
-   عددها وجروسها وصافي زيتها من القوة الحالية وكامل القوة والتحميل،
+   عددها وجروسها وصافي زيتها من القوة الحالية وكامل القوة،
    وزرار «منتج» هناك يرجّعها. الاختيار محلي على جهاز اللي داس بس
    (localStorage) ومش بيكتب في الشيت أو data.json أو عند حد تاني. */
 const NP_KEY = "cpf2-nonproducing-local-v1";
@@ -926,7 +926,7 @@ function viewNonProducing() {
   const wells = nonProducingWells();
   const t = totalsFor(wells);
   return `<h2 class="section">الآبار الغير منتجة — ${fmtInt(wells.length)} بئر</h2>
-  <p class="note">الآبار اللي دوست عليها NP (غير منتج) على جهازك بس، بيانات ${esc(DATA.meta.data_date_ar)}: مخفية من جميع الآبار وقوائم محطة 2 ومحطة 3، ومخصومة بعددها وجروسها وصافي زيتها من القوة الحالية وكامل القوة والتحميل. دوس «منتج» جنب أي بئر يرجّعها تاني للقوة. الاختيار محلي على جهاز اللي داس بس ومش بيكتب في الشيت أو data.json.</p>
+  <p class="note">الآبار اللي دوست عليها NP (غير منتج) على جهازك بس، بيانات ${esc(DATA.meta.data_date_ar)}: مخفية من جميع الآبار وقوائم محطة 2 ومحطة 3، ومخصومة بعددها وجروسها وصافي زيتها من القوة الحالية وكامل القوة. دوس «منتج» جنب أي بئر يرجّعها تاني للقوة. الاختيار محلي على جهاز اللي داس بس ومش بيكتب في الشيت أو data.json.</p>
   ${wells.length ? `${partitionBlock("إجمالي الغير منتجة المخصوم", t, "np")}
   <div class="unified-list">${wells.map(unifiedWellCard).join("")}</div>`
     : `<p class="empty">مفيش آبار غير منتجة. دوس NP جنب أي بئر محطة 2 أو محطة 3 وهتظهر هنا.</p>`}`;
@@ -1010,7 +1010,7 @@ function is7Badge(w) {
 }
 
 /* برتشن تنكات IS-99 وبرتشن تنكات IS-7 في تطبيق CPF2، قسمين منفصلين
-   برّه قوة المحطة والتحميل. جنب كل بئر في البرتشنين دول بس زرارا
+   برّه قوة المحطة. جنب كل بئر في البرتشنين دول بس زرارا
    «على تنك» و«على حوض» والحالة الحالية منورة: اللي يتحول على حوض
    معدلاته تتخصم من إجمالي مجموعته وعدد الشغالة على التنك، ولو رجع
    على تنك معدلاته وعدده يرجعوا. الافتراضي المنشور IS-120 وIS-125 رجعوا على التنك بطلب المستخدم 2026-12-29،
@@ -1145,7 +1145,7 @@ function tankPartitionSection(key) {
       <h3>برتشن ${esc(title)} — ${fmtInt(t.count)} بئر شغالة على التنك</h3>
       <span class="well-group-total">جروس ${fmt(t.bfpd)} BFPD · صافي زيت ${fmt(t.bopd)} BOPD</span>
     </div>
-    <p class="note">قسم منفصل برّه قوة المحطة والتحميل، بيانات ${esc(DATA.meta.data_date_ar)}.
+    <p class="note">قسم منفصل برّه قوة المحطة، بيانات ${esc(DATA.meta.data_date_ar)}.
       العدد الظاهر هو الشغالة على التنك فعليًا وبيتغير مع التحويل والوقوف والرجوع${deductedText ? `؛ والمخصوم دلوقتي ${esc(deductedText)}` : ""}.</p>
     <div class="unified-list">${cards}</div>
     ${partitionBlock(`إجمالي ${title} — الشغالة على التنك بس`, t, key)}
@@ -1348,7 +1348,7 @@ function folderGrid() {
   const field = blockProductionTotals(rawBlockWellsAll(), blocksData().date);
   return `<div class="folder-grid">
     ${folderCard("folder-station", "green", "شغل المحطة",
-      "جميع الآبار وCPF2 ومحطة 3 وEast/West والتحميل",
+      "جميع الآبار وCPF2 ومحطة 3 وEast/West",
       fmtInt(g.final.count), "بئر شغالة")}
     ${folderCard("folder-tanks", "teal", "التنكات والأحواض",
       `IS-99 وIS-7 ومعدلات ومجموعات التنكات والأحواض وIS-140 وZS-35`,
@@ -1370,8 +1370,7 @@ function viewFolderStation() {
   const running = all.filter(wellIsRunning).length;
   const east = directionTransferState("east");
   const west = directionTransferState("west");
-  const currentM3 = g.final.bopd * BARREL_M3;
-  return `${folderHead("شغل المحطة", "آبار المحطة والتحويلات والتحميل")}
+  return `${folderHead("شغل المحطة", "آبار المحطة والتحويلات")}
   <div class="section-grid">
     ${sectionCard("#/all", "green", `جميع الآبار (${fmtInt(running)})`,
       `${fmtInt(running)} شغالة محسوبة ظاهرة · قوة المحطة ${fmtInt(g.final.count)} بئر`,
@@ -1391,9 +1390,6 @@ function viewFolderStation() {
     ${sectionCard("#/nonproducing", "east", `الآبار الغير منتجة (${fmtInt(nonProducingWells().length)})`,
       "NP غير منتج · مخصومة من القوة · زرار منتج يرجّعها",
       fmtInt(nonProducingWells().length), "بئر")}
-    ${sectionCard("#/loading", "green", "التحميل",
-      "متر مكعب في 24 ساعة بعد التحويلات · العداد والألارم والبطاقات",
-      fmt(currentM3), "م³")}
   </div>
   <h3 class="sub home-sub">وجهات التحويل</h3>
   ${destinationCards()}
@@ -1408,7 +1404,7 @@ function viewFolderTanks() {
       "الشغالة على التنك فعليًا · IS-120 وIS-125 رجعوا على التنك",
       fmt(tankPartitionTotals("is99").bopd), "BOPD")}
     ${sectionCard("#/tank-is7", "is7", `تنكات IS-7 (${fmtInt(tankPartitionTotals("is7").count)})`,
-      "IS-7 لوحده على تنك · برّه قوة المحطة والتحميل",
+      "IS-7 لوحده على تنك · برّه قوة المحطة",
       fmt(tankPartitionTotals("is7").bopd), "BOPD")}
     ${sectionCard("#/tank-groups", "teal", `معدلات التنكات (${fmtInt(TANK_GROUPS.length)})`,
       "Group-7 وGroup-102 وGroup-zs-35 · المعدلات وBBL",
@@ -1764,7 +1760,7 @@ function transferAccountingBlock() {
     ${acctRow("1) إجمالي آبار المحطة في العرض 33 (29 محطة شامل IS-375 وCS-17 وIS-377 صفر + 4 أحواض برّه المحطة)", a.before, "acct-before")}
     ${acctRow("2) مجموعة تنكات IS-140 — تتخصم من محطة 2", tt.is140, "acct-tank140")}
     ${acctRow("مجموعة تنكات ZS-35 — تتخصم من محطة 2", tt.zs35, "acct-tank35")}
-    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة والتحميل", a.basinOn, "acct-basin")}
+    ${acctRow("آبار على أحواض — برّه قوة المحطة وكامل القوة", a.basinOn, "acct-basin")}
     ${acctRow("على محطة 2 — داخل توتال محطة 2", tt.station2, "acct-station2")}
     ${acctRow("3) المتبقي الشغال داخل حساب محطة 2 بعد خصم التنكات والأحواض والواقفة", a.remain, "acct-remain")}
     <h4 class="acct-subhead">ثانيًا: الحساب العام على محطة 2</h4>
@@ -1854,11 +1850,11 @@ function viewCpf2() {
     : isTankPartition ? tankPartitionWells(tab) : groupWells(tab)).filter((w) => isTankPartition || !isNonProducing(w));
   const shownCount = isTankPartition ? tankPartitionTotals(tab).count : wells.length;
   const notes = {
-    station: "آبار المحطة 33 في العرض: 29 بئر محطة شامل IS-375 وCS-17 صفر وIS-377 (ISS-377) تشغيل على محطة 2 من غير معدلات، وIS-22 وIS-414 وIS-413 وIS-293 على أحواض بعلامة واضحة (وIS-375 على حوض كمان). اللي على حوض أو واقف أو جروسه صفر برّه قوة المحطة الحالية وكامل القوة والتحميل عددًا وجروسًا وزيتًا، وIS-377 يدخل طبيعيًا أول ما تظهر معدلاته. المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته، والمتبقي الشغال داخل حساب المحطة بيبان تحت.",
+    station: "آبار المحطة 33 في العرض: 29 بئر محطة شامل IS-375 وCS-17 صفر وIS-377 (ISS-377) تشغيل على محطة 2 من غير معدلات، وIS-22 وIS-414 وIS-413 وIS-293 على أحواض بعلامة واضحة (وIS-375 على حوض كمان). اللي على حوض أو واقف أو جروسه صفر برّه قوة المحطة الحالية وكامل القوة عددًا وجروسًا وزيتًا، وIS-377 يدخل طبيعيًا أول ما تظهر معدلاته. المختار له تنكات IS-140 أو ZS-35 بيتخصم بعدده وجروسه وزيته، والمتبقي الشغال داخل حساب المحطة بيبان تحت.",
     srp_panel: "جدول حصر لوح SRP — 11 بئرًا، قسم عرض منفصل لا يدخل حساب CPF2 مرتين.",
-    is99: "برتشن تنكات IS-99 — قسم منفصل برّه قوة المحطة والتحميل، والعدد الظاهر هو الشغالة على التنك فعليًا.",
-    is7: "برتشن تنكات IS-7 — IS-7 لوحده، قسم منفصل برّه قوة المحطة والتحميل، والعدد الظاهر هو الشغالة على التنك فعليًا.",
-    basins: "آبار تعمل على الأحواض — قسم عرض منفصل. IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض افتراضيًا بعلامة واضحة، وبرّه قوة المحطة وكامل القوة والتحميل طول ما زرار الحوض مضيء؛ ودوسة ترجّع أي بئر للمحطة.",
+    is99: "برتشن تنكات IS-99 — قسم منفصل برّه قوة المحطة، والعدد الظاهر هو الشغالة على التنك فعليًا.",
+    is7: "برتشن تنكات IS-7 — IS-7 لوحده، قسم منفصل برّه قوة المحطة، والعدد الظاهر هو الشغالة على التنك فعليًا.",
+    basins: "آبار تعمل على الأحواض — قسم عرض منفصل. IS-22 وIS-414 وIS-413 وIS-375 وIS-293 على أحواض افتراضيًا بعلامة واضحة، وبرّه قوة المحطة وكامل القوة طول ما زرار الحوض مضيء؛ ودوسة ترجّع أي بئر للمحطة.",
   };
   return `<h2 class="section">آبار CPF2</h2>
   ${subtabs(tab, [["station", "آبار المحطة 33"], ["srp_panel", "لوح SRP 11"],
@@ -2069,7 +2065,7 @@ function viewTanks() {
    تأكيد المستخدم 2026-12-19: بئر 7 هو IS-7 وبئر 121 هو IS-121
    (مش CSS-7 وCSS-121؛ ودول يفضلوا آبار CPF-3 في أقسامهم زي ما هم).
    IS-7 وIS-121 آبار متابعة بس: مش داخلين آبار المحطة ولا جميع الآبار
-   ولا قوة المحطة ولا التحميل، وظاهرين في صفحة المتابعة والبحث وصفحة
+   ولا قوة المحطة، وظاهرين في صفحة المتابعة والبحث وصفحة
    البئر بس. لو data.json لسه مفيهوش البئرين (تصدير قديم)، السجلات
    الاحتياطية دي ببيانات 17 ديسمبر 2026 بتتكمل محليًا في loadData؛
    وأول ما التصدير يجيبهم بقيم متجددة، قيم data.json هي اللي تكسب. */
@@ -2342,354 +2338,8 @@ function viewBasins() {
   ${returned.count ? partitionBlock("إجمالي اللي رجع للمحطة من الأحواض", returned, "cpf2") : ""}`;
 }
 
-/* صفحة التحميل: إجمالي التحميل بالمتر المكعب بس (خانة العربيات اتلغت
-   بطلب المستخدم 2026-12-20، ومعاها متوسط تحميل السيارة)
-   (إدخال المستخدم)، وحسابين للمحطة (بكامل قوة آبارها وبعد التحويلات الحالية) بيتحسبوا لوحدهم من بيانات
-   التطبيق الحالية قبل خصم أي آبار — يعني إجمالي اللي على محطة 2 قبل
-   تحويل East/West وقبل خصم آبار التنكات المختارة (generalAccounting().before:
-   جميع الآبار 68 بس؛ آبار الأحواض IS-414 وIS-413 وIS-22 برّه الحساب)،
-   فبيتحدث تلقائيًا مع كل مزامنة بيانات ومش رقم ثابت. الإدخالات بتتحفظ
-   محليًا على جهاز اللي كتب بس (localStorage) — ممنوع أي كتابة في الشيت
-   أو data.json أو التأثير على أي حد تاني. */
+/* برتشن التحميل ملغي هنا وبرة بطلب المستخدم 2027-01-01: اتشال من التطبيق الخارجي (زراره وروابطه وصفحته وعداده وبطاقاته)، والمزامنة/التصدير ما يرجعوهوش إلا بطلب صريح جديد. */
 const BARREL_M3 = 0.158987; /* متر مكعب في البرميل الواحد */
-const LOADING_KEY = "cpf2-loading-local-v1";
-let LOADING_MEM = null;
-
-function loadLoadingInputs() {
-  let raw = LOADING_MEM;
-  try { raw = window.localStorage.getItem(LOADING_KEY) || raw; } catch (e) { /* in-memory */ }
-  let saved = null;
-  try { saved = raw ? JSON.parse(raw) : null; } catch (e) { saved = null; }
-  const clean = (v) => (typeof v === "string" && /^[0-9]*\.?[0-9]*$/.test(v) ? v : "");
-  /* قيمة متر محفوظة بتفضل زي ما هي (حتى لو فاضية بعد المسح)، وأي
-     trucks قديمة في التخزين بتتجاهل. خانة عربيات التحميل الفعلية
-     اتشالت من التطبيق ده بطلب المستخدم 2026-12-21 (هتبقى في تطبيق
-     معدلات إنتاج الحقل بس)، فإجمالي التحميل بالمتر فاضي افتراضيًا
-     والمستخدم يكتبه بنفسه، والعينة فاضية افتراضيًا. ترحيل محلي مرة
-     واحدة: القيمة الافتراضية القديمة المحفوظة على الجهاز بتتمسح
-     (العينة وأي قيمة تانية بتفضل)، وبعدها لو المستخدم كتب نفس
-     الرقم بنفسه بيتحفظ عادي. الإدخالات محلية على جهاز اللي كتب بس. */
-  const inputs = saved && typeof saved === "object"
-    ? { loaded_m3: clean(saved.loaded_m3),
-        sample_before_loading: clean(saved.sample_before_loading) }
-    : { loaded_m3: "", sample_before_loading: "" };
-  if (saved && typeof saved === "object" && saved.cars_removed !== 1
-      && inputs.loaded_m3 === "670" /* القيمة الافتراضية القديمة بس */) {
-    inputs.loaded_m3 = "";
-    saveLoadingInputs(inputs);
-  }
-  return inputs;
-}
-function saveLoadingInputs(inputs) {
-  LOADING_MEM = JSON.stringify({ ...inputs, cars_removed: 1 });
-  try { window.localStorage.setItem(LOADING_KEY, LOADING_MEM); } catch (e) { /* in-memory */ }
-}
-/* حساب التحميل من توتال الإنتاجية (BOPD) وإجمالي التحميل بالمتر:
-   المتبقي بالمتر وبالبرميل. */
-function loadingCalc(stationTotals, loadedM3) {
-  const productionBopd = stationTotals.bopd;
-  const production_m3 = productionBopd * BARREL_M3;
-  const loaded = loadedM3 === null || loadedM3 === undefined || Number.isNaN(loadedM3) ? null : loadedM3;
-  const rawRemainM3 = loaded === null ? null : production_m3 - loaded;
-  /* التساوي على مستوى الرقم المعروض لعُشر متر: فرق أقل من 0.05 م³
-     يعتبر صفرًا، فلا يظهر متبقي سالب صغير ولا تنبيه زيادة. */
-  const remain_m3 = rawRemainM3 !== null && Math.abs(rawRemainM3) < 0.05 ? 0 : rawRemainM3;
-  return {
-    production_count: stationTotals.count,
-    production_bopd: productionBopd,
-    production_bfpd: stationTotals.bfpd,
-    production_m3,
-    production_m3h: production_m3 / 24,
-    production_m3_2h: production_m3 / 12,
-    loaded_m3: loaded,
-    loaded_bbl: loaded === null ? null : loaded / BARREL_M3,
-    remain_m3,
-    remain_bbl: remain_m3 === null ? null : remain_m3 / BARREL_M3,
-  };
-}
-/* برتشن حساب تحميل واحد بعنوان صريح: عدد الآبار والجروس وصافي الزيت
-   والمتر في 24 ساعة وساعة وساعتين والمتبقي بعد التحميل بالمتر والبرميل.
-   المتبقي السالب بيبان كعجز بالسالب ومش بيتصفّر. */
-function loadingScenarioHtml(title, calc, cls) {
-  const tile = (label, value, unit) => `<div class="load-tile">
-      <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(unit)}</small></div>`;
-  const over = calc.remain_m3 !== null && calc.remain_m3 < 0;
-  const remainCls = calc.remain_m3 === null ? ""
-    : over ? "is-over" : calc.remain_m3 === 0 ? "is-equal" : "is-under";
-  return `<section class="load-scenario ${cls}" aria-label="${esc(title)}">
-    <div class="load-scenario-head">
-      <h3>${esc(title)}</h3>
-      <span>${fmtInt(calc.production_count)} بئر</span>
-    </div>
-    <div class="load-tiles">
-      ${tile("الجروس", fmt(calc.production_bfpd), "BFPD")}
-      ${tile("صافي الزيت", fmt(calc.production_bopd), "BOPD")}
-      ${tile("متر مكعب في 24 ساعة", fmt(calc.production_m3), "م³ / 24 ساعة")}
-      ${tile("متر مكعب في ساعة", fmt(calc.production_m3h, 2), "م³ *1 ساعة")}
-      ${tile("متر مكعب في ساعتين", fmt(calc.production_m3_2h, 2), "م³ *2 ساعة")}
-    </div>
-    <div class="load-remain ${remainCls}">
-      <span>المتبقي بعد التحميل</span>
-      <b>${calc.remain_m3 === null ? "—" : fmt(calc.remain_m3)} <small>متر مكعب${calc.remain_bbl === null ? "" : ` · ${fmtInt(calc.remain_bbl)} برميل`}</small></b>
-    </div>
-    ${over ? `<p class="note loading-over-note">عجز: إجمالي التحميل أكبر من صافي زيت المحطة في الحساب ده، فالمتبقي طالع بالسالب.</p>` : ""}
-  </section>`;
-}
-/* الحسابين مع بعض: تنبيهات التحميل فوق، وبعدها «المحطة بكامل قوة
-   آبارها» من غير خصم أي تحويل، و«المحطة بعد التحويلات الحالية» بعد خصم
-   East/West المتحولة على 3 وآبار التنكات المختارة باتحاد المجموعات
-   فمفيش خصم مزدوج (generalAccounting). */
-/* مؤشر حالة التحميل قدام قوة المحطة الحالية وكامل قوتها، بالألوان
-   اللي حددها المستخدم: التحميل أعلى من القوة = تنبيه أحمر، القوة
-   أعلى من التحميل = أخضر، متساويين = أصفر. الفرق بيبان دايمًا
-   بالمتر والبرميل. التساوي على مستوى الرقم المعروض لعُشر متر
-   (فرق أقل من 0.05 م³). لو القوة الحالية هي نفسها كامل القوة
-   يظهر مؤشر واحد بدل تكرار نفس الحالة مرتين. */
-function loadingStatusHtml(label, powerM3, loaded, extraCls) {
-  const diff = loaded - powerM3; /* موجب: التحميل أعلى، سالب: القوة أعلى */
-  const absM3 = fmt(Math.abs(diff));
-  const absBbl = fmtInt(Math.abs(diff) / BARREL_M3);
-  const base = `إجمالي التحميل ${fmt(loaded)} م³، و${label} ${fmt(powerM3)} م³/24 ساعة`;
-  if (Math.abs(diff) < 0.05) {
-    return `<div class="loading-alert loading-alert-equal ${extraCls}" role="status" aria-live="polite">
-      <strong>التحميل مساوي ل${label} والمتبقي صفر</strong>
-      <span>${base} — الفرق صفر م³ (صفر برميل).</span>
-    </div>`;
-  }
-  if (diff > 0) {
-    return `<div class="loading-alert loading-alert-over ${extraCls}" role="alert" aria-live="polite">
-      <strong>تنبيه: التحميل أعلى من ${label}</strong>
-      <span>${base} — الزيادة ${absM3} م³ (${absBbl} برميل).</span>
-    </div>`;
-  }
-  return `<div class="loading-alert loading-alert-under ${extraCls}" role="status" aria-live="polite">
-    <strong>${label} أعلى من التحميل</strong>
-    <span>${base} — المتبقي ${absM3} م³ (${absBbl} برميل).</span>
-  </div>`;
-}
-function loadingAlertsHtml(fullCalc, afterCalc) {
-  const loaded = afterCalc.loaded_m3;
-  const samePower = Math.abs(fullCalc.production_m3 - afterCalc.production_m3) < 0.05;
-  let body;
-  if (loaded === null || loaded === undefined) {
-    body = `<div class="loading-alert loading-alert-waiting" role="status">
-      <strong>اكتب إجمالي التحميل عشان التنبيه يظهر</strong>
-      <span>${samePower
-        ? `قوة المحطة الحالية وهي نفسها كامل قوتها ${fmt(afterCalc.production_m3)} م³/24 ساعة.`
-        : `القوة الحالية ${fmt(afterCalc.production_m3)} م³/24 ساعة، وكامل قوة المحطة ${fmt(fullCalc.production_m3)} م³/24 ساعة.`}</span>
-    </div>`;
-  } else if (samePower) {
-    body = loadingStatusHtml("قوة المحطة الحالية (وهي نفسها كامل قوة المحطة)",
-      afterCalc.production_m3, loaded, "");
-  } else {
-    body = loadingStatusHtml("قوة المحطة الحالية", afterCalc.production_m3, loaded, "")
-      + loadingStatusHtml("كامل قوة المحطة", fullCalc.production_m3, loaded, "loading-alert-full");
-  }
-  return `<section class="loading-alerts" aria-label="تنبيهات التحميل">
-    <div class="loading-alerts-head">
-      <h3>تنبيهات التحميل</h3>
-      <span><i class="alert-dot dot-over"></i>أحمر: التحميل أعلى
-        <i class="alert-dot dot-under"></i>أخضر: القوة أعلى
-        <i class="alert-dot dot-equal"></i>أصفر: متساويين</span>
-    </div>
-    ${body}
-  </section>`;
-}
-
-/* عداد التحميل الكبير زي الداخلي (طلب المستخدم 2026-12-21): قوس وإبرة
-   لإجمالي التحميل بالمتر ونسبته من قوة المحطة الحالية، والألارم على
-   المؤشر نفسه — أخضر لو القوة أعلى، أصفر لو متساويين، أحمر لو
-   التحميل أعلى (التساوي بفرق أقل من 0.05 م³ زي تنبيهات التحميل).
-   تحت العداد 3 بطاقات: قوة المحطة الحالية، العينة قبل التحميل،
-   والمخزون المتبقى (قوة المحطة الحالية بصافي الزيت بالمتر في
-   24 ساعة ناقص إجمالي التحميل المكتوب، وتحته بالبراميل، ولو
-   التحميل أعلى يظهر بالسالب وأحمر) — الكارت التالت كان كامل قوة
-   المحطة واتبدل بالمخزون المتبقى بطلب المستخدم 2026-12-21 عشان
-   ما يحصلش لخبطة، والكارت الأوسط بقى العينة عشان رقم المتبقي
-   ما يتكررش مرتين. كامل القوة فضل في كارت العربيات وحسابات
-   وتنبيهات الصفحة زي ما هو. العداد من صفر لحد قوة المحطة
-   الحالية، ولو التحميل عدّاها الإبرة تقف عند آخر العداد والنسبة
-   تبان فوق 100٪. الإدخال فاضي = صفر على العداد والمخزون المتبقى
-   هو القوة كلها. */
-function loadingGaugeHtml(fullCalc, afterCalc, inputs) {
-  const sample = String((inputs || {}).sample_before_loading || "").trim();
-  const power = afterCalc.production_m3;
-  const loaded = afterCalc.loaded_m3 === null || afterCalc.loaded_m3 === undefined
-    ? 0 : afterCalc.loaded_m3;
-  const hasInput = afterCalc.loaded_m3 !== null && afterCalc.loaded_m3 !== undefined;
-  const diff = loaded - power;
-  const state = !hasInput ? "waiting"
-    : Math.abs(diff) < 0.05 ? "equal" : diff > 0 ? "over" : "under";
-  const color = state === "over" ? "#b42318"
-    : state === "equal" ? "#d9a406" : "#1e9e6a";
-  const pct = power > 0 ? (loaded / power) * 100 : 0;
-  const frac = Math.max(0, Math.min(1, power > 0 ? loaded / power : 0));
-  /* قوس 240 درجة فاتح من تحت: بيبدأ من الشمال تحت ويلف مع عقارب
-     الساعة لليمين تحت، والإبرة على نفس الاتجاه. */
-  const R = 118, C = 2 * Math.PI * R, ARC = C * (240 / 360);
-  const ang = (150 + 240 * frac) * Math.PI / 180;
-  const nx = 160 + 92 * Math.cos(ang), ny = 150 + 92 * Math.sin(ang);
-  const remain = power - loaded;
-  const status = state === "waiting" ? "اكتب إجمالي التحميل عشان المؤشر يتحرك"
-    : state === "equal" ? "التحميل مساوي لقوة المحطة الحالية والمتبقي صفر"
-    : state === "over" ? `تنبيه: التحميل أعلى من قوة المحطة الحالية ب${fmt(diff)} م³`
-    : `قوة المحطة الحالية أعلى من التحميل، المتبقي ${fmt(remain)} م³`;
-  const card = (label, value, sub, cls) => `<div class="gauge-card ${cls}">
-      <span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(sub)}</small></div>`;
-  return `<section class="loading-gauge is-${state}" aria-label="عداد التحميل">
-    <div class="gauge-wrap">
-      <svg class="gauge-svg" viewBox="0 0 320 250" role="img"
-        aria-label="إجمالي التحميل ${fmt(loaded)} متر مكعب، ${fmt(pct)}٪ من قوة المحطة الحالية">
-        <circle class="gauge-track" cx="160" cy="150" r="${R}"
-          stroke-dasharray="${ARC.toFixed(1)} ${C.toFixed(1)}"
-          transform="rotate(150 160 150)"></circle>
-        <circle class="gauge-arc" cx="160" cy="150" r="${R}" stroke="${color}"
-          stroke-dasharray="${(ARC * frac).toFixed(1)} ${C.toFixed(1)}"
-          transform="rotate(150 160 150)"></circle>
-        <line class="gauge-needle" x1="160" y1="150" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"
-          stroke="${color}"></line>
-        <circle class="gauge-hub" cx="160" cy="150" r="9" fill="${color}"></circle>
-        <text class="gauge-tick" x="52" y="238">0</text>
-        <text class="gauge-tick" x="268" y="238">${fmt(power)}</text>
-      </svg>
-      <div class="gauge-center">
-        <span>إجمالي التحميل</span>
-        <b>${fmt(loaded)}</b>
-        <small>متر مكعب م³</small>
-        <strong style="color:${color}">${hasInput ? `${fmt(pct)}٪ من قوة المحطة الحالية` : "—٪ من قوة المحطة الحالية"}</strong>
-      </div>
-    </div>
-    <p class="gauge-status" role="status" aria-live="polite">${esc(status)}</p>
-    <div class="gauge-cards">
-      ${card("قوة المحطة الحالية", `${fmt(power)} م³`, `صافي ${fmt(afterCalc.production_bopd)} BOPD في 24 ساعة`, "gauge-card-current")}
-      ${card("العينة قبل التحميل", sample ? `${sample}٪` : "—", sample ? "النسبة المكتوبة تحت" : "لسه ما اتكتبتش", "gauge-card-sample")}
-      ${card("المخزون المتبقى", `${fmt(remain)} م³`, `${fmtInt(remain / BARREL_M3)} برميل`, "gauge-card-remain")}
-    </div>
-  </section>`;
-}
-
-/* خانة العينة قبل التحميل بس، بالنسبة المئوية وفاضية افتراضيًا؛
-   المستخدم يحط النسبة بنفسه (مثالها 2٪) وبتتحفظ محليًا على جهازه. */
-function sampleHtml(inputs) {
-  const sample = String((inputs || {}).sample_before_loading || "").trim();
-  return `<section class="treating-tank" aria-label="العينة قبل التحميل">
-    <div class="load-scenario-head">
-      <h3>العينة قبل التحميل</h3>
-      <span>${sample ? esc(sample) + "٪" : "—"}</span>
-    </div>
-    <p class="tank-meta">${sample
-      ? `العينة قبل التحميل: <b>${esc(sample)}٪</b>`
-      : "اكتب نسبة العينة قبل التحميل بنفسك، مثال: 2٪."}</p>
-  </section>`;
-}
-
-/* كارت «قوة المحطة كام عربية؟» في برتشن التحميل
-   (طلب المستخدم 2026-12-20 و2026-12-21، زي الداخلي): عربية 60 متر
-   وعربية 55 متر بعدد العربيات الكاملة والمتبقي، والحساب
-   من صافي الزيت بالمتر في 24 ساعة بس مش الجروس، فبيتغير لوحده مع
-   تغير معدلات صافي الزيت والتحويلات والتشغيل والإيقاف. عرض وحساب
-   بس — خانة كتابة العربيات ما رجعتش، والإدخال فضل بالمتر. */
-function trucksRowHtml(label, calc, cls) {
-  const m3 = calc.production_m3;
-  const part = (size) => {
-    const full = Math.floor(m3 / size);
-    const rest = m3 - full * size;
-    return `عربية ${size} متر: ${fmtInt(full)} كاملة${rest < 0.05 ? " بالظبط" : ` و${fmt(rest)} م³ في اللي بعدها`}`;
-  };
-  return `<div class="trucks-row ${cls}">
-    <div class="trucks-row-head">
-      <span>${esc(label)} — ${fmtInt(calc.production_count)} بئر، صافي ${fmt(calc.production_bopd)} BOPD = ${fmt(m3)} م³/24 ساعة</span>
-      <b>${fmt(m3 / 60)} لـ${fmt(m3 / 55)} عربية في اليوم</b>
-    </div>
-    <p>${part(60)} · ${part(55)}</p>
-  </div>`;
-}
-function trucksBoxHtml(fullCalc, afterCalc) {
-  return `<section class="trucks-box" aria-label="قوة المحطة كام عربية من صافي الزيت">
-    <div class="load-scenario-head">
-      <h3>قوة المحطة كام عربية؟</h3>
-      <span>من صافي الزيت — عربية 60 متر وعربية 55 متر</span>
-    </div>
-    ${trucksRowHtml("الوضع الحالي", afterCalc, "trucks-current")}
-    ${trucksRowHtml("بكامل قوتها", fullCalc, "trucks-full")}
-    <p class="tank-meta">الحساب من صافي الزيت في 24 ساعة، وبيتغير مع تغير معدلات صافي الزيت والتحويلات والتشغيل والإيقاف.</p>
-  </section>`;
-}
-
-function loadingResultsHtml(fullCalc, afterCalc, inputs) {
-  return `${loadingAlertsHtml(fullCalc, afterCalc)}
-  ${loadingScenarioHtml("المحطة بكامل قوتها", fullCalc, "loading-full")}
-  ${loadingScenarioHtml("المحطة بعد التحويلات", afterCalc, "loading-after")}
-  ${sampleHtml(inputs || {})}`;
-}
-
-function loadingCalcs(loadedM3) {
-  const g = generalAccounting();
-  return {
-    full: loadingCalc(g.before, loadedM3),
-    after: loadingCalc(g.final, loadedM3),
-    accounting: g,
-  };
-}
-/* خانة البراميل جنب خانة المتر: بتتحسب تلقائيًا ×6.2898 وتتحدث
-   فورًا مع أي تعديل، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
-   كلها إدخالات محلية على جهاز اللي كتب بس (localStorage). */
-const M3_TO_BARRELS = 6.2898;
-function loadingBarrels(m3) {
-  const v = parseFloat(m3);
-  return m3 === "" || m3 === null || m3 === undefined || Number.isNaN(v) || v < 0
-    ? null : v * M3_TO_BARRELS;
-}
-function loadingBarrelsText(m3) {
-  const bbl = loadingBarrels(m3);
-  return bbl === null ? "—" : fmt(bbl);
-}
-function viewLoading() {
-  const inputs = loadLoadingInputs();
-  const calcs = loadingCalcs(
-    inputs.loaded_m3 === "" ? null : parseFloat(inputs.loaded_m3));
-  const before = calcs.accounting.before;
-  const movedCount = calcs.accounting.movedEW.count;
-  const tankCount = calcs.accounting.tankExtra.count;
-  return `<h2 class="section">صفحة التحميل</h2>
-  <p class="page-sub">إجمالي التحميل بالمتر والمتبقي</p>
-  <div id="loading-gauge">${loadingGaugeHtml(calcs.full, calcs.after, inputs)}</div>
-  ${trucksBoxHtml(calcs.full, calcs.after)}
-  <form class="loading-form" id="loading-form">
-    <label class="loading-field">
-      <span>إجمالي التحميل بالمتر</span>
-      <input id="loading-m3" type="number" inputmode="decimal" min="0" step="any"
-        placeholder="اكتب المتر" value="${esc(inputs.loaded_m3)}" autocomplete="off">
-      <small>متر مكعب م³ — فاضية افتراضيًا وقابلة للتعديل</small>
-    </label>
-    <label class="loading-field loading-barrels-field">
-      <span>إجمالي التحميل بالبراميل</span>
-      <output id="loading-barrels" class="loading-barrels-output" aria-live="polite">${esc(loadingBarrelsText(inputs.loaded_m3))}</output>
-      <small>برميل — بيتحسب لوحده ×6.2898</small>
-    </label>
-    <label class="loading-field">
-      <span>العينة قبل التحميل</span>
-      <input id="sample-before-loading" type="number" inputmode="decimal" min="0" step="any"
-        placeholder="مثال: 2٪" value="${esc(inputs.sample_before_loading)}" autocomplete="off">
-      <small>بالنسبة المئوية ٪ — فاضية افتراضيًا</small>
-    </label>
-    <button type="button" class="loading-clear" id="loading-clear">مسح الإدخال</button>
-  </form>
-  <div id="loading-results">${loadingResultsHtml(calcs.full, calcs.after, inputs)}</div>
-  ${currentPowerBlock()}
-  <p class="note">إجمالي التحميل بالمتر فاضي افتراضيًا واكتبه بنفسك وقابل للتعديل، وخانة البراميل جنبه بتتحسب ×6.2898 فورًا، وخانة العينة بالنسبة المئوية فاضية افتراضيًا.
-    والحسابين بيتحسبوا لوحدهم من بيانات ${esc(DATA.meta.data_date_ar)} وبيتحدثوا
-    مع كل تحديث بيانات وحالة تحويل: الأول <b>المحطة بكامل قوة آبارها</b>
-    (${fmtInt(before.count)} بئر شغالة: الواقفة واللي على حوض مخصومة من كامل القوة والتحميل${basinReturnedWells().length ? `، و${fmtInt(basinReturnedWells().length)} رجعت من الأحواض للمحطة داخلة` : ""}، من غير خصم أي تحويل)، والتاني <b>المحطة بعد
-    التحويلات الحالية</b> بعد خصم East/West المتحولة على 3 وآبار التنكات
-    المختارة (IS-140 أو ZS-35) والواقفة واللي على حوض، من غير خصم مزدوج.
-    الحالة الحالية على الجهاز ده: ${movedCount ? `${fmtInt(movedCount)} بئر East/West متحول على 3` : "صفر East/West متحول على 3"}${tankCount ? ` و${fmtInt(tankCount)} بئر تنكات مختار مخصوم` : " وصفر آبار تنكات مختارة"} —
-    بتتظبط من برتشن جميع الآبار وصفحات <a href="#/station3">محطة 3</a> و<a href="#/tank-is140">تنكات IS-140</a> و<a href="#/tank-zs35">تنكات ZS-35</a> و<a href="#/basins">آبار على أحواض</a>
-    فوق الحالة الافتراضية المشتركة. الإدخالات بتتحفظ <b>محليًا على جهاز اللي كتب بس</b>
-    — مش بتتكتب في الشيت ولا في البيانات ولا بتظهر عند حد تاني.</p>
-  <p class="note">المتبقي في كل حساب = صافي زيت المحطة بالمتر في الحساب ده ناقص إجمالي التحميل بالمتر.
-    التحويل: المتر المكعب ×6.2898 = برميل، والبرميل = ${BARREL_M3} م³.</p>`;
-}
 
 /* صفحة مجموعات التنكات: نفس جدول تقرير المحطة وصيغته بالظبط:
    BBL = (معدل M3 × 24 × 6.2898 × Factor) ÷ عدد الساعات.
@@ -2789,7 +2439,7 @@ function viewTankGroups() {
 
 
 /* برتشن البلوكات + مجموعات التنكات المسماة زي الداخلي، أقسام عرض
-   منفصلة برّه قوة المحطة والتحميل. بياناتهم في data.json من Scimitar
+   منفصلة برّه قوة المحطة. بياناتهم في data.json من Scimitar
    قراءة فقط وبتتحدث مع التصدير/المزامنة. أي إدخال معدل في مجموعات
    التنكات محلي على جهاز اللي كتب بس (localStorage). */
 const BLOCK_ORDER = ["A","B","C","D","E","F","G","I","J","K","L","M","ZSB1","ZSB2"];
@@ -3326,7 +2976,7 @@ const ROUTES = { overview: viewOverview, "folder-station": viewFolderStation,
                  cpf3: viewStation3, transfer: viewAll, tanks: viewAll,
                  basins: viewBasins, follow: viewFollow,
                  strength: viewStrength, nonproducing: viewNonProducing,
-                 loading: viewLoading, "tank-groups": viewTankGroups,
+                 "tank-groups": viewTankGroups,
                  "tank-is99": () => viewTankPartition("is99"),
                  "tank-is7": () => viewTankPartition("is7"),
                  blocks: viewBlocks, "named-tank-groups": viewNamedTankGroups,
@@ -3340,7 +2990,7 @@ function render() {
     a.classList.toggle("active", a.dataset.route === route));
   const moreBtn = document.getElementById("more-btn");
   if (moreBtn) moreBtn.classList.toggle("active",
-    ["folder-station", "folder-tanks", "folder-field", "top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "loading", "strength", "nonproducing", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
+    ["folder-station", "folder-tanks", "folder-field", "top30", "cpf2", "station3", "tank-is140", "tank-zs35", "tank-is99", "tank-is7", "basins", "strength", "nonproducing", "tank-groups", "blocks", "block", "named-tank-groups", "tank-group", "follow"].includes(route));
   const backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.hidden = route === "overview";
   closeMore();
@@ -3499,36 +3149,6 @@ function bind() {
     state.transferDir = transferDirection(state.transferText);
     render();
   });
-  const lf = document.getElementById("loading-form");
-  if (lf) {
-    const m3Input = document.getElementById("loading-m3");
-    const barrelsOutput = document.getElementById("loading-barrels");
-    const sampleBeforeLoadingInput = document.getElementById("sample-before-loading");
-    const results = document.getElementById("loading-results");
-    const gauge = document.getElementById("loading-gauge");
-    const update = () => {
-      const inputs = { loaded_m3: m3Input.value.trim(),
-        sample_before_loading: sampleBeforeLoadingInput.value.trim() };
-      saveLoadingInputs(inputs);
-      if (barrelsOutput) barrelsOutput.textContent = loadingBarrelsText(inputs.loaded_m3);
-      const num = (v) => {
-        const n = parseFloat(v);
-        return v === "" || Number.isNaN(n) || n < 0 ? null : n;
-      };
-      const calcs = loadingCalcs(num(inputs.loaded_m3));
-      if (gauge) gauge.innerHTML = loadingGaugeHtml(calcs.full, calcs.after, inputs);
-      results.innerHTML = loadingResultsHtml(calcs.full, calcs.after, inputs);
-    };
-    lf.addEventListener("submit", (e) => e.preventDefault());
-    m3Input.addEventListener("input", update);
-    sampleBeforeLoadingInput.addEventListener("input", update);
-    document.getElementById("loading-clear").addEventListener("click", () => {
-      m3Input.value = "";
-      sampleBeforeLoadingInput.value = "";
-      update();
-      m3Input.focus();
-    });
-  }
   const tgf = document.getElementById("tank-groups-form");
   if (tgf) {
     const fields = [...tgf.querySelectorAll(".tank-group-input")];
@@ -3627,7 +3247,7 @@ async function loadData() {
      البئرين، كمّلهم بالسجلات الاحتياطية عشان يظهروا في صفحة المتابعة
      والبحث وصفحة البئر. مجموعتهم "follow" بس ومش موجودين في أي قائمة
      مجموعات في data.json، فمش داخلين آبار المحطة ولا جميع الآبار ولا
-     قوة المحطة ولا التحميل. لو data.json فيه البئر، قيمه تكسب ومفيش
+     قوة المحطة. لو data.json فيه البئر، قيمه تكسب ومفيش
      تكرار. */
   const present = new Set(DATA.wells.map((w) => w.name));
   for (const w of FOLLOW_ONLY_WELLS) {
